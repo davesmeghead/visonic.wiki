@@ -4,6 +4,12 @@ Custom Component for integration with Home Assistant
 ## Introduction
 Visonic produce the Powermax alarm panel series (PowerMax, PowerMax+, PowerMaxExpress, PowerMaxPro and PowerMaxComplete) and the Powermaster alarm series (PowerMaster 10 and PowerMaster 30). This Home Assistant Component allows you to control the alarm panel (arm/disarm) and allows you to use the Visonic sensors (movement, door contact, ...) and X10 devices within Home Assistant.
 
+This is what my sensors look like
+[[images/my_alarm_sensors.png]]
+
+And I have 2 cards in Lovelace, they look like this
+[[images/my_alarm_cards.png]]
+
 ## What hardware will you need?
 You have a choice, you can connect to your Visonic Alarm Panel using RS232, USB or Ethernet (Wired or Wireless)
 
