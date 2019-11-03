@@ -4,6 +4,14 @@ Custom Component for integration with Home Assistant
 ## Introduction
 Visonic produce the Powermax alarm panel series (PowerMax, PowerMax+, PowerMaxExpress, PowerMaxPro and PowerMaxComplete) and the Powermaster alarm series (PowerMaster 10 and PowerMaster 30). This Home Assistant Component allows you to control the alarm panel (arm/disarm) and allows you to use the Visonic sensors (movement, door contact, ...) and X10 devices within Home Assistant.
 
+This is what my sensors look like
+
+[[images/my_alarm_sensors.png]]
+
+And I have 2 cards in Lovelace, they look like this
+
+[[images/my_alarm_cards.png]]
+
 ## What hardware will you need?
 You have a choice, you can connect to your Visonic Alarm Panel using RS232, USB or Ethernet (Wired or Wireless)
 
@@ -34,7 +42,9 @@ If you want to connect your panel to your home ethernet network then you have 2 
 
 There is a newer version out called a USR-TCP232-E2. There is also a wifi version available like [this](https://www.amazon.co.uk/USR-WIFI232-D2-Module-Ethernet-802-11/dp/B00R2J3O1Y) that's a bit more expensive but essentially it's the same. Although you will need to also buy an aerial for it remember!
 
-This allows you to connect your alarm panel to your Ethernet home network. There is a webserver running on this and you need to set it up for TCP in STA (station) mode as transparent. The RS232 side is 9600 baud, disable control flow i.e CTS/RTS, no parity and 1 stop bit. In the HA configuration file you set the IP address and port for this device.
+One user has also been successful in using an iTach IP2SL and using its PoE capability to power it.
+
+This allows you to connect your alarm panel to your Ethernet home network. There is a webserver running on this and you need to set it up for TCP in STA (station) mode as transparent. The RS232 side is 9600 baud, disable control flow i.e CTS/RTS, no parity and 1 stop bit. In the HA configuration file you set the IP address and port for this device.  I suggest that you avoid port numbers below 1024 as they tend to be special.
 
 #### Wiring it all up
 You do not need to buy anything else apart from 4 wires. For some panels you can buy a connector with a cable that you can use to make it easier. I bought an "IDC 10-pin ribbon cable" for my panel but remember that the panels and connectors can be different. I then split the wires to use the 4 that I needed.
@@ -50,6 +60,7 @@ This Component currently connects to the panel and it creates an:
 - Alarm Panel integration Entity "alarm_control_panel.visonic_alarm" so you can look at the internal state values
 - HA Switch for each X10 device
 - "alarm_control_panel" badge so you can arm and disarm the alarm.
+- An HA service to bypass/rearm individual sensors
 
 As of version 0.2.0 I have changed the control flow and introduced a new mode "Standard Plus".
 You know which mode you are in by looking at the Entity "alarm_control_panel.visonic_alarm" and the attribute "Mode".
@@ -105,6 +116,7 @@ visonic:
   allow_remote_disarm: 'yes'
   exclude_sensor: [2,3]
   exclude_x10: [1]
+#  force_numeric_keypad: 'yes'
 #  override_code: '1234'
 #  download_code: '9876'
 #  arm_without_usercode: 'yes'
@@ -129,7 +141,8 @@ The default settings if you miss it out of the configuration.yaml file:
 | allow_remote_disarm     | 'no'    | Determines whether the panel can be disarmed from within HA. | 'no' or 'yes' |
 | override_code           | ''      | If in Standard mode, then this is the 4 digit code used to arm and disarm. See note 1 below | 4 digit string |
 | download_code           | '5650'  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. | 4 digit hex string |
-| arm_without_usercode    | 'no'    | If in Standard mode, Arm without the usercode (not all panels support this). See note 2 below. | 'no' or 'yes' |
+| arm_without_usercode    | 'no'    | If the Panel is Disarmed, then Arm without the usercode (not all panels support this). See note 2 below. | 'no' or 'yes' |
+| force_numeric_keypad    | 'no'    | Display the numeric keypad to force the user to enter the correct code (in any Mode). The only exception is the use of arm_without_usercode. | 'no' or 'yes' |
 | exclude_sensor          | []      | A list of Zone sensors to exclude e.g to exclude zones Z02 and Z03 then use [2,3] | [1,2 etc] |
 | exclude_x10             | []      | A list of X10 devices to exclude e.g to exclude devices X02 and X03 then use [2,3]. For PGM use 0 in the list. | [0,1,2 etc] |
 
@@ -161,11 +174,8 @@ You can change this in your customize configuration like this for example
       device_class: door
 ```
 
-
 ### Home Assistant Visonic Panel Services
-The Component responds to some of the built in HA Alarm Panel Services. Each service begins with "alarm_control_panel."
-
-The first 3 are HA built in, the 4th I have added.
+The Component responds to some of the built in HA Alarm Panel Services. The first 3 are HA built in, the 4th I have added.
 
 As an aside, I couldn't get the built in service "alarm_arm_custom_bypass" to work and then realised this is for the panel as a whole and not individual sensors. It is not yet implemented.
 
@@ -173,10 +183,10 @@ In all 4 services the "code" service data is optional, depending on the mode tha
 
 | Name                    | Description | Example Service Data |
 |-------------------------|-------------|----------------------|
-| alarm_arm_away          | Arm the panel away | "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_arm_home          | Arm the panel home | "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_disarm            | Disarm the panel   | "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_sensor_bypass     | Bypass/Arm individual sensors (must be done when panel is disarmed).  | "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
+| alarm_control_panel.alarm_arm_away | Arm the panel away | "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_arm_home | Arm the panel home | "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_disarm   | Disarm the panel   | "entity_id":"alarm_control_panel.visonic_alarm" |
+| visonic.alarm_sensor_bypass        | Bypass/Arm individual sensors (must be done when panel is disarmed).  | "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
 
 
 ### How to use it in Home Assistant Automations
@@ -234,7 +244,8 @@ There are 2 extras that I include in the release
 Disable the Component in HA (or disable HA altogether) and use the test.py script from a command line like this
 ```
 python3 test.py -address 192.168.X.Y -port YourPort
-python3 test.py -usb /dev/ttyUSB1
+On Linux:   python3 test.py -usb /dev/ttyUSB1
+On Windows: python3 test.py -usb COM1
 ```
 It will perform like it does in HA but from the command line. Note that the other settings from the configuration can be changed by editing test.py
 
