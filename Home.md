@@ -2,7 +2,8 @@
 Custom Component for integration with Home Assistant
 
 ## Introduction
-Visonic produce the Powermax alarm panel series (PowerMax, PowerMax+, PowerMaxExpress, PowerMaxPro and PowerMaxComplete) and the Powermaster alarm series (PowerMaster 10 and PowerMaster 30). This Home Assistant Component allows you to control the alarm panel (arm/disarm) and allows you to use the Visonic sensors (movement, door contact, ...) and X10 devices within Home Assistant.
+Visonic produce the Powermax alarm panel series (PowerMax+, PowerMaxExpress, PowerMaxPro and PowerMaxComplete) and the Powermaster alarm series (PowerMaster 10 and PowerMaster 30). This Home Assistant Component allows you to control the alarm panel (arm/disarm) and allows you to use the Visonic sensors (movement, door contact, ...) and X10 devices within Home Assistant.
+Please note that after extensive work, the original PowerMax Panel is not able to be used as it does not support the Powerlink protocol that this component relies on.
 
 This is what my sensors look like
 
@@ -53,6 +54,7 @@ You connect it in to your Visonic alarm panel like [this](https://www.domoticafo
 
 I connected the 3.75v pin on the panel to the Vcc (3.3v) on my device, gnd to gnd and Tx to Rx, Rx to Tx. 4 wires and that's it. It just worked!
 Some users have found that they only have 5 volts available and they need 3.3 volts and so need to use a DC supply regulator (with 2 10uF Capacitors) to generate the 3.3 volts and then they also need a logic level shifter between the 5 and 3.3 volt TTL levels.
+
 
 ## Instructions and what works so far
 This Component currently connects to the panel and it creates an:
@@ -234,20 +236,16 @@ Of course you'll have to write your own scripts!
 - What happens when the alarm is actually triggered (apart from sending an event in HA and setting the Alarm Status state)
 - The compatibility of the binding with the Powermaster alarm panel series is probably only partial.
 - The USB connection is implemented but was not tested (although other users have got it working).
-- You cannot bypass / arm individual sensors using the HA interface. I can do it, I just don't know how to interface to it from within HA.
 - The Event Log is not yet implemented. It works but I don't know what to do with it in HA.
 
 ## Extra Hidden Functionality
 There are 2 extras that I include in the release
 
-#### For Testing without HA
-Disable the Component in HA (or disable HA altogether) and use the test.py script from a command line like this
-```
-python3 test.py -address 192.168.X.Y -port YourPort
-On Linux:   python3 test.py -usb /dev/ttyUSB1
-On Windows: python3 test.py -usb COM1
-```
-It will perform like it does in HA but from the command line. Note that the other settings from the configuration can be changed by editing test.py
+#### Using Powermaster Remote Programmer
+If you connect to your panel using USB then you can plug that USB in to your Windows PC and use the Visonic Remote Programmer software directly
+Download the software [here](https://www.visonic.com/download-center/p=51859/type=59730/page=1)
+The user manual is [here](https://www.visonic.com/Data/Uploads/PowerMax_Remote_Prog%20_English_User_Guide_DE5450S.pdf)
+You'll find the login username and password in the user manual.
 
 #### "Powermaster Remote Programmer" Bridging
 This is a recent addition, you can use the "Powermaster Remote Programmer" (PRP) from a Windows PC to connect to your panel if using the Ethernet option
@@ -259,6 +257,21 @@ python3 bridge.py -address 192.168.X.Y -port YourPort -usb COM1
 - Run PRP and connect to COM2
 
 You can then use PRP with your panel, the bridge command prompt displays the messages going to/from the panel
+
+The bridge can also be used to connect to COM ports together like this
+```
+python3 bridge.py -coma COM1 -comb COM2
+```
+
+#### For Testing without HA
+Disable the Component in HA (or disable HA altogether) and use the test.py script from a command line like this
+```
+python3 test.py -address 192.168.X.Y -port YourPort
+On Linux:   python3 test.py -usb /dev/ttyUSB1
+On Windows: python3 test.py -usb COM1
+```
+It will perform like it does in HA but from the command line. Note that the other settings from the configuration can be changed by editing test.py
+Also note that if you have just installed python3 on to your Windows PC then it may be missing a few libraries. Use "pip3 install libname" to install them.
 
 ## Troubleshooting
 OK, so you've got it partially working but it's not quite there.... what can you do.
