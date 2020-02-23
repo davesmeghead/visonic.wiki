@@ -1,17 +1,27 @@
 # Using NodeMCU
-In this guide, I'll walk you through most of the required steps, to use the NodeMCU as the middle-man between an PowerMax Pro, and Home Assisant. _I'll use Linux, in this guide._
+In this guide, I'll walk you through most of the required steps, to use the NodeMCU as the middle-man between an PowerMax Pro, and Home Assisant. 
 
-**Disclaimer**: _I'm not responsible for bricked devices, dead alarms, shorted circuits, or you getting kicked our of the apartment, because the alarm-buzzer was active for more than a week, while you where on vacation (Oh well, that was just for fun - but still...).
-* YOU are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you.
-* Your Visonic-warranty will (possible) be void if you tamper with any part of your device / software.
+I'll use Linux, in this guide.
+<br>
+<hr>
 
-The guide contains the following steps:
-- Hardware
-- Visonic Pin-layout and proper wiring to NodeMCU
-- Firmware on NodeMCU
-- Setup esp-link
-- Configuration in Home Assistant
-- Tips and tricks
+**Disclaimer**:
+_I'm not responsible for bricked devices, dead alarms, shorted circuits, or you getting kicked our of the apartment, because the alarm-buzzer was active for more than a week, while you where on vacation (Oh well, that was just for fun - but still...)._
+
+_- You are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you._
+
+_- Your Visonic-warranty will (possible) be void if you tamper with any part of your device / software._
+
+<hr>
+<br>
+The guide contains the following subjects:
+
+ - Hardware
+ - Visonic Pin-layout and proper wiring to NodeMCU
+ - Firmware on NodeMCU
+ - Setup esp-link
+ - Configuration in Home Assistant
+ - Tips and tricks
 
 ## Hardware
 You'll need:
