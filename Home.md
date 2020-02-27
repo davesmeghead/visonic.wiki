@@ -227,8 +227,8 @@ The Component responds to some of the built in HA Alarm Panel Services. The firs
 
 In all 5 services the "code" service data is optional, depending on the mode that we're connected as i.e. in Standard mode then you will need to set the code.
 
-| Name                               | Description | Example Service Data |
-|------------------------------------|-------------|----------------------|
+| Name                               |              Description            |            Example Service Data           |
+|------------------------------------|-------------------------------------|-------------------------------------------|
 | alarm_control_panel.alarm_arm_away | Arm the panel away | "entity_id":"alarm_control_panel.visonic_alarm" |
 | alarm_control_panel.alarm_arm_home | Arm the panel home | "entity_id":"alarm_control_panel.visonic_alarm" |
 | alarm_control_panel.alarm_disarm   | Disarm the panel   | "entity_id":"alarm_control_panel.visonic_alarm" |
