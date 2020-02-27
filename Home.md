@@ -58,22 +58,24 @@ Some users have found that they only have 5 volts available and they need 3.3 vo
 
 #### Baud rate
 Different panel firmware versions uses different baudrates. This needs to be set in either the Ethernet/RS232 connection or the USB/RS232 connection. I believe that these are:
+
 17.133 and below - baudrate is 9600
+
 18.XXX and above - baudrate is 38400
 
 ## Panel Types and what works with this Component
 
-|  Panel Type   |  Panel Model           | Comment |
-|---------------|------------------------|---------|
-| 0 (21)        | Powermax               | This doesn't work with this component, it doesn't support a Powerlink Hardware Module  |
-| 1 (47)        | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no') |
-| 2 (22)        | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no') |
-| 3 (22)        | Powermax Complete      | This will work and will auto enroll |
-| 4 (17,71,86)  | Powermax Pro Part      | This will work and will auto enroll |
-| 5 (18,79)     | Powermax Complete Part | This will work and will auto enroll |
-| 6             |                        |                                     |
-| 7 (32,68,153) | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disabled. |
-| 8 (6,53)      | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disabled. |
+|  Panel Type     |  Panel Model           | Comment |
+|-----------------|------------------------|---------|
+| 0 (21)          | Powermax               | This doesn't work with this component, it doesn't support a Powerlink Hardware Module  |
+| 1 (47)          | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no') |
+| 2 (22)          | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no') |
+| 3 (22)          | Powermax Complete      | This will work and will auto enroll |
+| 4 (17,71,86)    | Powermax Pro Part      | This will work and will auto enroll |
+| 5 (18,79)       | Powermax Complete Part | This will work and will auto enroll |
+| 6               |                        |                                     |
+| 7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disabled. |
+| 8 (6,53)        | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disabled. |
 
 Note: 
 Panel Type 6 is unknown. 
