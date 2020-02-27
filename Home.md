@@ -54,13 +54,13 @@ You do not need to buy anything else apart from 4 wires. For some panels you can
 You connect it in to your Visonic alarm panel like [this](https://www.domoticaforum.eu/viewtopic.php?f=68&t=7152)
 
 I connected the 3.75v pin on the panel to the Vcc (3.3v) on my device, gnd to gnd and Tx to Rx, Rx to Tx. 4 wires and that's it. It just worked!
+
 Some users have found that they only have 5 volts available and they need 3.3 volts and so need to use a DC supply regulator (with 2 10uF Capacitors) to generate the 3.3 volts and then they also need a logic level shifter between the 5 and 3.3 volt TTL levels.
 
 #### Baud rate
 Different panel firmware versions uses different baudrates. This needs to be set in either the Ethernet/RS232 connection or the USB/RS232 connection. I believe that these are:
 
 17.133 and below - baudrate is 9600
-
 18.XXX and above - baudrate is 38400
 
 ## Panel Types and what works with this Component
@@ -79,7 +79,9 @@ Different panel firmware versions uses different baudrates. This needs to be set
 
 Note: 
 Panel Type 6 is unknown. 
+
 The Panel Type determines the main panel model, the number in brackets I assume to be a sub-type that you can see in HA as the "Model Type" and "Panel Name" Attributes.
+
 This component will not work with the Visonic 360r Panel.
 
 ## Instructions and what works so far
@@ -130,7 +132,7 @@ I have worked on the control flow for release 0.2.0 (instead of copying the cont
 In other words, the Component continues to try and do the best it can and doesn't give up like previous versions. Previous versions attemped Powerlink enrollment (3 times) and if that failed did not then attempt to Download the EPROM. It now does it the other way around and keeps trying. If I get problems with it trying too often then I may need to limit it.
 
 ### The configuration.yaml file
-This is an example from my configuration.yaml file (with values such as host and port changed):
+This is an example from my configuration.yaml file:
 ```
 visonic:
   device:
@@ -231,8 +233,8 @@ In all 5 services the "code" service data is optional, depending on the mode tha
 | alarm_control_panel.alarm_arm_home | Arm the panel home | "entity_id":"alarm_control_panel.visonic_alarm" |
 | alarm_control_panel.alarm_disarm   | Disarm the panel   | "entity_id":"alarm_control_panel.visonic_alarm" |
 | visonic.alarm_sensor_bypass        | Bypass/Arm individual sensors (must be done when panel is disarmed).  | "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
-| visonic.alarm_panel_eventlog       | Request the panel to retrieve the panel event log and process it.  |   |
-| visonic.service_panel_reconnect    | Request to reconnect to the panel following a previous problem.  |   |
+| visonic.alarm_panel_eventlog       | Retrieve the panel event log and process it.  |   |
+| visonic.service_panel_reconnect    | Reconnect following a previous problem.  |   |
 
 
 ### Home Assistant Visonic Panel Events
@@ -248,19 +250,18 @@ The Component generates these events on the HA event bus.
 Note 1
 
 The data associated with the event is { 'condition': X }   where X is 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 or 10
-```
-        -  0 is a problem with the component itself, this is usually a communication failure with the panel
-        -  1 is a zone update
-        -  2 is a panel update
-        -  3 is a panel update AND the alarm is active!!!!!
-        -  4 is a panel reset
-        -  5 is a pin rejected
-        -  6 is a tamper alarm
-        -  7 is an EPROM download timeout, go to Standard Mode
-        -  8 is a watchdog timeout, give up trying to achieve a better mode
-        -  9 is a watchdog timeout, going to try again to get a better mode
-        - 10 there has not been any data received from the panel at all within the timeout period. Check your hardware.
-```
+-  0 is a problem with the component itself, this is usually a communication failure with the panel
+-  1 is a zone update
+-  2 is a panel update
+-  3 is a panel update AND the alarm is active!!!!!
+-  4 is a panel reset
+-  5 is a pin rejected
+-  6 is a tamper alarm
+-  7 is an EPROM download timeout, go to Standard Mode
+-  8 is a watchdog timeout, give up trying to achieve a better mode
+-  9 is a watchdog timeout, going to try again to get a better mode
+- 10 there has not been any data received from the panel at all within the timeout period. Check your hardware.
+
 I may add more information to the event later if required
 
 Note 2
