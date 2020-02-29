@@ -14,6 +14,10 @@ And I have 2 cards in Lovelace, they look like this
 
 [[images/my_alarm_cards.png]]
 
+## Example hardware/software setup
+- [Visonic PowerMaxPro > NodeMCU > Home Assistant | Guide with pin-layout, flashing and more](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
+
+
 ## What hardware will you need?
 You have a choice, you can connect to your Visonic Alarm Panel using RS232, USB or Ethernet (Wired or Wireless)
 
