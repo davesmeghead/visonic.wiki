@@ -242,7 +242,8 @@ In all 5 services the "code" service data is optional, depending on the mode tha
 
 
 ### Home Assistant Visonic Panel Events
-The Component generates these events on the HA event bus.
+The Component generates these events on the HA event bus. Events are part of HA and I generate an HA event for many things such as changes in the panel or sensor states. My implementation for sensor states is really basic. For Panel events though release 0.3.6.0 includes the detailed panel state data. To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste alarm_panel_state_update and click “start listening”. Then do things with your alarm, trigger sensors, arm and disarm, you should see what I mean.
+
 
 | Name                                    | Description | Event Data |
 |-----------------------------------------|-------------|----------------------|
