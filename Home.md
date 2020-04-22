@@ -90,8 +90,8 @@ This Component currently connects to the panel and it creates an:
 - Alarm Panel integration Entity "alarm_control_panel.visonic_alarm" so you can look at the internal state values
 - HA Switch for each X10 device
 - "alarm_control_panel" badge so you can arm and disarm the alarm.
-- An HA service to bypass/re-arm individual sensors
-- Retrieve the event log and save to an xml and/or a csv file
+- HA service to bypass/re-arm individual sensors
+- HA service to retrieve the event log and save to an xml and/or a csv file
 
 As of version 0.2.0 I have changed the control flow and introduced a new mode "Standard Plus".
 You know which mode you are in by looking at the Entity "alarm_control_panel.visonic_alarm" and the attribute "Mode".
@@ -132,7 +132,20 @@ I have worked on the control flow for release 0.2.0 (instead of copying the cont
 
 In other words, the Component continues to try and do the best it can and doesn't give up like previous versions. Previous versions attemped Powerlink enrollment (3 times) and if that failed did not then attempt to Download the EPROM. It now does it the other way around and keeps trying. If I get problems with it trying too often then I may need to limit it.
 
-# The configuration.yaml file
+# The Home Assistant Integration
+Home Assistant have added the ability to configure integrations (components) from within a running Home Assistant installation i.e. without having any configuration in the configuration.yaml file.
+| configuration.yaml settings | Integration settings | Description |
+|---------------------|----------------------|-------------|
+|  No |  No |  Nothing happens. You can create an integration from within HA yourself, look down the list for "Visonic Alarm Panel". |
+| Yes |  No |  The visonic configuration will be imported from the configuration.yaml file. An Integration will be created for you. |
+|  No | Yes |  The Integration settings are used. |
+| Yes | Yes |  The Integration settings are used. The configuration.yaml settings are ignored. |
+
+You can delete the integration from within HA (select the bin icon) and optionally restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend.
+You can edit (and this is the clever bit) some of the settings for the integration by selecting the cog wheel symbol. Some of the settings are only used at startup and you cannot subsequently edit those.
+Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
+
+## The configuration.yaml file
 This is an example from my configuration.yaml file showing an Ethernet connection to the panel:
 ```
 visonic:
@@ -194,6 +207,8 @@ The default settings if you miss it out of the configuration.yaml file:
 | panellog_max_entries       | 10000   | Retrieve at most this number of log entries. For example, set this to 1 to get the most recent, etc... | Integer |
 | arm_away_instant           | 'no'    | If set to 'yes' then arm away instant is used instead of a normal arm away (Note 5) | 'no' or 'yes' |
 | arm_home_instant           | 'no'    | If set to 'yes' then arm home instant is used instead of a normal arm home (Note 5) | 'no' or 'yes' |
+| allow_sensor_bypass        | 'no'    | If set to 'yes' then allow individual sensors to be bypassed (using the HA service) | 'no' or 'yes' |
+| siren_sounding             | ["Intruder"] | A list of reasons that the siren is sounding | see Note 6 |
 
 
 Note 1: If in Standard Plus or Powerlink mode then this is not used. If in Standard mode and the override_code is not set then you will have to enter your 4 digit code every time you arm and disarm. It depends on how secure you make your system and how much you trust it.
@@ -205,6 +220,8 @@ Note 3: This creates an xml file from the xml template defined in a file called 
 Note 4: Be careful with the filename path, especially putting a leading "/". By default, if you do not specify a path, the file is created in your configuration directory.
 
 Note 5: Arming Instant has an exit delay as normal but does not have an entry delay. Once armed, any detection will trigger an immediate alarm. Arm home instant is the most useful for me when setting an alarm overnight.
+
+Note 6: The complete list of reasons that the siren may be sounding are ```["Intruder","Tamper","Fire","Emergency","Gas","Flood","X10","Panic"]```
 
 # Running it in Home Assistant
 Put the files in your custom_components directory that is within your HA config directory.
@@ -235,16 +252,16 @@ The Component responds to some of the built in HA Alarm Panel Services. The firs
 
 In the first 6 services the "code" service data is optional, depending on the mode that we're connected as i.e. in Standard mode then you will need to set the code.
 
-| Name                               |              Description            |            Example Service Data           |
-|------------------------------------|-------------------------------------|-------------------------------------------|
-| alarm_control_panel.alarm_arm_away | Arm the panel away | "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_control_panel.alarm_arm_home | Arm the panel home | "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_control_panel.alarm_disarm   | Disarm the panel   | "entity_id":"alarm_control_panel.visonic_alarm" |
-| visonic.alarm_sensor_bypass        | Bypass/Arm individual sensors (must be done when panel is disarmed).  | "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
-| visonic.alarm_panel_eventlog       | Retrieve the panel event log and process it.  |     |
-| visonic.alarm_panel_command        | Send Arm / Disarm commands to the panel (Note 1)  | "Command":"Stay" |
-| visonic.alarm_panel_reconnect      | Reconnect following a previous problem.  |   |
-| visonic.alarm_panel_download       | Download the EPROM data again to refresh parameters.  |   |
+| Name                               |              Description            |
+|------------------------------------|-------------------------------------|
+| alarm_control_panel.alarm_arm_away | Arm the panel away e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_arm_home | Arm the panel home e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_disarm   | Disarm the panel   e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| visonic.alarm_sensor_bypass        | Bypass/Arm individual sensors (must be done when panel is disarmed). e.g.  "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
+| visonic.alarm_panel_eventlog       | Retrieve the panel event log and process it.  |
+| visonic.alarm_panel_command        | Send Arm / Disarm commands to the panel (Note 1) e.g. "Command":"Stay" |
+| visonic.alarm_panel_reconnect      | Reconnect following a previous problem.  |
+| visonic.alarm_panel_download       | Download the EPROM data again to refresh parameters. |
 
 Note 1: The "Command" is set to one of "Disarmed", "Stay", "Armed", "StayInstant", "ArmedInstant".  These are all case insensitive. The Pin code is optional and is only needed in Standard Mode. Just to note that `alarm_control_panel.alarm_arm_away` has the same effect as `visonic.alarm_panel_command` with different service data. This is similar for `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm`.  Also, "Night" and "NightInstant" have been removed. You probably never saw these anyway as the panel can't do anything with them, they are used in HA, use "Stay" and "StayInstant" instead. Some panels may have a "Night" but I do not know what value to send to the panel.
 
@@ -300,6 +317,7 @@ The data that appears in every `alarm_panel_state_update` HA event is `condition
 | 14 | X10 feedback | "X10" | 0,1,5 |  B |
 
 Note 1 : This is usually a communication failure with the panel
+
 I may add more information to the event later if required
 
 #### Data set A
@@ -321,7 +339,7 @@ This represents the Panel State and is used when the event `condition` is set to
 
 
 ##### Data set B
-This represents the feedback in to HA and is used when the event `condition` is set to 11, 12, 13 or 14
+This represents the Panel State when the event `condition` is set to 11, 12, 13 or 14
 This represent the feedback in to HA when this components Services are used
 
 |    Name      |      Type     |    Description   |
@@ -382,14 +400,15 @@ Of course you'll have to write your own scripts!
 
 
 ### Tamper setting for the Zones
-So I’ve done some experimenting and I think there are 3 tamper values. The first is the Main Panel Tamper, this is an attribute of `alarm_control_panel.visonic_alarm` called Tamper (the panel sends this through in the panel settings PDU A7).
+I’ve done some experimenting and I think there are 3 tamper values. The first is the Main Panel Tamper, this is an attribute of `alarm_control_panel.visonic_alarm` called Tamper (the panel sends this through in the panel settings PDU A7).
 
 Each zone then has 2 Tamper values, a zone tamper and a device tamper (through the zone settings PDU A5 message). I think that the device tamper is the raw data and the zone tamper is more like a logical setting.
 
 
 ## What are all the attributes in the `alarm_control_panel.visonic_alarm` Entity
 Most of the attributes are created directly from the downloaded EPROM data that you can use in Automations etc.
-For attributes that start with a lower case letter, these are build in HA attributes.
+For attributes that start with a lower case letter, these are built-in HA attributes.
+
 The following attributes are created from the data that is obtained from the panel using the various message data
 
 |    Name      |   Type   |   Description   |
@@ -425,14 +444,15 @@ The following attributes are created from the data that is obtained from the pan
 
 
 Note 1
--1 - Panel State Undefined (during Startup)
-0  - Disarmed
-1  - Arming Home   
-2  - Arming Away
-3  - Entry Delay
-4  - Armed Home
-5  - Armed Away
-6  - Special ("User Test", "Downloading", "Programming", "Installer")
+
+- -1 = Panel State Undefined (during Startup)
+- 0 = Disarmed
+- 1 = Arming Home   
+- 2 = Arming Away
+- 3 = Entry Delay
+- 4 = Armed Home
+- 5 = Armed Away
+- 6 = Special ("User Test", "Downloading", "Programming", "Installer")
 
 Note 2:
 Set to one of "Unknown", "Disarmed", "Home Exit Delay", "Away Exit Delay", "Entry Delay", "Armed Home", "Armed Away", "User Test", "Downloading", "Programming", "Installer", "Home Bypass", "Away Bypass", "Ready", "Not Ready", "Disarmed Instant", "Home Instant Exit Delay", "Away Instant Exit Delay", "Entry Delay Instant", "Armed Home Instant", "Armed Away Instant"
@@ -447,12 +467,15 @@ There are 2 extras that I include in the release
 
 #### Using Powermaster Remote Programmer
 If you connect to your panel using USB then you can plug that USB in to your Windows PC and use the Visonic Remote Programmer software directly
+
 Download the software [here](https://www.visonic.com/download-center/p=51859/type=59730/page=1)
+
 The user manual is [here](https://www.visonic.com/Data/Uploads/PowerMax_Remote_Prog%20_English_User_Guide_DE5450S.pdf)
+
 You'll find the login username and password in the user manual.
 
 #### "Powermaster Remote Programmer" Bridging
-This is a recent addition, you can use the "Powermaster Remote Programmer" (PRP) from a Windows PC to connect to your panel if using the Ethernet option
+You can use the "Powermaster Remote Programmer" (PRP) from a Windows PC to connect to your panel if using the Ethernet option
 - Download and setup com0com on your PC with a Virtual RS232 connection using COM1 and COM2 (assuming these aren't existing real devices on your Windows PC)
 - Run bridge.py from a command prompt and connect to COM1 like this
 ```
@@ -474,7 +497,8 @@ python3 test.py -address 192.168.X.Y -port YourPort
 On Linux:   python3 test.py -usb /dev/ttyUSB1
 On Windows: python3 test.py -usb COM1
 ```
-It will perform like it does in HA but from the command line. Note that the other settings from the configuration can be changed by editing test.py
+It will perform as it does in HA but from the command line. Note that the other settings from the configuration can be changed by editing test.py
+
 Also note that if you have just installed python3 on to your Windows PC then it may be missing a few libraries. Use "pip3 install libname" to install them.
 
 ## Troubleshooting
