@@ -159,8 +159,8 @@ visonic:
   sync_time: 'yes'
   allow_remote_arm: 'yes'
   allow_remote_disarm: 'yes'
-  exclude_sensor: [2,3]
-  exclude_x10: [1]
+  exclude_sensor: '2,3'
+  exclude_x10: '1'
   panellog_logentry_event: 'yes'
   panellog_csv_add_title_row: 'yes'
   panellog_xml_filename: 'panel_log.xml'
@@ -196,8 +196,8 @@ The default settings if you miss it out of the configuration.yaml file:
 | download_code              | '5650'  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. | 4 digit hex string |
 | arm_without_usercode       | 'no'    | If the Panel is Disarmed, then Arm without the usercode (not all panels support this). See note 2 below. | 'no' or 'yes' |
 | force_numeric_keypad       | 'no'    | Display the numeric keypad to force the user to enter the correct code (in any Mode). The only exception is the use of arm_without_usercode. | 'no' or 'yes' |
-| exclude_sensor             | []      | A list of Zone sensors to exclude e.g to exclude zones Z02 and Z03 then use [2,3] | [1,2 etc] |
-| exclude_x10                | []      | A list of X10 devices to exclude e.g to exclude devices X02 and X03 then use [2,3]. For PGM use 0 in the list. | [0,1,2 etc] |
+| exclude_sensor             | ''      | A list of Zone sensors to exclude e.g to exclude zones Z02 and Z03 then use '2,3' | '1,2 ... ,64' |
+| exclude_x10                | ''      | A list of X10 devices to exclude e.g to exclude devices X02 and X03 then use '2,3'. For PGM use 0 in the list. | '0,1,2 ... ,15' |
 | panellog_logentry_event    | 'no'    | Generate an event within HA for each panel log entry (potentially hundreds). | 'no' or 'yes' |
 | panellog_xml_filename      | ''      | If this is set to something other than an empty string, create an xml file with the content of the panel event log using an xml template (Note 3 and 4) | '' or 'validpath/filename.xml' |
 | panellog_csv_filename      | ''      | If this is set to something other than an empty string, create a csv file with the content of the panel event log (Note 4) | '' or 'validpath/filename.csv' |
@@ -524,6 +524,9 @@ logger:
     custom_components.visonic.alarm_control_panel: debug
     custom_components.visonic.binary_sensor: debug
     custom_components.visonic.switch: debug
+    custom_components.visonic.client: debug
+    custom_components.visonic.config_flow: debug
+    custom_components.visonic.create_schema: debug
     custom_components.visonic.__init__: debug
 ```
 
