@@ -233,7 +233,7 @@ You can also have a USB (for RS232) connection instead of Ethernet:
     path: '/dev/ttyUSB1'
 ```
 
-The complete list of options are defined below with their default and full list of settings:
+The complete list of options are defined below with their default and a full list of values. Within the new Itegration if you use it, 'no' or 'yes' values are tick boxes.
 
 | Name                       | Default | Description | List of values |
 |----------------------------|  :---:  |-------------|----------------|
