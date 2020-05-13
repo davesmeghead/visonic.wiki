@@ -129,6 +129,7 @@ A quick note on Baud rates. This is relevant for all connection types as it dete
 Different panel firmware versions uses different baudrates. This needs to be set in either the Ethernet/RS232 connection or the USB/RS232 connection. I believe that these are:
 
 17.133 and below - baudrate is 9600
+
 18.XXX and above - baudrate is 38400
 
 # Installing the Software in to HA
@@ -288,6 +289,8 @@ You can change this in your customize configuration like this for example
       device_class: door
 ```
 
+You will find the various settings for device_class [here](https://www.home-assistant.io/integrations/binary_sensor/)
+
 # Home Assistant Panel Services
 The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are HA built in, the other 5 I have added.
 
@@ -308,7 +311,9 @@ Note 1: The "Command" is set to one of "Disarmed", "Stay", "Armed", "StayInstant
 
 
 # Home Assistant Panel Events
-The Integration generates these events on the HA event bus. Events are part of HA and I generate an HA event for many things such as changes in the panel or sensor states. My implementation for sensor states is really basic. For Panel events though release 0.3.7.0 includes the detailed panel state data. To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste `alarm_panel_state_update` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean.
+The Integration generates these events on the HA event bus. Events are part of HA and I generate an HA event for many things such as changes in the panel or sensor states. My implementation for sensor states is really basic. Panel events include the detailed panel state data. 
+
+To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste `alarm_panel_state_update` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean.
 
 
 | Name                                    | Description | Event Data |
