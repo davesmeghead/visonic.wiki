@@ -10,22 +10,23 @@ Please note that:
 
 # Contents
 
-[What my Frontend looks like]()
-[Supported Visonic Panel Types]()
-[Supported Panel Functionality]()
-[Hardware Setup]()
-[Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
-[Installing the Software in to Home Assistant]()
-[The Home Assistant Integration]()
-[Home Assistant device_class]()
-[Home Assistant Panel Services]()
-[Home Assistant Panel Events]()
-[Home Assistant Automation Examples]()
-[Attributes of the Alarm Panel Entity]()
-[Extra Hidden Functionality]()
-[Troubleshooting]()
-[Logger Settings]()
-[Other Useful Information]()
+- [What my Frontend looks like](https://github.com/davesmeghead/visonic/wiki#what-my-frontend-looks-like)
+- [Supported Visonic Panel Types](https://github.com/davesmeghead/visonic/wiki#supported-visonic-panel-type)
+- [Supported Panel Functionality](https://github.com/davesmeghead/visonic/wiki#supported-panel-functionality)
+- [Hardware Setup](https://github.com/davesmeghead/visonic/wiki#hardware-setup)
+- [Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
+- [Installing the Software in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
+- [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
+- [The Home Assistant Integration](https://github.com/davesmeghead/visonic/wiki#the-home-assistant-integration)
+- [Home Assistant device_class](https://github.com/davesmeghead/visonic/wiki#home-assistant-device_class)
+- [Home Assistant Panel Services](https://github.com/davesmeghead/visonic/wiki#home-assistant-panel-services)
+- [Home Assistant Panel Events](https://github.com/davesmeghead/visonic/wiki#home-assistant-panel-events)
+- [Home Assistant Automation Examples](https://github.com/davesmeghead/visonic/wiki#home-assistant-automation-examples)
+- [Attributes of the Alarm Panel Entity](https://github.com/davesmeghead/visonic/wiki#attributes-of-the-alarm-panel-entity)
+- [Extra Hidden Functionality](https://github.com/davesmeghead/visonic/wiki#extra-hidden-functionality)
+- [Troubleshooting](https://github.com/davesmeghead/visonic/wiki#troubleshooting)
+- [Logger Settings](https://github.com/davesmeghead/visonic/wiki#logger-settings)
+- [Other Useful Information](https://github.com/davesmeghead/visonic/wiki#other-useful-information)
 
 
 # What my Frontend looks like
@@ -141,6 +142,9 @@ sudo pip3 install pyserial
 sudo pip3 install python-datetime
 sudo pip3 install pyserial_asyncio
 ```
+
+# The Different Connection Modes
+There are different ways to connect to the Panel and each gives it's own advantages and disadvantages. One persons advantage is another persons disadvantage so there are configuration settings to support this.  Also, the highest level of interaction is with Powerlink Mode but that cannot always be achieved.
 
 ### Standard Mode
 This is the basic mode where the alarm panel provides an indication of its state and the information about the sensors and X10 devices. However, not all information is available for the Sensors, critically the sensor type is missing. You can arm and disarm the panel by either setting the override_code in the HA configuration or by entering the code each time manually. The EPROM data is not downloaded from the alarm panel.
