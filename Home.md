@@ -49,8 +49,8 @@ These are the supported Visonic Panel Types (including specific model informatio
 | 4 (17,71,86)    | Powermax Pro Part      | This will work and will auto enroll. |
 | 5 (18,79)       | Powermax Complete Part | This will work and will auto enroll. |
 | 6               | Unknown                |                                     |
-| 7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disabled. |
-| 8 (6,53)        | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disabled. |
+| 7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+| 8 (6,53)        | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
 |                 | Visonic 360r           | This doesn't work with this Integration. |
 
 The Panel Type determines the main panel model, the number in brackets I assume to be a sub-type that you can see in HA as the "Model Type" and "Panel Name" Attributes after you get it working.
