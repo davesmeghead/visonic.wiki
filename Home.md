@@ -69,11 +69,6 @@ This Integration currently connects to the panel and it creates an:
 - HA service to bypass/re-arm individual sensors
 - HA service to retrieve the event log and save to an xml and/or a csv file
 
-As of version 0.2.0 I have changed the control flow and introduced a new mode "Standard Plus".
-You know which mode you are in by looking at the Entity "alarm_control_panel.visonic_alarm" and the attribute "Mode".
-
-You do not need to use the Master Installer Code from your panel. To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code. This defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration.
-
 ## What it doesn't do in Home Assistant
 - Partitions, it assumes a single partition.
 - The compatibility of the binding with the PowerMaster alarm panel series is only partial.
@@ -274,6 +269,12 @@ Note 4: Be careful with the filename path, especially putting a leading "/". By 
 Note 5: Arming Instant has an exit delay as normal but does not have an entry delay. Once armed, any detection will trigger an immediate alarm. Arm home instant is the most useful for me when setting an alarm overnight.
 
 Note 6: The complete list of reasons that the siren may be sounding are ```["Intruder","Tamper","Fire","Emergency","Gas","Flood","X10","Panic"]```
+
+You do not need to use the Master Installer Code from your panel. To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code. This defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration.
+
+As of version 0.2.0 I have changed the control flow and introduced a new mode "Standard Plus".
+You know which mode you are in by looking at the Entity "alarm_control_panel.visonic_alarm" and the attribute "Mode".
+
 
 # Home Assistant device_class
 In Standard Plus & Powerlink Modes, I try to set the device class correctly by default however I don't know if a particular perimeter sensor "magnet" is on a door or window for example. By default I set all:
