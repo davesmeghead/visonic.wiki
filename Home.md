@@ -134,7 +134,7 @@ This section tells you how to install the software part of the Integration in to
 
 There are 2 ways to do this
 
-1. Direct download. When you download the github zip file, extract it in your main HA configuration directory. This will create this directory hierarchy ```custom_components/visonic/****``` where `****``` are all the files of the Integration
+1. Direct download. When you download the github zip file, extract it in your main HA configuration directory. This will create this directory hierarchy ```custom_components/visonic/****``` where ```****``` are all the files of the Integration
 2. Using HACS. Add the Github http website page for this Integration to the HACS repository.
 
 Note that I have included the python library REQUIREMENTS statement but in case that doesn't work you would need to install some python libraries yourself (although this is unlikely):
