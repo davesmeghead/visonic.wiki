@@ -187,14 +187,37 @@ The last table row is an important point to emphasise as the HA core developers 
 
 Note also that the HA terminology has changed, components are now called integrations so I try to use component for the old way and integration for the new way, please understand that they are pretty much the same thing (and I still get them mixed up when I write about them). I have changed the terminology on this wiki to Integration.
 
+
+### Integration Creation, Modification and Deletion from within Home Assistant
+If you are a new user or you wish to create the integration without importing the configuration.yaml settings, then you can create the integration from the HA integrations page. You do this by navigating to the integrations page, selecting the big + symbol at the bottom right of the page and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the_complete_list_of_configurable_settings).
+
 You can delete the integration from within HA (select the 3 vertical dots and then delete) and optionally restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend.
 
 You can edit (and this is the clever bit) some of the settings for the integration by selecting the "options" in the integration. Some of the settings are only used at startup and you cannot subsequently edit those.
+
+Settings that are only used as part of creation are:
+- Configure the Connection Settings (Ethernet/USB)
+- Set the Language
+- Whether to Force Standard Mode
+- Whether to Force Auto Enroll (Powermax+ users must set this to False i.e. 'no')
+- Whether to Synchronize Time with the host (where HA is running)
+- Set the Download Code for the EEPROM
+- Set the Exclude Sensor list
+- Set the Exclude X10 list
+
+When you subsequently edit you can change the other settings.
+
 Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
 
-One last thing about the integration, you can only have 1 Visonic Panel integration in HA (connected to a single physical panel). If you try to create a new visonic integration and you already have one, then it will tell you that you that you cannot create a second.
+One last thing about the integration, you can only have 1 Visonic Panel integration in HA (connected to a single physical panel). If you try to create a new visonic integration and you already have one, then it will tell you that you cannot create a second.
+
 
 ### The configuration.yaml file
+
+***Please consider this capability deprecated, future versions may not support the configuration.yaml settings***
+
+The settings from within the configuration.yaml file are only used the first time the integration is created and only if there is not an existing integration within your Home Assistant.  If you change these settings and there's no change in HA (after restarting HA) then you likely already have the integration and you should be modifying it from with the "options" of the integration.
+
 This is an example from my configuration.yaml file showing an Ethernet connection to the panel:
 ```
 visonic:
@@ -230,35 +253,39 @@ You can also have a USB (for RS232) connection instead of Ethernet:
     path: '/dev/ttyUSB1'
 ```
 
-The complete list of options are defined below with their default and a full list of values. Within the new Itegration if you use it, 'no' or 'yes' values are tick boxes.
+### The complete list of configurable settings
 
-| Name                       | Default | Description | List of values |
-|----------------------------|  :---:  |-------------|----------------|
-| motion_off                 |  120    | The time to keep the zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
-| language                   | 'EN'    | Set the Langauge. 'EN' for English, 'NL' for Dutch or 'FR' for French. | 'EN', 'NL' or 'FR' |
-| force_standard             | 'no'    | Determine whether it tries to connect in Standard Plus & Powerlink mode or just goes to Standard. | 'no' or 'yes' |
-| force_autoenroll           | 'yes'   | Determine the ability for this Integration to autoenroll prior to the panel type being known. Powermax+ panels cannot autoenroll and need to set this to 'no'. | 'no' or 'yes' |
-| sync_time                  | 'yes'   | Attempt to synchronise the time between the device you run HA on and the alarm panel. Powermax only, not Powermaster. | 'no' or 'yes' |
-| allow_remote_arm           | 'no'    | Determines whether the panel can be armed from within HA. | 'no' or 'yes' |
-| allow_remote_disarm        | 'no'    | Determines whether the panel can be disarmed from within HA. | 'no' or 'yes' |
-| override_code              | ''      | If in Standard mode, then this is the 4 digit code used to arm and disarm. See note 1 below | 4 digit string |
-| download_code              | '5650'  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. | 4 digit hex string |
-| arm_without_usercode       | 'no'    | If the Panel is Disarmed, then Arm without the usercode (not all panels support this). See note 2 below. | 'no' or 'yes' |
-| force_numeric_keypad       | 'no'    | Display the numeric keypad to force the user to enter the correct code (in any Mode). The only exception is the use of arm_without_usercode. | 'no' or 'yes' |
-| exclude_sensor             | ''      | A list of Zone sensors to exclude e.g to exclude zones Z02 and Z03 then use '2,3' | '1,2 ... ,64' |
-| exclude_x10                | ''      | A list of X10 devices to exclude e.g to exclude devices X02 and X03 then use '2,3'. For PGM use 0 in the list. | '0,1,2 ... ,15' |
-| panellog_logentry_event    | 'no'    | Generate an event within HA for each panel log entry (potentially hundreds). | 'no' or 'yes' |
-| panellog_xml_filename      | ''      | If this is set to something other than an empty string, create an xml file with the content of the panel event log using an xml template (Note 3 and 4) | '' or 'validpath/filename.xml' |
-| panellog_csv_filename      | ''      | If this is set to something other than an empty string, create a csv file with the content of the panel event log (Note 4) | '' or 'validpath/filename.csv' |
-| panellog_csv_add_title_row | 'no'    | If creating a csv file, then do or do not include a title row at the top | 'no' or 'yes' |
-| panellog_complete_event    | 'no'    | Generate an event within HA at the end of the log retrieval. As this could take tens of seconds, this HA event marks the end. | 'no' or 'yes' |
-| panellog_reverse_order     | 'no'    | Reverse the order of the entries in the saved file(s) | 'no' or 'yes' |
-| panellog_max_entries       | 10000   | Retrieve at most this number of log entries. For example, set this to 1 to get the most recent, etc... | Integer |
-| arm_away_instant           | 'no'    | If set to 'yes' then arm away instant is used instead of a normal arm away (Note 5) | 'no' or 'yes' |
-| arm_home_instant           | 'no'    | If set to 'yes' then arm home instant is used instead of a normal arm home (Note 5) | 'no' or 'yes' |
-| allow_sensor_bypass        | 'no'    | If set to 'yes' then allow individual sensors to be bypassed (using the HA service) | 'no' or 'yes' |
-| siren_sounding             | ["Intruder"] | A list of reasons that the siren is sounding | see Note 6 |
+The complete list of settings are defined below with their default and a full list of values.
 
+Within the new Integration, 'no' or 'yes' values are tick boxes. I hope that you can match the settings when creating/editing the integration. The first column indicates when that setting is only used for the creation of the integration. All other settings can be modified from within the HA integration "options".
+
+
+| | configuration.yaml name    | Default | Description | List of values |
+|-|----------------------------|  :---:  |-------------|----------------|
+|*| language                   | 'EN'    | Set the Langauge. 'EN' for English, 'NL' for Dutch or 'FR' for French. | 'EN', 'NL' or 'FR' |
+|*| force_standard             | 'no'    | Determine whether it tries to connect in Standard Plus & Powerlink mode or just goes to Standard. | 'no' or 'yes' |
+|*| force_autoenroll           | 'yes'   | Determine the ability for this Integration to autoenroll prior to the panel type being known. Powermax+ panels cannot autoenroll and need to set this to 'no'. | 'no' or 'yes' |
+|*| sync_time                  | 'yes'   | Attempt to synchronise the time between the device you run HA on and the alarm panel. Powermax only, not Powermaster. | 'no' or 'yes' |
+|*| download_code              | '5650'  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. | 4 digit hex string |
+|*| exclude_sensor             | ''      | A list of Zone sensors to exclude e.g to exclude zones Z02 and Z03 then use '2,3' | '1,2 ... ,64' |
+|*| exclude_x10                | ''      | A list of X10 devices to exclude e.g to exclude devices X02 and X03 then use '2,3'. For PGM use 0 in the list. | '0,1,2 ... ,15' |
+| | motion_off                 |  120    | The time to keep the zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
+| | allow_remote_arm           | 'no'    | Determines whether the panel can be armed from within HA. | 'no' or 'yes' |
+| | allow_remote_disarm        | 'no'    | Determines whether the panel can be disarmed from within HA. | 'no' or 'yes' |
+| | override_code              | ''      | If in Standard mode, then this is the 4 digit code used to arm and disarm. See note 1 below | 4 digit string |
+| | arm_without_usercode       | 'no'    | If the Panel is Disarmed, then Arm without the usercode (not all panels support this). See note 2 below. | 'no' or 'yes' |
+| | force_numeric_keypad       | 'no'    | Display the numeric keypad to force the user to enter the correct code (in any Mode). The only exception is the use of arm_without_usercode. | 'no' or 'yes' |
+| | arm_away_instant           | 'no'    | If set to 'yes' then arm away instant is used instead of a normal arm away (Note 5) | 'no' or 'yes' |
+| | arm_home_instant           | 'no'    | If set to 'yes' then arm home instant is used instead of a normal arm home (Note 5) | 'no' or 'yes' |
+| | allow_sensor_bypass        | 'no'    | If set to 'yes' then allow individual sensors to be bypassed (using the HA service) | 'no' or 'yes' |
+| | siren_sounding             | ["Intruder"] | A list of reasons that the siren is sounding | see Note 6 |
+| | panellog_logentry_event    | 'no'    | Generate an event within HA for each panel log entry (potentially hundreds). | 'no' or 'yes' |
+| | panellog_xml_filename      | ''      | If this is set to something other than an empty string, create an xml file with the content of the panel event log using an xml template (Note 3 and 4) | '' or 'validpath/filename.xml' |
+| | panellog_csv_filename      | ''      | If this is set to something other than an empty string, create a csv file with the content of the panel event log (Note 4) | '' or 'validpath/filename.csv' |
+| | panellog_csv_add_title_row | 'no'    | If creating a csv file, then do or do not include a title row at the top | 'no' or 'yes' |
+| | panellog_complete_event    | 'no'    | Generate an event within HA at the end of the log retrieval. As this could take tens of seconds, this HA event marks the end. | 'no' or 'yes' |
+| | panellog_reverse_order     | 'no'    | Reverse the order of the entries in the saved file(s) | 'no' or 'yes' |
+| | panellog_max_entries       | 10000   | Retrieve at most this number of log entries. For example, set this to 1 to get the most recent, etc... | Integer |
 
 Note 1: If in Standard Plus or Powerlink mode then this is not used. If in Standard mode and the override_code is not set then you will have to enter your 4 digit code every time you arm and disarm. It depends on how secure you make your system and how much you trust it.
 
@@ -314,7 +341,7 @@ Note 1: The "Command" is set to one of "Disarmed", "Stay", "Armed", "StayInstant
 
 
 # Home Assistant Panel Events
-The Integration generates these events on the HA event bus. Events are part of HA and I generate an HA event for many things such as changes in the panel or sensor states. My implementation for sensor states is really basic. Panel events include the detailed panel state data. 
+The Integration generates these events on the HA event bus. Events are part of HA and I generate an HA event for many things such as changes in the panel or sensor states. My implementation for sensor states is really basic. Panel events include the detailed panel state data.
 
 To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste `alarm_panel_state_update` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean.
 
@@ -498,7 +525,7 @@ Reasons 0 to 5 are:
                         {{ '\n' ~ '&nbsp;'|safe*30 ~ state_attr(ent, 'friendly_name') | string }}
                     {% endfor %}
                 {% elif ta|length == 1 %}
-                    The {{ state_attr(ta[0], 'friendly_name') | string }} has Tamper set 
+                    The {{ state_attr(ta[0], 'friendly_name') | string }} has Tamper set
                 {% endif %}"
 
 - alias: 'Alarm Panel Arm/Disarm Reject Action'
@@ -525,7 +552,7 @@ Reasons 0 to 5 are:
                         {{ '\n' ~ '&nbsp;'|safe*30 ~ state_attr(ent, 'friendly_name') | string }}
                     {% endfor %}
                 {% elif st|length == 1 %}
-                    Also, the {{ state_attr(st[0], 'friendly_name') | string }} is open 
+                    Also, the {{ state_attr(st[0], 'friendly_name') | string }} is open
                 {% endif %}"
 
 ```
@@ -693,4 +720,3 @@ I have worked on the control flow for release 0.2.0 (instead of copying the cont
     - For some older panel, you need to manually enroll a powerlink module in your control panel menu
 
 In other words, the Integration continues to try and do the best it can and doesn't give up like previous versions. Previous versions attemped Powerlink enrollment (3 times) and if that failed did not then attempt to Download the EPROM. It now does it the other way around and keeps trying. If I get problems with it trying too often then I may need to limit it.
-
