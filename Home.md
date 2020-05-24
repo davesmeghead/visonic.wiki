@@ -189,7 +189,7 @@ Note also that the HA terminology has changed, components are now called integra
 
 
 ### Integration Creation, Modification and Deletion from within Home Assistant
-If you are a new user or you wish to create the integration without importing the configuration.yaml settings, then you can create the integration from the HA integrations page. You do this by navigating to the integrations page, selecting the big + symbol at the bottom right of the page and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the_complete_list_of_configurable_settings).
+If you are a new user or you wish to create the integration without importing the configuration.yaml settings, then you can create the integration from the HA integrations page. You do this by navigating to the integrations page, selecting the big + symbol at the bottom right of the page and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the-complete-list-of-configurable-settings).
 
 You can delete the integration from within HA (select the 3 vertical dots and then delete) and optionally restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend.
 
