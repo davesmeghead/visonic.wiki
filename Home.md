@@ -299,11 +299,10 @@ Note 5: Arming Instant has an exit delay as normal but does not have an entry de
 
 Note 6: The complete list of reasons that the siren may be sounding are ```["Intruder","Tamper","Fire","Emergency","Gas","Flood","X10","Panic"]```
 
-You do not need to use the Master Installer Code from your panel. To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code. This defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration.
+You do not need to use the Master Installer Code from your panel with this integration, please keep that a secret.
 
-As of version 0.2.0 I have changed the control flow and introduced a new mode "Standard Plus".
-You know which mode you are in by looking at the Entity "alarm_control_panel.visonic_alarm" and the attribute "Mode".
-
+### The Download Code setting
+To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration. The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA". In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting which default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel.
 
 # Home Assistant device_class
 In Standard Plus & Powerlink Modes, I try to set the device class correctly by default however I don't know if a particular perimeter sensor "magnet" is on a door or window for example. By default I set all:
@@ -612,7 +611,6 @@ Note 1
 
 Note 2:
 Set to one of "Unknown", "Disarmed", "Home Exit Delay", "Away Exit Delay", "Entry Delay", "Armed Home", "Armed Away", "User Test", "Downloading", "Programming", "Installer", "Home Bypass", "Away Bypass", "Ready", "Not Ready", "Disarmed Instant", "Home Instant Exit Delay", "Away Instant Exit Delay", "Entry Delay Instant", "Armed Home Instant", "Armed Away Instant"
-
 
 # Extra Hidden Functionality
 There are 2 extras that I include in the release
