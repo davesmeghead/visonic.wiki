@@ -527,7 +527,7 @@ Reasons 0 to 5 are:
                     The {{ state_attr(ta[0], 'friendly_name') | string }} has Tamper set
                 {% endif %}"
 
-- alias: 'Alarm Panel Arm/Disarm Reject Action'
+- alias: 'Alarm Panel Bypass Reject Action'
   initial_state: true
   trigger:
     platform: event
@@ -541,8 +541,8 @@ Reasons 0 to 5 are:
   action:
     service_template: persistent_notification.create
     data_template:
-      notification_id: "alarm_panel_state_update"
-      title: "Alarm {{ trigger.event.data.Command|string }} Request Failed"
+      notification_id: "alarm_panel_state_update_bypass"
+      title: "Bypass Request Failed"
       message: "{% set st = trigger.event.data.OpenZones %}
                 Could not make the request to your alarm panel \n {{ trigger.event.data.Message|string }}
                 {% if st|length > 1 %}
