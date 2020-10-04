@@ -424,23 +424,6 @@ This represents the Zone State and is used when the event `condition` is set to 
 
 The `Event` is an integer in the range 0 to 20 and the table below shows the `Description` in English, in your integration it will appear in your chosen language (EN, NL, FR).
 
-<div class=pull-right>
-
-| Event |   Description   |
-|-------|-----------------|
-| 11 | Fuse |
-| 12 | Not Active |
-| 13 | Low Battery |
-| 14 | AC Failure |
-| 15 | Fire Alarm |
-| 16 | Emergency |
-| 17 | Siren Tamper |
-| 18 | Siren Tamper Restore |
-| 19 | Siren Low Battery |
-| 20 | Siren AC Fail |
-
-</div>
-
 | Event |   Description   |
 |-------|-----------------|
 | 0 | None |
@@ -454,6 +437,16 @@ The `Event` is an integer in the range 0 to 20 and the table below shows the `De
 | 8 | Tamper Open |
 | 9 | Communication Failure |
 | 10 | Line Failure |
+| 11 | Fuse |
+| 12 | Not Active |
+| 13 | Low Battery |
+| 14 | AC Failure |
+| 15 | Fire Alarm |
+| 16 | Emergency |
+| 17 | Siren Tamper |
+| 18 | Siren Tamper Restore |
+| 19 | Siren Low Battery |
+| 20 | Siren AC Fail |
 
 #### Data set B
 This represents the Panel State and is used when the event `condition` is set to 2, 3 or 4.
