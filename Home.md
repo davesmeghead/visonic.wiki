@@ -25,6 +25,7 @@ This Home Assistant Integration allows you to control the alarm panel (arm/disar
 - [Extra Hidden Functionality](https://github.com/davesmeghead/visonic/wiki#extra-hidden-functionality)
 - [Troubleshooting](https://github.com/davesmeghead/visonic/wiki#troubleshooting)
 - [Logger Settings](https://github.com/davesmeghead/visonic/wiki#logger-settings)
+- [Panel Interaction Protocol](https://github.com/davesmeghead/visonic/wiki#panel-interactions)
 - [Other Useful Information](https://github.com/davesmeghead/visonic/wiki#other-useful-information)
 
 
@@ -58,7 +59,7 @@ The `Panel Type` is the main panel type, the numbers in brackets are the various
 Please note that:
 - After extensive work, the original PowerMax Panel is not able to be used as it does not support the Powerlink protocol that this integration relies on. It only supports EPROM Upload and Download and nothing more.
 - The Visonic 360R Alarm Panel is not fitted with an RS232 connection and cannot have a Powerlink3 fitted (this integration mimics the operation of the Visonic Powerlink Hardware), it is therefore not compatible with this HA Integration.
-
+- Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by INSTALLER MODE -> 5. DEFINE COMM -> 27: MAST. DL CODE.
 
 # Supported Panel Functionality
 This Integration currently connects to the panel and it creates an:
@@ -78,6 +79,11 @@ This Integration currently connects to the panel and it creates an:
 You have a choice, you can connect to your Visonic Alarm Panel using RS232, USB or Ethernet (Wired or Wireless)
 
 The PowerMax/Master Alarm Panels provide an internal panel connector that is labelled as the Control interface, the PC interface or the RS232 interface, this interface directly supports a TTL logic level based RS232 protocol. Visonic do not provide a specification of the RS232 protocol and, thus, the Integration uses the available protocol specification given at the ​domoticaforum. The binding implementation of this protocol is largely inspired by the Vera and OpenHab plugins.
+
+Please understand that RS-232 is a communication protocol (logical definition) as well as a signal level specification. Traditionally, the signalling level states are -12 V (logic 1) and +12 V (logic 0). For convenience, localized connections (within a few meters) have used logic levels for signalling. 
+For the PowerMax Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 5.0 V (logic 1). 
+For the PowerMaster Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 3.3 V (logic 1). 
+
 
 ### RS232 "Direct" Option
 The panels internal RS232 interface can be connected to an RS232 9 pin "DB9" Type connection on the machine running Home Assistant. However, note that the panel interface is an RS232 connector that uses TTL logic signal levels and not "proper" RS232 voltage levels. The Visonic PowerMax/Master serial interface is not installed by default but can be ordered from any PowerMax vendor (called the Visonic RS-232 Adaptor Kit). This adaptor kit makes the TTL logic levels on the panel connector in to "proper" RS232 signal levels. I have never tried this and I don't know of anyone that has. If you do it like this you're pretty much on your own.
@@ -130,6 +136,11 @@ The RS232 setup is to disable control flow i.e CTS/RTS, no parity and 1 stop bit
 Different panel firmware versions uses different baudrates. I believe that these are:
 - 17.133 and below - baudrate is 9600
 - 18.XXX and above - baudrate is 38400
+
+### PowerMaster PIRs
+When the PIRs are first installed they default to only sending their detections when the panel is armed. If you also want to send PIR detections when the panel is disarmed then change the “Disarm Activity” in panel device settings. 
+This seems to be as follows in the panels menu and needs to be done for each PIR.
+installer mode > zones and devices > modify device > motion sensors > device settings > disarm activity > yes +0 seconds.
 
 # Installing the Software in to HA
 This section tells you how to install the software part of the Integration in to Home Assistant.
@@ -274,6 +285,7 @@ Within the new Integration, No / Yes values are tick boxes. The first column ind
 | | Arm Home Instant | No | If set to Yes then arm home instant is used instead of a normal arm home. See Note 5 below. | No / Yes |
 | | Allow Sensor Bypass | No | If set to Yes then allow individual sensors to be bypassed (using the HA service) | No / Yes |
 | | List of Trigger for Siren  | Intruder | A list of reasons that the siren is sounding, you set this as this information is not obtained from the panel. | See Note 6 |
+| | List of Trigger for HA Notification  | See Note 7 | A list of reasons to create a Notification in the Frontend of Home Assistant. | See Note 7 |
 | | Panel Log Entry Event | No | Generate an event within HA for each panel log entry (potentially hundreds). | No / Yes |
 | | Panel Log XML Filename |  | If this is set to something other than an empty string, create an xml file with the content of the panel event log using an xml template (Note 3 and 4) | '' or 'validpath/filename.xml' |
 | | Panel Log CSV Filename |  | If this is set to something other than an empty string, create a csv file with the content of the panel event log (Note 4) | '' or 'validpath/filename.csv' |
@@ -317,12 +329,28 @@ Note 4: Be careful with the filename path, especially putting a leading "/". By 
 
 Note 5: Arming Instant has an exit delay as normal but does not have an entry delay. Once armed, any detection will trigger an immediate alarm. Arm home instant is the most useful for me when setting an alarm overnight.
 
-Note 6: The complete list of reasons that the siren may be sounding are ```"Intruder", "Tamper", "Fire", "Emergency", "Gas", "Flood", "X10", "Panic"```
+Note 6: The complete list of reasons that the siren may be sounding are ```"Intruder", "Tamper", "Fire", "Emergency", "Gas", "Flood", "X10", "Panic"```. Just to be clear, the Panel does not provide a direct indication that the external siren is sounding. Powerlink and Standard Plus Mode provide a more reliable and timely indication than Standard Mode but all methods need a combination of values from the panel. I’ve found that in Standard mode, the Panel is lazy in passing me the values.
 
-You do not need to use the Master Installer Code from your panel with this integration, please keep that a secret.
+Note 7: The complete list of reasons to create a Notification in the Home Assistant Frontend are:
+Siren Sounding : The Siren is Sounding i.e. the Main Alarm has been Triggered
+Panel Tamper : The Main Alarm Panel Tamper has been Triggered
+Panel System Reset : The Panel has undergone a System Reset i.e. Enter and then Exit Installer mode on the Panel
+Code Rejected By Panel : The 4 digit code has been rejected by the panel
+Panel Operation Rejected : There has been an issue with downloading the panel EPROM data
+Connection Problems : This indicates when there is a connection problem with the Alarm Panel
+Sensor Bypass Problems : If you try to Bypass a Sensor, this indicates specific problems
+Event Log Problems : This indicates when there have been problems getting the data and then writing it to the log files
+Command Not Sent To Panel : There are many data checks performed before a command is sent to the Panel, these are indicated here.
+
+The default settings are: Connection Problems and Siren Sounding
+
+Further Notes:
+1. You do not need to use the Master Installer Code from your panel with this integration, please keep that a secret.
+2. Only 1 Home Assistant Notification will be generated at a time, you must "Dismiss" it before you may get future notifications.
+
 
 ### The Download Code setting
-To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration. The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA". In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting which default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration.
+To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration. The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA". In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting which default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
 
 # Home Assistant device_class
 In Standard Plus & Powerlink Modes, I try to set the device class correctly by default however I don't know if a particular perimeter sensor "magnet" is on a door or window for example. By default I set all:
@@ -740,6 +768,30 @@ From experience, if the panel isn't doing what you think it should then leave it
 - Wait for a couple of minutes for the panel to restart
 - Start HA.
 
+# Panel Interactions
+For those interested I'm starting to document the details of the protocol to/from the panel.
+
+We send and receive "Protocol Data Units" (PDU) to/from the panel. For the Visonic Panels, a complete PDU is constructed like this:
+```
+    A PDU header (0x0d)
+    A PDU command byte
+    The Message (0 or more bytes)
+    A PDU checksum byte
+    A PDU footer (0x0a)
+```
+All data will be represented as hex (as is the data above)
+
+This is an example PDU received from the panel
+```0d a5 00 04 00 61 03 05 00 05 00 00 43 a4 0a```
+
+Most PDUs are of a fixed number of message bytes and so they are a fixed overall size. In the example, an "a5" message is always 15 bytes in total.
+
+There are 3 messages that I cannot yet interpret.
+Command "F1" are variable length messages sent only by a Powermax+ panel, no idea what this is.
+Commend "22" message, no idea what this is
+Command "b0" are messages that are only sent by a Powermaster series panel. They give sensor updates I think but the functionality for this is very experimental.
+
+
 # Logger settings
 
 If there are problems then set your ```logger:``` to output debug data to the log file for the visonic integration. You'll have to upload your log file to pastebin, dropbox (or another) and put a link in your post so I can get it. Also, give me a bit of a description as to what you have tried and what goes wrong, what do you see in the frontend.
@@ -747,28 +799,12 @@ Please post for help on the HA forum and not as an issue on Github, unless it is
 
 In your configuration.yaml file do it exactly like this so I only get logged data from my Integration. You may have to comment out your existing ```logger:``` entry and replace it with this temporarily.
 
-For version 0.6.0.0 onwards
 ```
 logger:
   default: critical
   logs:
     custom_components.visonic: debug
     pyvisonic: debug
-    custom_components.visonic.alarm_control_panel: debug
-    custom_components.visonic.binary_sensor: debug
-    custom_components.visonic.switch: debug
-    custom_components.visonic.client: debug
-    custom_components.visonic.config_flow: debug
-    custom_components.visonic.create_schema: debug
-    custom_components.visonic.__init__: debug
-```
-
-For versions before 0.6.0.0
-```
-logger:
-  default: critical
-  logs:
-    custom_components.visonic: debug
     custom_components.visonic.pyvisonic: debug
     custom_components.visonic.alarm_control_panel: debug
     custom_components.visonic.binary_sensor: debug
