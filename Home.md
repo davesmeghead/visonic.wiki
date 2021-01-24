@@ -799,6 +799,23 @@ Please post for help on the HA forum and not as an issue on Github, unless it is
 
 In your configuration.yaml file do it exactly like this so I only get logged data from my Integration. You may have to comment out your existing ```logger:``` entry and replace it with this temporarily.
 
+For version 0.6.0.0 onwards
+```
+logger:
+  default: critical
+  logs:
+    custom_components.visonic: debug
+    pyvisonic: debug
+    custom_components.visonic.alarm_control_panel: debug
+    custom_components.visonic.binary_sensor: debug
+    custom_components.visonic.switch: debug
+    custom_components.visonic.client: debug
+    custom_components.visonic.config_flow: debug
+    custom_components.visonic.create_schema: debug
+    custom_components.visonic.__init__: debug
+```
+
+For versions before 0.6.0.0
 ```
 logger:
   default: critical
