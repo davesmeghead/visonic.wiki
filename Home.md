@@ -332,15 +332,15 @@ Note 5: Arming Instant has an exit delay as normal but does not have an entry de
 Note 6: The complete list of reasons that the siren may be sounding are ```"Intruder", "Tamper", "Fire", "Emergency", "Gas", "Flood", "X10", "Panic"```. Just to be clear, the Panel does not provide a direct indication that the external siren is sounding. Powerlink and Standard Plus Mode provide a more reliable and timely indication than Standard Mode but all methods need a combination of values from the panel. I’ve found that in Standard mode, the Panel is lazy in passing me the values.
 
 Note 7: The complete list of reasons to create a Notification in the Home Assistant Frontend are:
-Siren Sounding : The Siren is Sounding i.e. the Main Alarm has been Triggered
-Panel Tamper : The Main Alarm Panel Tamper has been Triggered
-Panel System Reset : The Panel has undergone a System Reset i.e. Enter and then Exit Installer mode on the Panel
-Code Rejected By Panel : The 4 digit code has been rejected by the panel
-Panel Operation Rejected : There has been an issue with downloading the panel EPROM data
-Connection Problems : This indicates when there is a connection problem with the Alarm Panel
-Sensor Bypass Problems : If you try to Bypass a Sensor, this indicates specific problems
-Event Log Problems : This indicates when there have been problems getting the data and then writing it to the log files
-Command Not Sent To Panel : There are many data checks performed before a command is sent to the Panel, these are indicated here.
+- Siren Sounding : The Siren is Sounding i.e. the Main Alarm has been Triggered
+- Panel Tamper : The Main Alarm Panel Tamper has been Triggered
+- Panel System Reset : The Panel has undergone a System Reset i.e. Enter and then Exit Installer mode on the Panel
+- Code Rejected By Panel : The 4 digit code has been rejected by the panel
+- Panel Operation Rejected : There has been an issue with downloading the panel EPROM data
+- Connection Problems : This indicates when there is a connection problem with the Alarm Panel
+- Sensor Bypass Problems : If you try to Bypass a Sensor, this indicates specific problems
+- Event Log Problems : This indicates when there have been problems getting the data and then writing it to the log files
+- Command Not Sent To Panel : There are many data checks performed before a command is sent to the Panel, these are indicated here.
 
 The default settings are: Connection Problems and Siren Sounding
 
