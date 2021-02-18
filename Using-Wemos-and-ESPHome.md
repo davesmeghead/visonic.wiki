@@ -290,7 +290,7 @@ Assuming that the blue LED turns on and off, proceed to install the visonic inte
 
 ### Alarm Panel Pin layout
 
-Picture of the Visonic PowerMax Pro. 
+Picture of the Visonic PowerMax Pro. As this needs 12v DC power, you only need to connect wires to TX and RX remember.
 ![Pin-layout](https://i.imgur.com/XSEZqqA.png) 
 
 _Image credits: [viknet from domoticaforum.eu](https://www.domoticaforum.eu/viewtopic.php?f=68&t=7152&start=0)_
