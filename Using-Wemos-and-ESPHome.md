@@ -276,7 +276,8 @@ Wire it inside your panel like [this](https://github.com/cjcharles0/SmartThings/
 
 If you get a relay module with a jumper for the opto-isolator, remove the jumper.
 
-If you buy an alarm that has the logic inverted then change visonic.yaml and comment/delete the lines ```inverted: True``` for the 2 relay switches.  Reflash the Wemos (remember it can be done Over The Air.
+If you buy an alarm that has the logic inverted then change visonic.yaml and comment/delete the lines ```inverted: True``` for the 2 relay switches.  Reflash the Wemos (remember it can be done Over The Air).
+
 Relays do not last long if they are energised all of the time and to trigger them you have to remove the voltage so you need to work out the logic for the relays that you purchase.  For mine I needed to set inverted to True.
 You should use the Normally Closed (marked a NC on some relay boards) contacts on the relay to connect to the panel zone. 
 
