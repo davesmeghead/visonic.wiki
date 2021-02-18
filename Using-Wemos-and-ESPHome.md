@@ -67,6 +67,7 @@ In "Device Manager" on Windows 10, go to "Ports (COM & LPT)"
 Read [this](https://learn.sparkfun.com/tutorials/how-to-install-ch340-drivers/all) for more information.
 
 This is what the device manager entry looks like on my PC
+
 [[images/device_manager_ports.png]]
 
 
@@ -83,6 +84,7 @@ Or you can download it from [here](https://www.python.org/downloads/windows)
 
 ### Getting the 4 files you need
 You need these 4 files in the same directory on your PC
+
 [[images/four_pc_files.png]]
 
 You get stream_server.cpp and stream_server.h [here](https://gist.github.com/oxan/4a1a36e12ebed13d31d7ed136b104959)
