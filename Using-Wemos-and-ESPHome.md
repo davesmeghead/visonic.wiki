@@ -1,4 +1,4 @@
-# Using NodeMCU
+# Using Wemos D1 R2 (and you can trigger the Siren)
 In this guide I'll walk you through most of the required steps to use a Wemos D1 R2 between a PowerMax/PowerMaster and Home Assisant.
 This guide also supports the optional use of ESPHome to trigger the siren using a relay with a connection to a wired sensor input on your panel.
 
