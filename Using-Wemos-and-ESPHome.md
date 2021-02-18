@@ -202,13 +202,15 @@ custom_component:
 ### Updating the configuration for your local network
 
 Change secrets.yaml for your local network and wifi setup
-    wifi_ssid: "The SSID of your home network wifi"
-    wifi_password: "The Password for your home network wifi"
+```
+    wifi_ssid: "MyWifiNetworkName"
+    wifi_password: "MyWifiPassword"
     network_ip: 192.168.0.22         # A valid static IP address for your home network. Make sure that your router cannot allocate this as part of its DHCP or add it to the DHCP Reservations list for the Wemos MAC Address.
     network_mask: 255.255.255.0      # The network mask to use (probably best to leave this as it is)
     network_gateway: 192.168.0.1     # The gateway IP address (if you don't know then set it to your broadband routers IP address)
     panel_baud_rate: 9600            # The baud rate of the serial port on the alarm panel. As per the wiki, see note 1.
     device_password: "123456789"     # This is the password for the ESPHome API, please change it. You need this when you setup ESPHome in Home Assistant
+```
 
 Note 1
 My alarm uses baud 9600, but check the [GitHub Readme-file](https://github.com/davesmeghead/visonic#baud-rate) if you're unsure as it depends on panel type.
@@ -219,13 +221,15 @@ This part of the setup uses the 4 files to install ESPHome on to your Wemos.
 Open a DOS command prompt (or windows powershell) and change directory (cd) to the directory with the 4 files.
 
 This command will download and install the ESPHome python library to your PC
+```
     pip install esphome
-
+```
 This command will install ESPHome to your Wemos (using the visonic configuration file)
+```    
     python -m esphome .\visonic.yaml run
+```
 
-The first time you run this it should install to the Wemos using the COM port of the PC over the USB cable to the Wemos.
-    On mine it automatically found the Wemos on COM5 so I did not need to set the COM port in any ESPHome settingsor on the command line.
+The first time you run this it should install to the Wemos using the COM port of the PC over the USB cable to the Wemos.  On mine it automatically found the Wemos on COM5 so I did not need to set the COM port in any ESPHome settingsor on the command line.
 
 You get a debug log output in the DOS Window so you can see what is happening and if there are any errors.
 
@@ -234,8 +238,8 @@ You can ctrl-break this and it stops the debug output but the Wemos continues wo
 After the first time using the USB cable connection I could not get it to update again, it gave me loads of errors.
 
 I found it best to use OTA "Over The Air" updates so leave the USB cable in the WEMOS but only for power. 
-    Remove it from your PC and plug it in to a 5v DC supply from a mains / USB power adaptor.
-    Whenever you type ```python -m esphome .\visonic.yaml run``` again, it will perform OTA updates as it has a fixed static IP address and the password set
+- Remove it from your PC and plug it in to a 5v DC supply from a mains / USB power adaptor.
+- Whenever you type ```python -m esphome .\visonic.yaml run``` again, it will perform OTA updates as it has a fixed static IP address and the password set
 
 So now you have a Wemos with the ESPHome software installed on it using my visonic.yaml configuration.
 
@@ -246,10 +250,10 @@ I suggest that you start by installing the ESPHome integration in to Home Assist
 You can do the first part on your desk, the Wemos doesn't need to be installed in your panel yet.
 
 Add the ESPHome integration to Home Assistant
-    Use the IP address "network_ip" that you put in your secrets.yaml
-    Leave the port set to 6053
-    Use the password "device_password" that you put in your secrets.yaml
-    This should create 3 switches and 2 services in Home Assistant
+- Use the IP address "network_ip" that you put in your secrets.yaml
+- Leave the port set to 6053
+- Use the password "device_password" that you put in your secrets.yaml
+- This should create 3 switches and 2 services in Home Assistant
 
 One of the switches is called: 'switch.visonic_interface_on_board_led'
 Set this up as a switch in your frontend and turn it on and off.  This should turn a blue LED on and off, located on the Wemos board.
