@@ -282,11 +282,11 @@ Relays do not last long if they are energised all of the time and to trigger the
 You should use the Normally Closed (marked a NC on some relay boards) contacts on the relay to connect to the panel zone. 
 
 Assuming that the blue LED turns on and off, proceed to install the visonic integration
-    Install the custom integration "Visonic"
-    Add the visonic integration and use Ethernet as the connection type.
-        Use the IP address "network_ip" that you put in your secrets.yaml
-        Use port 10077  (this is set at the bottom of visonic.yaml if you want to change it but then rebuild the ESPHome install to the Wemos)
-        This should create the alarm panel
+- Install the custom integration "Visonic"
+- Add the visonic integration and use Ethernet as the connection type.
+    - Use the IP address "network_ip" that you put in your secrets.yaml
+    - Use port 10077  (this is set at the bottom of visonic.yaml if you want to change it but then rebuild the ESPHome install to the Wemos)
+    - This should create the alarm panel
 
 ### Alarm Panel Pin layout
 
