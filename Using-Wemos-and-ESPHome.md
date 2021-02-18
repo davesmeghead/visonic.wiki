@@ -272,7 +272,7 @@ Use pins D6 for Switch 1 and D7 for Switch 2 (D6 and D7 are the labels on the We
 Find a DC power supply inside your panel that you can use, do not use the power from the PC/IP or PRG/PPA connector where the RX and TX connections are made.
 This varies by panel type but it's best to look for a 12v DC supply.  On my panel (PowerMax Pro PART) it was easy, the wired panel connector block provides a 12v DC supply.
 
-Wire it inside your panel like [this](https://github.com/cjcharles0/SmartThings/blob/master/VisonicAlarm/AlarmCircuitry/AlarmTriggerConnections.jpg)
+Wire it inside your panel like [this](https://github.com/cjcharles0/SmartThings/blob/master/VisonicAlarm/AlarmCircuitry/AlarmTriggerConnections.jpg) however I had to use pins D6 and D7 for the relays. I'm not sure about this but I think that there is confusion over the labelling of some of the Wemos clone boards with slightly different pinouts and board labelling.
 
 If you get a relay module with a jumper for the opto-isolator, remove the jumper.
 
