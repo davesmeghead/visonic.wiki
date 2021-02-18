@@ -132,9 +132,10 @@ You'll find a new hotspot, with esp-link. Connect to it, and setup Wifi.
 Also, diable all pins, which aren't in use.
 ![image|690x485](https://i.imgur.com/evCQlxD.png) 
 
-Go to `µC Console` and change baud to `9600` - Or, whatever needed.
 
-_My alarm use baud 9600, but check the [GitHub Readme-file](https://github.com/davesmeghead/visonic#baud-rate), if you're unsecure:_
+Go to 'µC Console' and change baud to '9600' - Or, whatever needed.
+
+_My alarm use baud 9600, but check the [Wiki](https://github.com/davesmeghead/visonic/wiki#rs232-and-the-baud-rate), if you're unsecure:_
 
 > #### Baud rate
 > 
@@ -145,7 +146,14 @@ _My alarm use baud 9600, but check the [GitHub Readme-file](https://github.com/d
 You should now be able to see details on the µC Console-page:
 ![image|689x169](https://i.imgur.com/681WaNW.png) 
 
-Adding Visonic to Home Assistant.
+Adding Visonic to Home Assistant, can be done with the following configuration to `configuration.yaml`:
+```
+# Visonic PowerMax Pro
+# Source: https://github.com/davesmeghead/visonic - Alarm
+#*# *# #* #* *# *# #* #* *# *# #* #* 
+
+
+Kindly note that i'm using [secrets](https://www.home-assistant.io/docs/configuration/secrets/). You can replace `!secret visonic_ip` with the IP if you like to do so...
 
 For more questions related to setup on HA, kindly check the main [readme](https://github.com/davesmeghead/visonic/blob/master/README.md)-file.
 

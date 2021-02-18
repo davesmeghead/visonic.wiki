@@ -203,17 +203,17 @@ custom_component:
 
 Change secrets.yaml for your local network and wifi setup
 ```
-    wifi_ssid: "MyWifiNetworkName"
-    wifi_password: "MyWifiPassword"
-    network_ip: 192.168.0.22         # A valid static IP address for your home network. Make sure that your router cannot allocate this as part of its DHCP or add it to the DHCP Reservations list for the Wemos MAC Address.
-    network_mask: 255.255.255.0      # The network mask to use (probably best to leave this as it is)
-    network_gateway: 192.168.0.1     # The gateway IP address (if you don't know then set it to your broadband routers IP address)
-    panel_baud_rate: 9600            # The baud rate of the serial port on the alarm panel. As per the wiki, see note 1.
-    device_password: "123456789"     # This is the password for the ESPHome API, please change it. You need this when you setup ESPHome in Home Assistant
+wifi_ssid: "MyWifiNetworkName"
+wifi_password: "MyWifiPassword"
+network_ip: 192.168.0.22         # A valid static IP address for your home network. Make sure that your router cannot allocate this as part of its DHCP or add it to the DHCP Reservations list for the Wemos MAC Address.
+network_mask: 255.255.255.0      # The network mask to use (probably best to leave this as it is)
+network_gateway: 192.168.0.1     # The gateway IP address (if you don't know then set it to your broadband routers IP address)
+panel_baud_rate: 9600            # The baud rate of the serial port on the alarm panel. As per the wiki, see note 1.
+device_password: "123456789"     # This is the password for the ESPHome API, please change it. You need this when you setup ESPHome in Home Assistant
 ```
 
 Note 1
-My alarm uses baud 9600, but check the [GitHub Readme-file](https://github.com/davesmeghead/visonic#baud-rate) if you're unsure as it depends on panel type.
+My alarm uses baud 9600, but check the [Wiki](https://github.com/davesmeghead/visonic/wiki#rs232-and-the-baud-rate) if you're unsure as it depends on panel type.
 
 ### Installing ESPHome
 This part of the setup uses the 4 files to install ESPHome on to your Wemos.
@@ -272,6 +272,8 @@ This varies by panel type but it's best to look for a 12v DC supply.  On my pane
 Wire it inside your panel like [this](https://github.com/cjcharles0/SmartThings/blob/master/VisonicAlarm/AlarmCircuitry/AlarmTriggerConnections.jpg)
 
 If you get a relay module with a jumper for the opto-isolator, remove the jumper.
+
+If you buy an alarm that has the logic inverted then change visonic.yaml and comment/delete the lines ```inverted: True``` for the 2 relay switches.  Reflash the Wemos (remember it can be done Over The Air.
 
 Assuming that the blue LED turns on and off, proceed to install the visonic integration
     Install the custom integration "Visonic"
