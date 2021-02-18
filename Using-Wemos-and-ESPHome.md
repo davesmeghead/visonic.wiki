@@ -260,6 +260,9 @@ Set this up as a switch in your frontend and turn it on and off.  This should tu
 
 If this doesn't work then don't go any further until it works.
 
+The 2 services will trigger the relay, wait 5 seconds and release the relay. This should be enough to trigger the connected zone in the panel.
+I created 2 relays as you may with to connect to both wired zones in your panel.  This means that you could have 1 zone set to 24-Hour-Alarm that sets the siren going any time it is triggered and the other that is only triggers the siren when the panel is armed (home or away).
+
 If you have the relays, you can then connect these to your Wemos.  
 In Home Assistant, use the 2 switches called 'switch.visonic_interface_relay_trigger1' and 'switch.visonic_interface_relay_trigger2'
 Use pins D6 for Switch 1 and D7 for Switch 2 (D6 and D7 are the labels on the Wemos clone board I have).
@@ -274,6 +277,8 @@ Wire it inside your panel like [this](https://github.com/cjcharles0/SmartThings/
 If you get a relay module with a jumper for the opto-isolator, remove the jumper.
 
 If you buy an alarm that has the logic inverted then change visonic.yaml and comment/delete the lines ```inverted: True``` for the 2 relay switches.  Reflash the Wemos (remember it can be done Over The Air.
+Relays do not last long if they are energised all of the time and to trigger them you have to remove the voltage so you need to work out the logic for the relays that you purchase.  For mine I needed to set inverted to True.
+You should use the Normally Closed (marked a NC on some relay boards) contacts on the relay to connect to the panel zone. 
 
 Assuming that the blue LED turns on and off, proceed to install the visonic integration
     Install the custom integration "Visonic"
