@@ -14,6 +14,7 @@ This Home Assistant Integration allows you to control the alarm panel (arm/disar
 - [Supported Panel Functionality](https://github.com/davesmeghead/visonic/wiki#supported-panel-functionality)
 - [Hardware Setup](https://github.com/davesmeghead/visonic/wiki#hardware-setup)
 - [Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
+- [Hardware Setup Example (Using a Wemos and ESPHome)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
 - [Installing the Software in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
 - [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
 - [The Home Assistant Integration](https://github.com/davesmeghead/visonic/wiki#the-home-assistant-integration)
@@ -180,24 +181,13 @@ It all comes down to trust and security versus flexibility.  Do you trust your h
 # The Home Assistant Integration
 This section looks at how you set up the integration within HA. By now you should have the hardware setup and the software for this integration installed. You also need to know which Connection Mode you want: Standard or Powerlink.
 
-Home Assistant have added the ability to configure integrations (components) from within a running Home Assistant installation i.e. without having any configuration in the configuration.yaml file. This table identifies the setup options and conditions.
-
-| configuration.yaml settings | Integration settings | Description |
-|---------------------|----------------------|-------------|
-|  No |  No |  Nothing happens. You can create an integration from within HA yourself, look down the list for "Visonic Alarm Panel". |
-| Yes |  No |  The visonic configuration will be imported from the configuration.yaml file. An Integration will be created for you. |
-|  No | Yes |  The Integration settings are used. |
-| Yes | Yes |  The Integration settings are used. The configuration.yaml settings are ignored. |
-
-The last table row is an important point to emphasise as the HA core developers have completely changed the configuration system to set up the components (integrations). The old way is to use the configuration.yaml file but this is seen to be too difficult and complex for new users and users who don’t have any software skills. The new way is via the integrations page in the frontend, a simpler way for non-technical people to set up the integrations (components) they wish to use. I have updated this visonic component/integration to migrate the settings from the configuration.yaml file to the HA integration by reading the configuration.yaml file only when there is not a visonic integration already in HA. Therefore, after the first time the configuration.yaml file is read, it is then ignored as this first time creates an integration in HA. If you delete the integration from within HA and then restart HA, it will read the configuration.yaml file again to get the settings.
-
-Note also that the HA terminology has changed, components are now called integrations so I try to use component for the old way and integration for the new way, please understand that they are pretty much the same thing (and I still get them mixed up when I write about them). I have changed the terminology on this wiki to Integration.
-
-
 ### Integration Creation, Modification and Deletion from within Home Assistant
-If you are a new user or you wish to create the integration without importing the configuration.yaml settings, then you can create the integration from the HA integrations page. You do this by navigating to the integrations page, selecting the big + symbol at the bottom right of the page and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the-complete-list-of-configurable-settings).
 
-You can delete the integration from within HA (select the 3 vertical dots and then Delete) and optionally restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration (select the 3 vertical dots and then Reload), this is a combination of delete and create, it stops and restarts the integration.
+Home Assistant have added the ability to configure integrations from within a running Home Assistant installation i.e. without having any configuration in the configuration.yaml file. The configuration.yaml file set up is no longer supported for this Integration.
+
+You do this by navigating to the integrations page, selecting the big + symbol at the bottom right of the page "Add Integration" and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the-complete-list-of-configurable-settings).
+
+You can delete the integration from within HA (select the 3 vertical dots and then Delete) and optionally restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration (select the 3 vertical dots and then Reload), this is a combination of delete and create, it stops and restarts the integration with the same settings.
 
 You can edit (and this is the clever bit) some of the settings for the integration by selecting the "options" in the integration. Some of the settings are only used at startup and you cannot subsequently edit those.
 
@@ -216,48 +206,6 @@ When you subsequently edit you can change the other settings.
 Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
 
 One last thing about the integration, you can only have 1 Visonic Panel integration in HA (connected to a single physical panel). If you try to create a new visonic integration and you already have one, then it will tell you that you cannot create a second.
-
-
-### The configuration.yaml file
-
-***Please consider this capability deprecated, future versions will not support the configuration.yaml settings***
-
-The settings from within the configuration.yaml file are only used the first time the integration is created and only if there is not an existing integration within your Home Assistant.  If you change these settings and there's no change in HA (after restarting HA) then you likely already have the integration and you should be modifying it from the "options" of the integration.
-
-This is an example from my configuration.yaml file showing an Ethernet connection to the panel:
-```
-visonic:
-  device:
-    type: ethernet
-    host: !secret visonic_ip
-    port: !secret visonic_port
-  motion_off: 120
-  language: 'EN'
-  force_standard: 'no'
-  sync_time: 'yes'
-  allow_remote_arm: 'yes'
-  allow_remote_disarm: 'yes'
-  exclude_sensor: '2,3'
-  exclude_x10: '1'
-  panellog_logentry_event: 'yes'
-  panellog_csv_add_title_row: 'yes'
-  panellog_xml_filename: 'panel_log.xml'
-  panellog_csv_filename: 'panel_log.csv'
-  panellog_complete_event: 'yes'
-  arm_away_instant: 'no'
-  arm_home_instant: 'yes'
-#  force_numeric_keypad: 'yes'
-#  override_code: '1234'
-#  download_code: '9876'
-#  arm_without_usercode: 'yes'
-```
-
-You can also have a USB (for RS232) connection instead of Ethernet:
-```
-  device:
-    type: usb
-    path: '/dev/ttyUSB1'
-```
 
 ### The complete list of configurable settings
 
@@ -323,7 +271,7 @@ How do I use this Table?
 * Find the Arm/Disarm combination (Panel State column), **Any** matches to both Arm and Disarm.
 * So by doing this you have narrowed down the rows that fits what you want, look at these closely to decide on the 3 configuration settings that you should consider using.
 
-Note 3: This creates an xml file from the xml template defined in a file called 'visonic_template.xml'. There is a default 'visonic_template.xml' file with this Custom Integration that it uses unless it finds the file in the following directory locations, in order: ./templates, ./xml, ./www, '.'   (where '.' is your configuration directory). The dictionary variables ```entries```  ```total``` and ```available``` are passed in to the jinja2 xml file for processing. Take a look at the default file and you should see what I mean.
+Note 3: This creates an xml file from an xml jinja2 template defined in a file called 'visonic_template.xml'. There is an example 'visonic_template.xml' file with this Custom Integration BUT it will not find that file (Home Assistant discourage user defined file settings in the custom components directories) so please copy it to one of the valid directories and alter if you wish to. The Integration uses the following directory locations to find the file, in order: ./templates, ./xml, ./www, '.'   (where '.' is your configuration directory). The dictionary variables ```entries```  ```total``` and ```available``` are passed in to the jinja2 xml file for processing. Take a look at the example file and you should see what I mean.
 
 Note 4: Be careful with the filename path, especially putting a leading "/". By default, if you do not specify a path, the file is created in your configuration directory.
 
@@ -336,7 +284,7 @@ Note 7: The complete list of reasons to create a Notification in the Home Assist
 - Panel Tamper : The Main Alarm Panel Tamper has been Triggered
 - Panel System Reset : The Panel has undergone a System Reset i.e. Enter and then Exit Installer mode on the Panel
 - Code Rejected By Panel : The 4 digit code has been rejected by the panel
-- Panel Operation Rejected : There has been an issue with downloading the panel EPROM data
+- Panel Operation : There has been an issue with downloading the panel EPROM data or there is a Watchdog Timeout
 - Connection Problems : This indicates when there is a connection problem with the Alarm Panel
 - Sensor Bypass Problems : If you try to Bypass a Sensor, this indicates specific problems
 - Event Log Problems : This indicates when there have been problems getting the data and then writing it to the log files

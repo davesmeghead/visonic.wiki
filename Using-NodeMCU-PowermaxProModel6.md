@@ -1,16 +1,16 @@
 # Using NodeMCU
-In this guide, I'll walk you through most of the required steps, to use the NodeMCU as the middle-man between an PowerMax Pro, and Home Assisant. 
+In this guide I'll walk you through most of the required steps to use the NodeMCU as the middle-man between a PowerMax Pro and Home Assisant. 
 
-I'll use Linux, in this guide.
+I'll use Linux in this guide.
 <br>
 <hr>
 
 **Disclaimer**:
-_I'm not responsible for bricked devices, dead alarms, shorted circuits, or you getting kicked our of the apartment, because the alarm-buzzer was active for more than a week, while you where on vacation (Oh well, that was just for fun - but still...)._
+_I'm not responsible for bricked devices, dead alarms or short circuits.
 
-_- You are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you._
+_- You are choosing to make these modifications, please don't point the finger at me for messing up your device.
 
-_- Your Visonic-warranty will (possible) be void if you tamper with any part of your device / software._
+_- Your Visonic-warranty will (possibly) be void if you tamper with any part of your device / software._
 
 <hr>
 <br>
@@ -34,7 +34,7 @@ Current Title of Product: _ESP8266 CH340G CH340 G NodeMcu V3 Lua Wireless WIFI M
 
 ![image|349x247](https://i.imgur.com/0uU8tMX.png) 
 
-## Pin layout
+## Alarm Panel Pin layout
 
 Picture of the Visonic PowerMax Pro (Mine is "Model type 6`)
 ![Pin-layout](https://i.imgur.com/XSEZqqA.png) 
@@ -145,37 +145,7 @@ _My alarm use baud 9600, but check the [GitHub Readme-file](https://github.com/d
 You should now be able to see details on the µC Console-page:
 ![image|689x169](https://i.imgur.com/681WaNW.png) 
 
-Adding Visonic to Home Assistant, can be done with the following configuration to `configuration.yaml`:
-```
-# Visonic PowerMax Pro
-# Source: https://github.com/davesmeghead/visonic - Alarm
-#*# *# #* #* *# *# #* #* *# *# #* #* 
-
-visonic:
-  device:
-    type: ethernet
-    host: !secret visonic_ip
-    port: !secret visonic_port
-  motion_off: 120
-  language: 'EN'
-  sync_time: 'yes'
-  allow_remote_arm: 'yes'
-  allow_remote_disarm: 'yes'
-  exclude_x10: [1]
-  force_numeric_keypad: 'yes'
-#  force_standard: 'yes'
-#  exclude_sensor: [2,3]
-#  panellog_logentry_event: 'yes'
-#  panellog_csv_add_title_row: 'yes'
-#  panellog_xml_filename: 'panel_log.xml'
-#  panellog_csv_filename: 'panel_log.csv'
-#  panellog_complete_event: 'yes'
-#  override_code: '1234'
-#  download_code: '9876'
-#  arm_without_usercode: 'yes'
-```
-
-Kindly note that i'm using [secrets](https://www.home-assistant.io/docs/configuration/secrets/). You can replace `!secret visonic_ip` with the IP if you like to do so...
+Adding Visonic to Home Assistant.
 
 For more questions related to setup on HA, kindly check the main [readme](https://github.com/davesmeghead/visonic/blob/master/README.md)-file.
 
