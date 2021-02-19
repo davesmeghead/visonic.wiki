@@ -3,6 +3,7 @@
 - [Supported Panel Functionality](https://github.com/davesmeghead/visonic/wiki#supported-panel-functionality)
 - [Hardware Setup](https://github.com/davesmeghead/visonic/wiki#hardware-setup)
 - [Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
+- [Hardware Setup with a Wemos D1 R2 and ESPHome](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
 - [Installing the Software in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
 - [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
 - [The Home Assistant Integration](https://github.com/davesmeghead/visonic/wiki#the-home-assistant-integration)
