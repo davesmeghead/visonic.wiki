@@ -150,6 +150,7 @@ Eventually you should get this output in the DOS / Powershell Window
 
 You can see from the image
 - I have obfuscated my IP addresses
+- There are some weird characters displayed, I assume these are display control characters for Linux but I don't know
 - In the bottom line, I already have ESPHome installed in Home Assistant and it has connected, you will not get this line displayed yet.
 
 You can ctrl-break this and it stops the debug output but the Wemos continues working OK.
