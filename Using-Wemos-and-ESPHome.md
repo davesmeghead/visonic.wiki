@@ -180,9 +180,9 @@ Add the ESPHome integration to Home Assistant
 One of the switches is called: 'switch.visonic_interface_on_board_led'
 Set this up as a switch in your Home Assistant Frontend and turn it on and off.  This should turn a blue LED on and off, located on the Wemos board.
 
-If you still have the debug window in DOS/Powershell you should see the debug of the commands being sent over to ESPHome
+If you still have the debug window in DOS/Powershell you should see the debug of the commands being sent over to ESPHome. 
 
-If you don't have the DOS/Powershell window then open one and type this to reconnect for debug purposes
+If you don't have the DOS/Powershell window then open one and type this to reconnect for debug purposes.
 ```
 python -m esphome .\visonic.yaml logs
 ```
@@ -204,6 +204,7 @@ In Home Assistant, use the 4 switches as follows:
 - 'switch.visonic_interface_relay_trigger4' is D5  'Active High'
 
 'Active Low'  Off means the output is high, On means Low.
+
 'Active High' Off means the output is low, On means High.
 
 Note that D5 may also be connected to a different blue LED on the Wemos. As D5 is active high, when the switch is on then the LED is on.
@@ -237,8 +238,8 @@ You should use the 'Common' and 'Normally Closed' (marked as NC on most relay bo
 To set it up you can use the 4 switches (you do not need to use the services for set up). I used D6 and made sure that when 'switch.visonic_interface_relay_trigger1' is ON in Home Assistant then the relay was energised.
 
 Also:
-- A relay is not energised when it connects the 'Common' to 'Normally Closed'
-- A relay is energised when it connects the 'Common' to 'Normally Open'
+- When a relay is not energised then it connects the 'Common' to 'Normally Closed'
+- When a relay is energised then it connects the 'Common' to 'Normally Open'
 
 ## Installing the Wemos in to the Visonic panel
 If you've got this far then it's time to install it in to your alarm panel.
@@ -254,7 +255,7 @@ For the relays, if it has opto-couplers then wire it inside your panel like [thi
 
 If you get a relay module with a jumper for the opto-isolator, remove the jumper.
 
-If it doesn't have opto-couplers then it is easier, 5V from Wemos to Vcc, Gnd from Wemos to Gnd and Dx to In (or for a dual module Dx to IN1 and Dy to IN2).
+If it doesn't have opto-couplers then it is easier, 5V from Wemos to Vcc, Gnd from Wemos to Gnd and Dx to IN (or for a dual module Dx to IN1 and Dy to IN2).
 
 ### Serial
 Connect the RX and TX pins from the Wemos to the TX and RX pins of the alarm panel connector PC/IP or PRG/PPA. Remember, TX to RX and RX to TX.
