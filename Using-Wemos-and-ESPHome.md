@@ -180,6 +180,13 @@ Add the ESPHome integration to Home Assistant
 One of the switches is called: 'switch.visonic_interface_on_board_led'
 Set this up as a switch in your Home Assistant Frontend and turn it on and off.  This should turn a blue LED on and off, located on the Wemos board.
 
+If you still have the debug window in DOS/Powershell you should see the debug of the commands being sent over to ESPHome
+
+If you don't have the DOS/Powershell window then open one and type this to reconnect for debug purposes
+```
+python -m esphome .\visonic.yaml logs
+```
+
 If this doesn't work then don't go any further until it works.
 
 ### Setting up the relays
@@ -198,6 +205,8 @@ In Home Assistant, use the 4 switches as follows:
 
 'Active Low'  Off means the output is high, On means Low.
 'Active High' Off means the output is low, On means High.
+
+Note that D5 may also be connected to a different blue LED on the Wemos. As D5 is active high, when the switch is on then the LED is on.
 
 These switches work independently of each other in Home Assistant (and you do not need to use the 2 services).
 
