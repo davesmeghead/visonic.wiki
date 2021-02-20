@@ -12,11 +12,12 @@ I'll use Windows 10 with an internet connection in this guide.
 <hr>
 
 **Disclaimer**:
-_I'm not responsible for bricked devices, dead alarms or short circuits.
 
-_- You are choosing to make these modifications, please don't point the finger at me for messing up your device.
+I'm not responsible for bricked devices, dead alarms or short circuits.
 
-_- Your Visonic-warranty will (possibly) be void if you tamper with any part of your device / software._
+- You are choosing to make these modifications, please don't point the finger at me for messing up your device.
+
+- Your Visonic-warranty will (possibly) be void if you tamper with any part of your device / software.
 
 <hr>
 <br>
@@ -87,132 +88,29 @@ You need these 4 files in the same directory on your PC
 
 [[images/four_pc_files.png]]
 
-You get stream_server.cpp and stream_server.h [here](https://gist.github.com/oxan/4a1a36e12ebed13d31d7ed136b104959)
+Download all 4 files [here](https://github.com/davesmeghead/visonic/wiki/yaml/esphome_visonic.zip)
+
+Credit: Note that stream_server.cpp and stream_server.h are copied from [here](https://gist.github.com/oxan/4a1a36e12ebed13d31d7ed136b104959)
+
 You do not need to copy module.yaml
-
-This is the content of secrets.yaml
-```
-wifi_ssid: "The SSID of your home network wifi"
-wifi_password: "The Password for your home network wifi"
-network_ip: 192.168.0.22
-network_mask: 255.255.255.0
-network_gateway: 192.168.0.1
-panel_baud_rate: 9600
-device_password: "123456789"
-```
-
-This is the content of visonic.yaml
-```
-esphome:
-  name: visonic_interface
-  platform: ESP8266
-  board: d1_mini
-  includes:
-    - stream_server.h
-    - stream_server.cpp
-
-wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  reboot_timeout: 1800s               # ESPHome website says that it can have problems with this
-  power_save_mode: none
-  
-  # Enable fallback hotspot (captive portal) in case wifi connection fails
-  ap:
-    ssid: "VisonicAlarmHotspot"
-    password: !secret wifi_password
-    ap_timeout: 600s
-    manual_ip:
-      static_ip: !secret network_ip
-      gateway: !secret network_gateway
-      subnet: !secret network_mask
-
-  manual_ip:
-    static_ip: !secret network_ip
-    gateway: !secret network_gateway
-    subnet: !secret network_mask
-
-captive_portal:
-
-logger:
-  baud_rate: 0   # disables logging to the serial UART (as we are using it for other things)
-  
-# Enable Home Assistant API
-api:
-  password: !secret device_password
-  services:
-    - service: trigger_siren1
-      then:
-        - switch.turn_on: relay1
-        - delay: 5s
-        - switch.turn_off: relay1
-    - service: trigger_siren2
-      then:
-        - switch.turn_on: relay2
-        - delay: 5s
-        - switch.turn_off: relay2
-    - service: blink
-      then:
-        - switch.turn_on: blinky
-        - delay: 5s
-        - switch.turn_off: blinky
-
-ota:
-  password: !secret device_password
-
-switch:
-  - platform: gpio
-    name: "visonic_interface_relay_trigger1"
-    pin:
-       number: 12
-       inverted: True
-       mode: OUTPUT_OPEN_DRAIN
-    id: relay1
-  - platform: gpio
-    name: "visonic_interface_relay_trigger2"
-    pin:
-       number: 13
-       inverted: True
-       mode: OUTPUT_OPEN_DRAIN
-    id: relay2
-  - platform: gpio
-    name: "visonic_interface_on_board_led"
-    pin:
-       number: D4
-       inverted: True
-       mode: OUTPUT
-    id: blinky
-
-uart:
-  id: uart_bus
-  baud_rate: !secret panel_baud_rate
-  tx_pin: 1
-  rx_pin: 3
-  stop_bits: 1
-  data_bits: 8
-  parity: NONE
-
-custom_component:
-  - lambda: |-
-      auto stream_server = new StreamServerComponent(id(uart_bus));
-      stream_server->set_port(10077);
-      return {stream_server};
-```
 
 ### Updating the configuration for your local network
 
 Change secrets.yaml for your local network and wifi setup
 ```
-wifi_ssid: "MyWifiNetworkName"
-wifi_password: "MyWifiPassword"
-network_ip: 192.168.0.22         # A valid static IP address for your home network. Make sure that your router cannot allocate this as part of its DHCP or add it to the DHCP Reservations list for the Wemos MAC Address.
+wifi_ssid: "MyWifiNetworkName"   # Set this to your wifi name
+wifi_password: "MyWifiPassword"  # Set this to your wifi password
+network_ip: 192.168.0.22         # A valid static IP address for your home network. Note 1.
 network_mask: 255.255.255.0      # The network mask to use (probably best to leave this as it is)
 network_gateway: 192.168.0.1     # The gateway IP address (if you don't know then set it to your broadband routers IP address)
-panel_baud_rate: 9600            # The baud rate of the serial port on the alarm panel. As per the wiki, see note 1.
+panel_baud_rate: 9600            # The baud rate of the serial port on the alarm panel. As per the wiki, see note 2.
 device_password: "123456789"     # This is the password for the ESPHome API, please change it. You need this when you setup ESPHome in Home Assistant
 ```
 
 Note 1
+Make sure that your router cannot allocate this as part of its DHCP or add it to the DHCP Reservations list for the Wemos MAC Address.
+
+Note 2
 My alarm uses baud 9600, but check the [Wiki](https://github.com/davesmeghead/visonic/wiki#rs232-and-the-baud-rate) if you're unsure as it depends on panel type.
 
 ### Installing ESPHome
