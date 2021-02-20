@@ -35,7 +35,7 @@ You'll need:
 - A Wemos D1 R2 or a clone [like this from Amazon](https://www.amazon.co.uk/gp/product/B07J2QKNHB/ref=ppx_yo_dt_b_asin_title_o01_s00?ie=UTF8&psc=1). This is what I've bought and it works but this is not a recommendation.
 - A power lead for the Wemos D1 R2 (5.5mm x 2.1mm DC Male Barrel Socket Jack Plug with Wire)
 - Wires, how many depends on what you want to do !
-- Optionally, 5v DC Relay - single or dual.  If you get a relay module with a jumper for the opto-isolator, remove the jumper.
+- Optionally, 5v DC Relay - single or dual.
 - Optionally, 2.2k ohm resistors (either 2 or 4) to connect to a wired sensor input inside the alarm panel.
 
 
@@ -148,7 +148,9 @@ Eventually you should get this output in the DOS / Powershell Window
 
 [[images/esphome_debug.png]]
 
-You can see in the bottom line that I already have ESPHome installed in Home Assistant and it has connected, you will not get this line displayed yet.
+You can see from the image
+- I have obfuscated my IP addresses
+- In the bottom line, I already have ESPHome installed in Home Assistant and it has connected, you will not get this line displayed yet.
 
 You can ctrl-break this and it stops the debug output but the Wemos continues working OK.
 
@@ -199,6 +201,8 @@ In Home Assistant, use the 4 switches as follows:
 These switches work independently of each other in Home Assistant (and you do not need to use the 2 services).
 
 If you look at the Wemos connectors you should be able to find the pins labelled D2, D5, D6 and D7.
+
+Note that if the Wemos is restarted (power cycle) then the outputs default to their last state, if there's no last state saved in the Wemos then they default to OFF.
 
 #### The 2 Services
 The 2 services create an easy way to trigger your siren.
