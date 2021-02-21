@@ -338,14 +338,14 @@ Note 1: The "Command" is set to one of "Disarmed", "Stay", "Armed", "StayInstant
 # Home Assistant Panel Events
 The Integration generates these events on the HA event bus. Events are part of HA and I generate an HA event for many things such as changes in the panel or sensor states. Panel events include the detailed panel state data.
 
-To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste `alarm_panel_state_update` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean. You should be able to see the events on the same webpage in the HA Frontend.
+To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste `visonic_alarm_panel_state_update` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean. You should be able to see the events on the same webpage in the HA Frontend.
 
 
 | Name                                    | Description | Event Data |
 |-----------------------------------------|-------------|----------------------|
 | visonic_alarm_panel_event_log_entry     | When the event log is being downloaded, an HA event for every panel log entry (if enabled in configuration) | see Note `1` below |
 | visonic_alarm_panel_event_log_complete  | When the event log from the panel has been downloaded (if enabled in configuration) | None |
-| alarm_panel_state_update                | An HA Event for various panel and sensor changes | condition (see Note `2` below) |
+| visonic_alarm_panel_state_update        | An HA Event for various panel and sensor changes | condition (see Note `2` below) |
 
 
 ### Panel Event Log HA Events (Note `1`)
@@ -363,9 +363,9 @@ This describes the HA event data associated with the `visonic_alarm_panel_event_
 
 
 ### Panel and Sensor HA Events (Note `2`)
-This describes the HA event data associated with the `alarm_panel_state_update` HA event. This is quite complicated but I have tried to make it as easy to understand as possible. I suggest that you view the events live in the developer tools (Events) in combination with this description to try to understand the structure before you use it in your Automations.
+This describes the HA event data associated with the `visonic_alarm_panel_state_update` HA event. This is quite complicated but I have tried to make it as easy to understand as possible. I suggest that you view the events live in the developer tools (Events) in combination with this description to try to understand the structure before you use it in your Automations.
 
-The data that appears in every `alarm_panel_state_update` HA event is `condition`: `X` where `X` is 0 to 14.
+The data that appears in every `visonic_alarm_panel_state_update` HA event is `condition`: `X` where `X` is 0 to 14.
 
 When the ```condition``` is set to 11, 12, 13, or 14 then there has been a problem BEFORE the command has been sent to the panel. In other words, these are NOT panel status events, they represent feedback (usually errors) from the Integration itself.
 
@@ -507,13 +507,12 @@ Reasons 0 to 5 are:
   initial_state: true
   trigger:
     platform: event
-    event_type: alarm_panel_state_update
+    event_type: visonic_alarm_panel_state_update
     event_data:
       condition: 3
   action:
     service_template: persistent_notification.create
     data_template:
-#      notification_id: "alarm_panel_state_update"
       title: "Alarm Siren"
       message: "{% set ety = trigger.event.data['Entity']|string %}
                 {% if ety == 'None' %}
@@ -526,7 +525,7 @@ Reasons 0 to 5 are:
   initial_state: true
   trigger:
     platform: event
-    event_type: alarm_panel_state_update
+    event_type: visonic_alarm_panel_state_update
     event_data:
       condition: 11
   condition:
@@ -536,7 +535,6 @@ Reasons 0 to 5 are:
   action:
     service_template: persistent_notification.create
     data_template:
-      notification_id: "alarm_panel_state_update_failed"
       title: "Alarm {{ trigger.event.data.Command|title|string }} Request Failed"
       message: "{% set st = trigger.event.data.OpenZones %}
                 {% if st|length > 1 %}
@@ -562,7 +560,7 @@ Reasons 0 to 5 are:
   initial_state: true
   trigger:
     platform: event
-    event_type: alarm_panel_state_update
+    event_type: visonic_alarm_panel_state_update
     event_data:
       condition: 12
   condition:
@@ -572,7 +570,6 @@ Reasons 0 to 5 are:
   action:
     service_template: persistent_notification.create
     data_template:
-      notification_id: "alarm_panel_state_update_bypass"
       title: "Bypass Request Failed"
       message: "{% set st = trigger.event.data.OpenZones %}
                 Could not make the request to your alarm panel \n {{ trigger.event.data.Message|string }}
