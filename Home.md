@@ -43,17 +43,18 @@ And I have 2 cards in Lovelace, they look like this
 These are the supported Visonic Panel Types (including specific model information).
 
 | <div style="width:90px">Panel Type</div> |  <div style="width:160px">Panel Model</div> | Comment |
-|-----------------|------------------------|---------|
-| 0 (21)          | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
-| 1 (47)          | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
-| 2 (22)          | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
-| 3 (?)           | Powermax Complete      | This will work and will auto enroll. |
-| 4 (17,71,86)    | Powermax Pro Part      | This will work and will auto enroll. |
-| 5 (18,79)       | Powermax Complete Part | This will work and will auto enroll. |
-| 6               | Unknown                |                                     |
-| 7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
-| 8 (6,53)        | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
-|                 | Visonic 360r           | This doesn't work with this Integration. |
+|----------------|------------------------|---------|
+|  0 (21)        | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
+|  1 (47)        | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+|  2 (22)        | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+|  3 (?)         | Powermax Complete      | This will work and will auto enroll. |
+|  4 (17,71,86)  | Powermax Pro Part      | This will work and will auto enroll. |
+|  5 (18,79)     | Powermax Complete Part | This will work and will auto enroll. |
+|  6             | Unknown                |                                     |
+|  7 (32,68,153) | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+|  8 (6,53)      | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+| 10 (71)        | Powermaster 33         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+|                | Visonic 360r           | This doesn't work with this Integration. |
 
 The `Panel Type` is the main panel type, the numbers in brackets are the various `Model Type` attribute that are known to exist and work with this Integration. These attributes are shown in HA after you get it working.
 
