@@ -3,7 +3,7 @@
 A Custom Integration for Home Assistant
 
 # Introduction
-Visonic produce the Powermax and Powermaster alarm panel series including (PowerMax+, PowerMaxExpress, PowerMaxPro and PowerMaxComplete, PowerMaster 10 and PowerMaster 30).
+Visonic produce the Powermax and Powermaster alarm panel series.
 
 This Home Assistant Integration allows you to control the alarm panel (arm/disarm) and allows you to use the Visonic sensors and events (movement, door contact, ...) and X10 devices within Home Assistant.
 
@@ -43,18 +43,19 @@ And I have 2 cards in Lovelace, they look like this
 These are the supported Visonic Panel Types (including specific model information).
 
 | <div style="width:90px">Panel Type</div> |  <div style="width:160px">Panel Model</div> | Comment |
-|----------------|------------------------|---------|
-|  0 (21)        | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
-|  1 (47)        | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
-|  2 (22)        | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
-|  3 (?)         | Powermax Complete      | This will work and will auto enroll. |
-|  4 (17,71,86)  | Powermax Pro Part      | This will work and will auto enroll. |
-|  5 (18,79)     | Powermax Complete Part | This will work and will auto enroll. |
-|  6             | Unknown                |                                     |
-|  7 (32,68,153) | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
-|  8 (6,53)      | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
-| 10 (71)        | Powermaster 33         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
-|                | Visonic 360r           | This doesn't work with this Integration. |
+|------------------|------------------------|---------|
+|  0 (21)          | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
+|  1 (47)          | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+|  2 (22)          | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+|  3 (?)           | Powermax Complete      | This will work and will auto enroll. |
+|  4 (17,71,86)    | Powermax Pro Part      | This will work and will auto enroll. |
+|  5 (18,79)       | Powermax Complete Part | This will work and will auto enroll. |
+|  6               | PowerMax Express       | This will work and will auto enroll. |
+|  7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+|  8 (6,53)        | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+|  9               | Unknown                |                                     |
+| 10 (71)          | Powermaster 33         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+|                  | Visonic 360r           | This doesn't work with this Integration. |
 
 The `Panel Type` is the main panel type, the numbers in brackets are the various `Model Type` attribute that are known to exist and work with this Integration. These attributes are shown in HA after you get it working.
 
@@ -69,6 +70,7 @@ This Integration currently connects to the panel and it creates an:
 - HA Switch for each X10 device
 - Alarm Panel integration Entity "alarm_control_panel.visonic_alarm" so you can look at the internal state values
 - "alarm_control_panel" badge so you can arm and disarm the alarm
+- HA Service to arm/disarm the panel
 - HA Service to bypass/re-arm individual sensors
 - HA Service to retrieve the event log and save to an xml and/or a csv file
 - HA Event for several triggers from the panel to use in your Automations.
@@ -94,7 +96,7 @@ The panels internal RS232 interface can be connected to an RS232 9 pin "DB9" Typ
 You do not need the Visonic RS-232 Adaptor Kit if you use a USB interface with TTL RS232 logic levels. You can then connect the USB cable to a Windows PC, a Raspberry Pi, or any other Linux capable device such as some NAS devices. If you run Home Assistant on any of these devices it will likely appear to the operating system as a USB device but many of the RS232 to USB devices come with drivers to install that make it appear like a serial device in some way (e.g. on Windows it appears as a COM port)
 
 ### Ethernet Option
-If you want to connect your alarm panel to your home ethernet network then you have 2 further options. You do not need the Visonic RS-232 Adaptor Kit if you use an Ethernet interface with TTL RS232 logic levels.
+If you want to connect your alarm panel to your home ethernet network then you have 3 further options. You do not need the Visonic RS-232 Adaptor Kit if you use an Ethernet interface with TTL RS232 logic levels.
 
 #### Ethernet Option 1
 This option uses a small Linux based device such as the Raspberry Pi to run the ser2net program to turn it into a network connected device.
@@ -121,7 +123,17 @@ Hardware Options
 - An iTach IP2SL and with this you can use its PoE capability to power it. If you use PoE then do not connect the power to the panel and therefore only use 3 wires to connect it.
 - A NodeMCU that is flashed with esp-link firmware, it sounds complicated but it isn't really, for more details look [here](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6).
 
-### Wiring it all up
+#### Ethernet Option 3
+Purchase a Wemos D1 R2 (approx $10) and "flash" my ESPHome build on to it. Connect it to the RS232 TTL interface inside the panel (without using the Visonic RS-232 Adapter Kit) and create an Ethernet Connection from within Home Assistant. Essentially this is a simple bidirectional bridge between the RS232 and your home network.
+
+This allows you to connect your alarm panel to your Ethernet home network, the Wemos ESPHome build creates a web socket. In the HA configuration you set the IP address and port for the Wemos device.
+
+This option supports using relays connected to the wired zones inside your panel so you can trigger your siren from within Home Assistant.
+
+[Hardware Setup Example (Using a Wemos and ESPHome, including Siren Triggering)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
+
+### Wiring it all up (not Ethernet option 3)
+Note that wiring for Ethernet option 3 is given in the [link](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
 You do not need to buy anything else apart from 4 wires. For some panels you can buy a connector with a cable that you can use to make it easier. I bought an "IDC 10-pin ribbon cable" for my panel but remember that the panels and connectors can be different. I then split the wires to use the 4 that I needed.
 
 You connect it in to your Visonic alarm panel like [this](https://www.domoticaforum.eu/viewtopic.php?f=68&t=7152) but [this](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6) page also helps with the wiring.
@@ -197,10 +209,10 @@ Settings that are only used as part of creation are:
 - Set the Language
 - Whether to Force Standard Mode
 - Whether to Force Auto Enroll (Powermax+ users must set this to False/No/Unticked)
-- Whether to Synchronize Time with the host (where HA is running)
+- Whether to Synchronize Time with the host (where HA is running), PowerMax Pro panels only
 - Set the Download Code for the EPROM
-- Set the Exclude Sensor list
-- Set the Exclude X10 list
+- Set the Exclude Sensor list (do not create Sensors in HA for these)
+- Set the Exclude X10 list (do not create Switches in HA for these)
 
 When you subsequently edit you can change the other settings.
 
@@ -210,7 +222,7 @@ One last thing about the integration, you can only have 1 Visonic Panel integrat
 
 ### The complete list of configurable settings
 
-The complete list of configuration settings are defined below with their default value together with the full list of values. These are presented as per the new integration method as the configuration.yaml method is deprecated.
+The complete list of configuration settings are defined below with their default value together with the full list of values.
 
 Within the new Integration, No / Yes values are tick boxes. The first column indicates "*" when that setting is only used for the Creation of the integration. All other settings can be modified from within the HA integration "options".
 
@@ -221,14 +233,14 @@ Within the new Integration, No / Yes values are tick boxes. The first column ind
 |*| Force Standard | No | Do not attempt to connect in Powerlink Mode, establish a Standard Mode connection only. | No / Yes |
 |*| Force Autoenroll | Yes | Determine the ability for this Integration to auto-enroll prior to the panel type being known. Powermax+ panels cannot auto enroll and Powermax+ users need to set this to No. | No / Yes |
 |*| Synchronise Time | Yes | Attempt to synchronise the time between the device you run HA on and the alarm panel. Powermax only, not Powermaster. | No / Yes |
-|*| Download Code | 5650  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. AAAA is also a known Download Code that may work if 5650 doesn't | 4 digit hex string |
+|*| Download Code | 5650  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. AAAA is also a known Download Code that may work if 5650 doesn't | 4 digit string |
 |*| Exclude Sensor List | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
 |*| Exclude X10 List | | A comma separated list of X10 devices to exclude e.g to exclude devices X02 and X03 then use 2,3. For PGM use 0 in the list. | 0,1,2 ... ,15 |
 | | Motion Off Delay Time | 120 | The time to keep the zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
 | | Allow Remote Panel Arm | No | Determines whether the panel can be Armed from within HA. | No / Yes |
 | | Allow Remote Panel Disarm | No | Determines whether the panel can be Disarmed from within HA. | No / Yes |
-| | Override Code         | | This is a 4 digit code that is used to arm and disarm and allows you to override the code. See notes 1 and 2 below | 4 digit string |
-| | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode (not all panels support this). See note 2 below. | No / Yes |
+| | Override Code         | | This is a 4 digit code that is used to arm, disarm, bypass and get the log, and allows you to override the code. See notes 1 and 2 below | 4 digit hex string |
+| | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode (your panel must support this). See note 2 below. | No / Yes |
 | | Force use of a Keypad | No | Display the numeric keypad to force the user to enter the correct code. See note 2 below. | No / Yes |
 | | Arm Away Instant | No | If set to Yes then arm away instant is used instead of a normal arm away. See Note 5 below. | No / Yes |
 | | Arm Home Instant | No | If set to Yes then arm home instant is used instead of a normal arm home. See Note 5 below. | No / Yes |
@@ -299,7 +311,11 @@ Further Notes:
 
 
 ### The Download Code setting
-To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration. The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA". In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting which default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
+To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration. 
+
+The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA". 
+
+In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting the default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
 
 # Home Assistant device_class
 In Standard Plus & Powerlink Modes, I try to set the device class correctly by default however I don't know if a particular perimeter sensor "magnet" is on a door or window for example. By default I set all:
@@ -320,20 +336,24 @@ You will find the various settings for device_class [here](https://www.home-assi
 # Home Assistant Panel Services
 The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are HA built in, the other 5 I have added.
 
-In the first 6 services the "code" service data is optional, depending on the Connection Mode that we're connected as i.e. in Standard mode then you will need to set the code.
 
-| Name                               |              Description            |
-|------------------------------------|-------------------------------------|
-| alarm_control_panel.alarm_arm_away | Arm the panel away e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_control_panel.alarm_arm_home | Arm the panel home e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_control_panel.alarm_disarm   | Disarm the panel   e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
-| visonic.alarm_sensor_bypass        | Bypass/Arm individual sensors (must be done when panel is disarmed). e.g.  "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
-| visonic.alarm_panel_eventlog       | Retrieve the panel event log and process it.  |
-| visonic.alarm_panel_command        | Send Arm / Disarm commands to the panel (Note 1) e.g. "Command":"Stay" |
-| visonic.alarm_panel_reconnect      | Reconnect following a previous problem.  |
-| visonic.alarm_panel_download       | Download the EPROM data again to refresh parameters. |
+| Name                               |   Code    |             Description            |
+|------------------------------------|-----------|--------------------------|
+| alarm_control_panel.alarm_arm_away |  Optional | Arm the panel away e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_arm_home |  Optional |  Arm the panel home e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_disarm   |  Optional |  Disarm the panel   e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| visonic.alarm_sensor_bypass        |  Optional |  Bypass/Arm individual sensors (must be done when panel is disarmed). e.g.  "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
+| visonic.alarm_panel_eventlog       |  Optional |  Retrieve the panel event log and process it.  |
+| visonic.alarm_panel_command        |  Optional |  Send Arm / Disarm commands to the panel (Note 1) e.g. "Command":"ArmAway" |
+| visonic.alarm_panel_reconnect      |           |  Reconnect following a previous problem.  |
 
-Note 1: The "Command" is set to one of "Disarmed", "Stay", "Armed", "StayInstant", "ArmedInstant".  These are all case insensitive. The Pin code is optional and is only needed in Standard Mode. Just to note that `alarm_control_panel.alarm_arm_away` has the same effect as `visonic.alarm_panel_command` with different service data. This is similar for `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm`.  Also, "Night" and "NightInstant" have been removed. You probably never saw these anyway as the panel can't do anything with them, they are used in HA, use "Stay" and "StayInstant" instead. Some panels may have a "Night" but I do not know what value to send to the panel.
+Note 1: The "Command" is set to one of 'ARM_AWAY', 'ARM_AWAY_INSTANT', 'ARM_HOME', 'ARM_HOME_INSTANT', 'ArmAway', 'ArmAwayInstant', 'ArmHome', 'ArmHomeInstant', 'Arm_Away', 'Arm_Away_Instant', 'Arm_Home', 'Arm_Home_Instant', 'DISARM', 'Disarm', 'arm_away', 'arm_away_instant', 'arm_home', 'arm_home_instant', 'armaway', 'armawayinstant', 'armhome', 'armhomeinstant', 'disarm'
+
+These are all case sensitive.
+
+In the first 6 services the "code" service data is optional and is only needed in Standard Mode. However, if it is set then it is used.
+
+Just to note that `alarm_control_panel.alarm_arm_away` has the same effect as `visonic.alarm_panel_command` with different service data. This is similar for `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm`.
 
 
 # Home Assistant Panel Events
