@@ -134,6 +134,7 @@ This option supports using relays connected to the wired zones inside your panel
 
 ### Wiring it all up (not Ethernet option 3)
 Note that wiring for Ethernet option 3 is given in the [link](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
+
 You do not need to buy anything else apart from 4 wires. For some panels you can buy a connector with a cable that you can use to make it easier. I bought an "IDC 10-pin ribbon cable" for my panel but remember that the panels and connectors can be different. I then split the wires to use the 4 that I needed.
 
 You connect it in to your Visonic alarm panel like [this](https://www.domoticaforum.eu/viewtopic.php?f=68&t=7152) but [this](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6) page also helps with the wiring.
