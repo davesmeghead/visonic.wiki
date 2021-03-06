@@ -209,7 +209,7 @@ Settings that are only used as part of creation are:
 - Configure the Connection Settings (Ethernet/USB)
 - Set the Language
 - Whether to Force Standard Mode
-- Whether to Force Auto Enroll (Powermax+ users must set this to False/No/Unticked)
+- Whether the panel supports Auto Enroll (Powermax+ and some Powermax Pro users must leave this Unticked, all other Panels, please Tick this)
 - Whether to Synchronize Time with the host (where HA is running), PowerMax Pro panels only
 - Set the Download Code for the EPROM
 - Set the Exclude Sensor list (do not create Sensors in HA for these)
