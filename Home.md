@@ -232,7 +232,7 @@ Within the new Integration, No / Yes values are tick boxes. The first column ind
 |-|----------------------------|  :---:  |-------------|----------------|
 |*| Language                   | EN      | Set the Language. EN for English, NL for Dutch or FR for French. | EN, NL or FR |
 |*| Force Standard | No | Do not attempt to connect in Powerlink Mode, establish a Standard Mode connection only. | No / Yes |
-|*| Force Autoenroll | Yes | Determine the ability for this Integration to auto-enroll prior to the panel type being known. Powermax+ panels cannot auto enroll and Powermax+ users need to set this to No. | No / Yes |
+|*| Auto Enroll Supported | Yes | Determine the ability for this Integration to auto-enroll prior to the panel type being known. Powermax+ and some Powermax Pro panels cannot auto enroll, those users need to set this to No. | No / Yes |
 |*| Synchronise Time | Yes | Attempt to synchronise the time between the device you run HA on and the alarm panel. Powermax only, not Powermaster. | No / Yes |
 |*| Download Code | 5650  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. AAAA is also a known Download Code that may work if 5650 doesn't | 4 digit string |
 |*| Exclude Sensor List | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
