@@ -768,7 +768,7 @@ In your configuration.yaml file do it exactly like this so I only get logged dat
 
 ```
 logger:
-  default: critical
+  default: error
   logs:
     custom_components.visonic: debug
     pyvisonic: debug
