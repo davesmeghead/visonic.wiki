@@ -165,6 +165,8 @@ There are 2 ways to do this
 1. Direct download. When you download the github zip file, extract it in your main HA configuration directory. This will create this directory hierarchy ```custom_components/visonic/****``` where ```****``` are all the files of the Integration
 2. Using HACS. Add the Github http website page for this Integration to the HACS repository.
 
+With both of these ways of installation, please restart Home Assistant in order to include the integration in the integrations page.
+
 # The Different Connection Modes
 There are different ways to connect to the Panel and each gives it's own advantages and disadvantages. One persons advantage is another persons disadvantage so there are configuration settings to support this.  Also, the highest level of interaction is with Powerlink Mode but that cannot always be achieved.
 
