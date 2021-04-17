@@ -39,30 +39,34 @@ And I have 2 cards in Lovelace, they look like this
 
 [[images/my_alarm_cards.png]]
 
+This last image shows a card in Home Assistant with a set of entities that have been created from attributes of the alarm panel entity "alarm_control_panel.visonic_alarm". This can be done using a templete as [here in HA](https://www.home-assistant.io/integrations/template/).
+
 # Supported Visonic Panels
 These are the supported Visonic Panel Types (including specific model information).
 
 | <div style="width:90px">Panel Type</div> |  <div style="width:160px">Panel Model</div> | Comment |
 |------------------|------------------------|---------|
 |  0 (21)          | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
-|  1 (47)          | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+|  1 (33,47)       | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
 |  2 (22)          | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
 |  3 (?)           | Powermax Complete      | This will work and will auto enroll. |
 |  4 (17,71,86)    | Powermax Pro Part      | This will work and will auto enroll. |
 |  5 (18,79)       | Powermax Complete Part | This will work and will auto enroll. |
 |  6               | PowerMax Express       | This will work and will auto enroll. |
-|  7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
-|  8 (6,53)        | Powermaster 30         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
-|  9               | Unknown                |                                     |
-| 10 (71)          | Powermaster 33         | This will work and will auto enroll. You may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed. |
+|  7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. Note 1 |
+|  8 (6,53)        | Powermaster 30         | This will work and will auto enroll. Note 1 |
+| 10 (71)          | Powermaster 33         | This will work and will auto enroll. Note 1 |
+| 15 (146)         | Powermaster 33         | This will work and will auto enroll. Note 1 |
 |                  | Visonic 360r           | This doesn't work with this Integration. |
+
+Note 1, you may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed.
 
 The `Panel Type` is the main panel type, the numbers in brackets are the various `Model Type` attribute that are known to exist and work with this Integration. These attributes are shown in HA after you get it working.
 
 Please note that:
 - After extensive work, the original PowerMax Panel is not able to be used as it does not support the Powerlink protocol that this integration relies on. It only supports EPROM Upload and Download and nothing more.
 - The Visonic 360R Alarm Panel is not fitted with an RS232 connection and cannot have a Powerlink3 fitted (this integration mimics the operation of the Visonic Powerlink Hardware), it is therefore not compatible with this HA Integration.
-- Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by INSTALLER MODE -> 5. DEFINE COMM -> 27: MAST. DL CODE.
+- Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL. Most users with these 2 panel types only need to do this once, however a few users have found that they need to do this every time they restart the integration.
 
 # Supported Panel Functionality
 This Integration currently connects to the panel and it creates an:
@@ -94,6 +98,18 @@ The panels internal RS232 interface can be connected to an RS232 9 pin "DB9" Typ
 
 ### USB Option
 You do not need the Visonic RS-232 Adaptor Kit if you use a USB interface with TTL RS232 logic levels. You can then connect the USB cable to a Windows PC, a Raspberry Pi, or any other Linux capable device such as some NAS devices. If you run Home Assistant on any of these devices it will likely appear to the operating system as a USB device but many of the RS232 to USB devices come with drivers to install that make it appear like a serial device in some way (e.g. on Windows it appears as a COM port)
+
+If you use the USB option on a Raspberry Pi then these commands may be useful to you
+To check the settings of the serial port, assuming you have determined that /dev/ttyUSB0 is your device.
+```
+stty -F /dev/ttyUSB0 -a
+```
+To set the parameters as 9600, 8 data bits, 1 stop bit, No parity (i.e. 9600 8, N, 1) you set the parameters with:
+```
+stty -F /dev/ttyUSB0 9600 cs8 -parenb -cstopb
+```
+This is normally the default anyway but just to make sure.
+
 
 ### Ethernet Option
 If you want to connect your alarm panel to your home ethernet network then you have 3 further options. You do not need the Visonic RS-232 Adaptor Kit if you use an Ethernet interface with TTL RS232 logic levels.
@@ -177,7 +193,14 @@ This is the basic mode where the alarm panel provides an indication of its state
 As per Standard mode, but in addition the EPROM data has been obtained from the panel. This provides more detailed information about the sensors and X10 devices and it also provides the user code for the panel. You can arm and disarm the panel without entering any user code as the HA Integration already knows it. You do not need to use the ```Override Code``` in the HA configuration although there are times when it might be useful. Standard Plus is achieved when trying to get to Powerlink Mode but the alarm panel refuses in some way.
 
 ### Powerlink Mode
-As per Standard Plus mode, in addition the interaction with the panel is more robust with continual "Powerlink Alive" messages from the Panel. From a functionality view point, there isn't much difference between Standard Plus and Powerlink.
+From a functionality view point, there isn't much difference between Standard Plus and Powerlink. Powerlink Mode provides:
+- All the things from Standard Plus Mode
+- More informative panel status messages from the panel, including the external siren status.
+- The interaction with the panel is more robust with continual "Powerlink Alive" messages from the Panel.
+- The Panel recognises that it has an external device attached to it and therefore attempts to maintain the connection / interaction with message retries.
+Currently, the integration tries to get to powerlink mode as follows:
+- The integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel (not for Powermax+ and Powermax Pro users)
+- The panel asks the integration to enroll (this is what happens for Powermax+ and Powermax Pro users when they manually enroll)
 
 ### You can force it in to Standard mode.
 This Integration tries to connect in Powerlink mode by default, unless you set ```Force Standard``` in the configuration options.
@@ -217,11 +240,23 @@ Settings that are only used as part of creation are:
 - Set the Exclude Sensor list (do not create Sensors in HA for these)
 - Set the Exclude X10 list (do not create Switches in HA for these)
 
+Note that the download code can usually be left at the default of 5650, some panel types use AAAA as the default panel code. On many panels you can set the download code, on my panel the menus are INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this integration.
+
 When you subsequently edit you can change the other settings.
 
 Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
 
 One last thing about the integration, you can only have 1 Visonic Panel integration in HA (connected to a single physical panel). If you try to create a new visonic integration and you already have one, then it will tell you that you cannot create a second.
+
+### Achieving PowerLink Mode
+For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you are forcing the integration to remain in Standard Mode then it should achieve Powerlink Mode.
+For users that have a Powermax+ or a Powermax Pro panel then you will need to manually enroll the panel to achieve Powerlink Mode:
+- Start the integration in Home Assistant
+- Watch the panel (or the panel status in HA) and you should see it downloading the EPROM from the panel, this normally takes a minute or two.
+- Once it has completed downloading the EPROM from the panel, enter installer mode on the panel then INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL
+- This tells the panel to send an enrollment message to the integration which then tries to enroll with the panel.  If successful, after a few moreminutes you should see the mode in HA go to Powerlink.
+- You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm".  Look for the attribute "Panel Mode:".
+
 
 ### The complete list of configurable settings
 
@@ -342,7 +377,7 @@ The Integration responds to some of the built in HA Alarm Panel Services. The fi
 
 | Name                               |   Code    |             Description            |
 |------------------------------------|-----------|--------------------------|
-| alarm_control_panel.alarm_arm_away |  Optional | Arm the panel away e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_arm_away |  Optional |  Arm the panel away e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
 | alarm_control_panel.alarm_arm_home |  Optional |  Arm the panel home e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
 | alarm_control_panel.alarm_disarm   |  Optional |  Disarm the panel   e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
 | visonic.alarm_sensor_bypass        |  Optional |  Bypass/Arm individual sensors (must be done when panel is disarmed). e.g.  "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
