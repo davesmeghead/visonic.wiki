@@ -198,6 +198,7 @@ From a functionality view point, there isn't much difference between Standard Pl
 - More informative panel status messages from the panel, including the external siren status.
 - The interaction with the panel is more robust with continual "Powerlink Alive" messages from the Panel.
 - The Panel recognises that it has an external device attached to it and therefore attempts to maintain the connection / interaction with message retries.
+
 Currently, the integration tries to get to powerlink mode as follows:
 - The integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel (not for Powermax+ and Powermax Pro users)
 - The panel asks the integration to enroll (this is what happens for Powermax+ and Powermax Pro users when they manually enroll)
