@@ -241,9 +241,9 @@ Settings that are only used as part of creation are:
 - Set the Exclude Sensor list (do not create Sensors in HA for these)
 - Set the Exclude X10 list (do not create Switches in HA for these)
 
-Note that the download code can usually be left at the default of 5650, some panel types use AAAA as the default panel code. On many panels you can set the download code, on my panel the menus are INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this integration.
-
 When you subsequently edit you can change the other settings.
+
+Note that the download code can usually be left at the default of 5650, some panel types use AAAA as the default panel code. On many panels you can set the download code, on my panel the menus are INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this integration.
 
 Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
 
