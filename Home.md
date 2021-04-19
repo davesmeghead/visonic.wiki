@@ -83,6 +83,7 @@ This Integration currently connects to the panel and it creates an:
 - Partitions, it assumes a single partition
 - Multiple visonic alarm panels integrated in to the same Home Assistant.
 
+
 # Hardware Setup
 You have a choice, you can connect to your Visonic Alarm Panel using RS232, USB or Ethernet (Wired or Wireless)
 
@@ -93,8 +94,25 @@ For the PowerMax Visonic TTL logic levels, the signalling level states appear to
 For the PowerMaster Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 3.3 V (logic 1). 
 
 
+### Do I need the Visonic Powerlink, Powerlink2 or Powerlink3 Hardware Module
+No, please do not buy or use any of these modules.  My integration mimics the functionality of these visonic modules and is used instead.  
+However, some panel types can have 2 active powerlink connections and it may be possible to connect both a Powerlink and a have connection to Home Assistant.
+
+
+### Do I need the Visonic RS-232 Adapter Kit
+The Visonic PowerMax/Master serial interface is not installed by default but can be ordered from any PowerMax vendor (called the Visonic RS-232 Adaptor Kit). This adaptor kit makes the TTL logic levels on the panel connector in to "proper" RS232 signal levels. I have never tried this and I don't know of anyone that has. If you do it like this you're pretty much on your own.
+
+The panel has TTL logic levels for its RS-232 connector. The Visonic RS-232 Adapter Kit converts these TTL logic levels to proper RS-232 voltage levels.
+
+So it depends on what you buy to interface your panel with your Home Assistant, if you buy:
+- An RS-232 cable to plug in to the old style DB9 RS-232 connector on a very old PC then you may need the Visonic RS-232 Adapter kit
+- A USB to RS-232 cable/adapter then you need to check whether the RS-232 is TTL or proper RS-232 +/- voltage levels.  
+- Something like a Wemos D1 R2 or a USR-TCP232-E2 then they use TTL logic levels and you do not need the Visonic RS-232 Adapter Kit.
+
+In summary, if the hardware that you buy to connect to your panel uses TTL logic levels for the RS-232 then you do not need the Visonic RS-232 Adapter Kit.
+
 ### RS232 "Direct" Option
-The panels internal RS232 interface can be connected to an RS232 9 pin "DB9" Type connection on the machine running Home Assistant. However, note that the panel interface is an RS232 connector that uses TTL logic signal levels and not "proper" RS232 voltage levels. The Visonic PowerMax/Master serial interface is not installed by default but can be ordered from any PowerMax vendor (called the Visonic RS-232 Adaptor Kit). This adaptor kit makes the TTL logic levels on the panel connector in to "proper" RS232 signal levels. I have never tried this and I don't know of anyone that has. If you do it like this you're pretty much on your own.
+The panels internal RS232 interface can be connected to an RS232 9 pin "DB9" Type connection on the machine running Home Assistant. However, note that the panel interface is an RS232 connector that uses TTL logic signal levels and not "proper" RS232 voltage levels. In this case you may need the Visonic RS-232 Adapter kit.
 
 ### USB Option
 You do not need the Visonic RS-232 Adaptor Kit if you use a USB interface with TTL RS232 logic levels. You can then connect the USB cable to a Windows PC, a Raspberry Pi, or any other Linux capable device such as some NAS devices. If you run Home Assistant on any of these devices it will likely appear to the operating system as a USB device but many of the RS232 to USB devices come with drivers to install that make it appear like a serial device in some way (e.g. on Windows it appears as a COM port)
