@@ -98,7 +98,7 @@ For the PowerMaster Visonic TTL logic levels, the signalling level states appear
 
 ### Do I need the Visonic Powerlink, Powerlink2 or Powerlink3 Hardware Module
 No, please do not buy or use any of these modules.  My integration mimics the functionality of these visonic modules and is used instead.  
-However, some panel types can have 2 active powerlink connections and it may be possible to connect both a Powerlink and a have connection to Home Assistant.
+However, some panel types can have 2 active powerlink connections and it may be possible to connect both a Powerlink and have a connection to Home Assistant.
 
 
 ### Do I need the Visonic RS-232 Adapter Kit
