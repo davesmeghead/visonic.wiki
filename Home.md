@@ -747,24 +747,45 @@ The bridge can also be used to connect two COM ports together like this
 python3 bridge.py -coma COM1 -comb COM2
 ```
 
-#### For Testing without HA
-Disable the Integration in HA (or disable HA altogether) and use the test.py script from a command line like this
-```
-python3 test.py -address 192.168.X.Y -port YourPort
-On Linux:   python3 test.py -usb /dev/ttyUSB1
-On Windows: python3 test.py -usb COM1
-```
-It will perform as it does in HA but from the command line. Note that the other settings from the configuration can be changed by editing test.py
+#### For Testing without Home Assistant
 
-Note that if you have just installed python3 on to your Linux/Windows PC then it may be missing a few libraries. Use "pip install libname" to install them.
+I have included 2 python scripts that canbe used for testing, they are located in the examples sub-directory. Disable the Integration in HA (or disable HA altogether) and use these scripts from a command line.
+
+To install the necessary python libraries you must have an internet connection and type this
 ```
-pip install pyserial
-pip install python-datetime
-pip install pyserial_asyncio
+pip3 install -r requirements.txt
 ```
-On Linux you may need to be logged in as root. Also, pip3 may need to be used instead of pip.
+
+On Linux you may need to be logged in as root. Also, pip may need to be used instead of pip3.
+
+There are 2 test scripts: a simple scripts that has a fixed interaction with the panel and a console based script using the library aconsole.  Both can use ethernet or USB as the connection type and are configured from the command line.
+
+```
+python3 simple_example.py -address A.B.C.D -port YourPort
+On Linux:   python3 simple_example.py -usb /dev/ttyUSB1
+On Windows: python3 simple_example.py -usb COM1
+```
+
+Where A.B.C.D is the IP address of the hardware device you have in your panel e.g. 192.168.0.20
+
+It will perform as it does in HA but from the command line. 
+Note that the other settings from the configuration can be changed by editing either test file and changing the settings in "myconfig". 
+
+There is a console based test script.
+
+```
+python3 complete_example.py -address A.B.C.D -port YourPort
+On Linux:   python3 complete_example.py -usb /dev/ttyUSB1
+On Windows: python3 complete_example.py -usb COM1
+```
+
+Hint: click in the bottom box of the aconsole and type "c" and then enter to connect, you'll see what I mean.  Type "h" enter for help.
+
 
 # Troubleshooting
+
+### Getting the Panel to Connect to Home Assistant
+
 If you have connected everything up and nothing works then set the HA logger settings to debug for this integration (see below). Go in to your config directory and view the HA log file home-assistant.log
 
 Do you get ```[data receiver]``` entries in the log file. If not then we are not receiving any data from your alarm panel. Especially if you get this in the log file:
@@ -775,7 +796,7 @@ Then there is no data coming from your panel and something is wrong with your ha
 
 If you are getting ```[data receiver]``` entries in your log file then you are receiving some data from your panel, but you may still not get it working properly. So you've got it partially working but it's not quite there.... what can you do.
 
-From experience, if the panel isn't doing what you think it should then leave it alone for a few hours. I believe, although I am not sure, that it has some kind of antitamper in the software for the RS232 interface and it stops allowing Powerlink connectivity. This is especially the case when you have been trying over and over again, eventually the panel stops interacting or, even worse, just starts sending the same message over and over again.
+From experience, if the panel isn't doing what you think it should then leave it alone for a few hours. I believe, although I am not sure, that it has some kind of anti-tamper in the software for the RS232 interface and it stops allowing Powerlink connectivity. This is especially the case when you have been trying over and over again, eventually the panel stops interacting or, even worse, just starts sending the same message over and over again.
 
 - I try to get it in to Standard Plus or Powerlink mode but it only goes in to Standard mode
   - Check that force_standard is set to 'no'
@@ -792,6 +813,23 @@ From experience, if the panel isn't doing what you think it should then leave it
 - Restart the panel: Restart your Visonic panel by going in to and out of installer mode. Do not do any panel resets, the act of exiting installer mode is enough.
 - Wait for a couple of minutes for the panel to restart
 - Start HA.
+
+
+### Tips and Tricks
+
+#### When the siren is triggered, nothing shows in Home Assistant
+First of all, you must have Home Assistant connected to your Alarm Panel in Powerlink Mode for this to work. Everything else should be working, except that when the siren is triggered, nothing shows up in Home Assistant.
+The Alarm Panel can be configured to provide a delay before reporting an alarm to the monitoring station (not applicable to alarms from FIRE, 24H SILENT, EMERGENCY, GAS FLOOD and TEMPERATURE zones). During this delay period, the external siren will not sound and the alarm is not reported. If the user disarms the system within the delay time, the alarm is aborted (and is not sent to Home Assistant). In this case, Home Assistant acts like a monitoring station as it is connected and mimics a Powerlink device.
+
+In the ```alarm_control_panel.visonic_alarm``` Entity attributes in Home Assistant, find "Abort Time".  This should be set to None.
+
+On a PowerMaster the menu is: "10:ABORT TIME" under Operating Mode in the Installer Options, change it to 00 seconds.
+
+#### Tamper setting for the Zones
+I’ve done some experimenting and I think there are 3 tamper values. The first is the Main Panel Tamper, this is an attribute of `alarm_control_panel.visonic_alarm` called Tamper (the panel sends this through in the panel settings PDU A7).
+
+Each zone then has 2 Tamper values, a zone tamper and a device tamper (through the zone settings PDU A5 message). I think that the device tamper is the raw data and the zone tamper is more like a logical setting.
+
 
 # Panel Interactions
 For those interested I'm starting to document the details of the protocol to/from the panel.
@@ -841,11 +879,6 @@ logger:
 ```
 
 # Other Useful Information
-
-### Tamper setting for the Zones
-I’ve done some experimenting and I think there are 3 tamper values. The first is the Main Panel Tamper, this is an attribute of `alarm_control_panel.visonic_alarm` called Tamper (the panel sends this through in the panel settings PDU A7).
-
-Each zone then has 2 Tamper values, a zone tamper and a device tamper (through the zone settings PDU A5 message). I think that the device tamper is the raw data and the zone tamper is more like a logical setting.
 
 ### The Startup Control Flow
 I have worked on the control flow (instead of copying the control flow from other plugins used in other devices) and have altered it so it is more reliable for my panel, I believe that it removes some (or all?) of the timing dependencies. For those interested in the startup control flow.....
