@@ -749,7 +749,7 @@ python3 bridge.py -coma COM1 -comb COM2
 
 #### For Testing without Home Assistant
 
-I have included 2 python scripts that canbe used for testing, they are located in the examples sub-directory. Disable the Integration in HA (or disable HA altogether) and use these scripts from a command line.
+I have included 2 python scripts that can be used for testing, they are located in the examples sub-directory. Disable the Integration in HA (or disable HA altogether) and use these scripts from a command line.
 
 To install the necessary python libraries you must have an internet connection and type this
 ```
@@ -758,7 +758,7 @@ pip3 install -r requirements.txt
 
 On Linux you may need to be logged in as root. Also, pip may need to be used instead of pip3.
 
-There are 2 test scripts: a simple scripts that has a fixed interaction with the panel and a console based script using the library aconsole.  Both can use ethernet or USB as the connection type and are configured from the command line.
+There are 2 test scripts: a simple script that has a fixed interaction with the panel and a console based script using the library aconsole.  Both can use ethernet or USB as the connection type and are configured from the command line.
 
 ```
 python3 simple_example.py -address A.B.C.D -port YourPort
@@ -769,7 +769,8 @@ On Windows: python3 simple_example.py -usb COM1
 Where A.B.C.D is the IP address of the hardware device you have in your panel e.g. 192.168.0.20
 
 It will perform as it does in HA but from the command line. 
-Note that the other settings from the configuration can be changed by editing either test file and changing the settings in "myconfig". 
+
+Note that the other settings from the configuration can be changed by editing either test file and changing the settings in "myconfig", these are the default values. With complete_example you can also change the settings from within aconsole, remember that some settings need you to disconnect and then connect to the panel. Type "v" for the variables list and to make a change type the number, an equals sign and then the new setting.
 
 There is a console based test script.
 
