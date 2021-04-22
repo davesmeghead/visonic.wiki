@@ -831,6 +831,22 @@ I’ve done some experimenting and I think there are 3 tamper values. The first 
 
 Each zone then has 2 Tamper values, a zone tamper and a device tamper (through the zone settings PDU A5 message). I think that the device tamper is the raw data and the zone tamper is more like a logical setting.
 
+#### Using a Supervised System (based on Debian) with a USB-to-serial adapter
+If Debian is loaded with the USB-to-serial adapter plugged in the host, the OS will detect the serial device and assume it’s associated with a braille display. As a result, the ```brltty``` daemon will be loaded which prevents the Visonic integration from using the tty port. It has been this way for at least 8 years (https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=721763).
+
+To detect if brltty is running, you can look for issues with the following commands
+```
+sudo dmesg | grep tty
+sudo dmesg | grep USB
+ps -ax | grep brltty
+```
+To remove brltty, the following commands can be used
+```
+sudo apt-get remove brltty
+sudo apt autoremove
+```
+Alternately, ```brltty``` can be avoided by unplugging the USB serial cable prior to loading Debian.
+
 
 # Panel Interactions
 For those interested I'm starting to document the details of the protocol to/from the panel.
@@ -838,7 +854,7 @@ For those interested I'm starting to document the details of the protocol to/fro
 We send and receive "Protocol Data Units" (PDU) to/from the panel. For the Visonic Panels, a complete PDU is constructed like this:
 ```
     A PDU header (0x0d)
-    A PDU command byte
+    A PDU identifier byte
     The Message (0 or more bytes)
     A PDU checksum byte
     A PDU footer (0x0a)
@@ -848,12 +864,12 @@ All data will be represented as hex (as is the data above)
 This is an example PDU received from the panel
 ```0d a5 00 04 00 61 03 05 00 05 00 00 43 a4 0a```
 
-Most PDUs are of a fixed number of message bytes and so they are a fixed overall size. In the example, an "a5" message is always 15 bytes in total.
+Most PDUs are of a fixed number of message bytes and so they are a fixed overall size. In the example, an "a5" PDU is always 15 bytes in total.
 
-There are 3 messages that I cannot yet interpret.
-Command "F1" are variable length messages sent only by a Powermax+ panel, no idea what this is.
-Commend "22" message, no idea what this is
-Command "b0" are messages that are only sent by a Powermaster series panel. They give sensor updates I think but the functionality for this is very experimental.
+There are 3 PDUs that I cannot yet interpret
+- "F1" are variable length PDUs sent only by a Powermax+ panel
+- "22" no idea
+- "b0" are PDUs that are only sent by a Powermaster series panel. They give sensor updates I think but the functionality for this is very experimental.
 
 
 # Logger settings
