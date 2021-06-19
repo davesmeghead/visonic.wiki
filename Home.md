@@ -46,7 +46,7 @@ These are the supported Visonic Panel Types (including specific model informatio
 
 | <div style="width:90px">Panel Type</div> |  <div style="width:160px">Panel Model</div> | Comment |
 |------------------|------------------------|---------|
-|  0 (21)          | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
+|                  | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
 |  1 (33,47)       | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
 |  2 (22)          | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
 |  3 (?)           | Powermax Complete      | This will work and will auto enroll. |
@@ -55,7 +55,7 @@ These are the supported Visonic Panel Types (including specific model informatio
 |  6               | PowerMax Express       | This will work and will auto enroll. |
 |  7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. Note 1 |
 |  8 (6,53)        | Powermaster 30         | This will work and will auto enroll. Note 1 |
-| 10 (71)          | Powermaster 33         | This will work and will auto enroll. Note 1 |
+| 10 (71,72)       | Powermaster 33         | This will work and will auto enroll. Note 1 |
 | 15 (146)         | Powermaster 33         | This will work and will auto enroll. Note 1 |
 |                  | Visonic 360r           | This doesn't work with this Integration. |
 
@@ -188,6 +188,9 @@ Different panel firmware versions uses different baudrates. I believe that these
 - 17.133 and below - baudrate is 9600
 - 18.XXX and above - baudrate is 38400
 
+However, if you have problems then try the other baudrate.  Some early 18.XXX panels (e.g. Powermaster 10 v.18.040) seem to use 9600 baud for example but this isn't properly confirmed.
+
+
 ### PowerMaster PIRs
 When the PIRs are first installed they default to only sending their detections when the panel is armed. If you also want to send PIR detections when the panel is disarmed then change the “Disarm Activity” in panel device settings. 
 This seems to be as follows in the panels menu and needs to be done for each PIR.
@@ -200,6 +203,8 @@ There are 2 ways to do this
 
 1. Direct download. When you download the github zip file, extract it in your main HA configuration directory. This will create this directory hierarchy ```custom_components/visonic/****``` where ```****``` are all the files of the Integration
 2. Using HACS. Add the Github http website page for this Integration to the HACS repository.
+
+To download the zip file, go to the wiki here https://github.com/davesmeghead/visonic then click the green code button and select "download zip" (as at the time of writing this description).
 
 With both of these ways of installation, please restart Home Assistant in order to include the integration in the integrations page.
 
@@ -392,8 +397,10 @@ You can change this in your customize configuration file `customize.yaml` like t
 
 You will find the various settings for device_class [here](https://www.home-assistant.io/integrations/binary_sensor/)
 
+For Standard Mode I do not get any information from the panel so you can use this method to set the device class in Home Assistant.
+
 # Home Assistant Panel Services
-The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are HA built in, the other 5 I have added.
+The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are HA built in, the other 4 I have added.
 
 
 | Name                               |   Code    |             Description            |
@@ -410,7 +417,7 @@ Note 1: The "Command" is set to one of 'ARM_AWAY', 'ARM_AWAY_INSTANT', 'ARM_HOME
 
 These are all case sensitive.
 
-In the first 6 services the "code" service data is optional and is only needed in Standard Mode. However, if it is set then it is used.
+In the first 6 services the "code" service data is optional and is only needed in Standard Mode. However, if it is set in any of the connection modes then it is used.
 
 Just to note that `alarm_control_panel.alarm_arm_away` has the same effect as `visonic.alarm_panel_command` with different service data. This is similar for `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm`.
 
@@ -677,10 +684,10 @@ The following attributes are created from the data that is obtained from the pan
 |    Name      |   Type   |   Description   |
 |--------------|----------|-----------------|
 | 'Panel Status Code'     | Integer | This is an integer representation of the main panel state. See Note 1 |
-| 'Comm Exception Count'  | Integer | Counts how many comms disconnections there has been |
+| 'Exception Count'       | Integer | Counts how many comms disconnections there has been |
 | 'Download Timeout'      | Integer | Counts how many failed attempts to download the panel EPROM data |
 | 'Watchdog Timeout'      | Integer | Counts how many watchdog timeouts there has been (interruptions but not disconnected) |
-| 'Mode'                  | String | Set to one of "Unknown", "Problem", "Starting", "Download", "Standard", "Standard Plus", "Powerlink" |
+| 'Panel Mode'            | String | Set to one of "Unknown", "Problem", "Starting", "Download", "Standard", "Standard Plus", "Powerlink" |
 | 'Model'                 | String | The model type of the alarm panel (or "Unknown") |
 | 'Panel Name'            | String | The alarm panel name, type number and model number |
 | 'Door Zones'            | List of Strings | A list of the Magnetic sensor names |
@@ -789,7 +796,9 @@ Hint: click in the bottom box of the aconsole and type "c" and then enter to con
 
 If you have connected everything up and nothing works then set the HA logger settings to debug for this integration (see below). Go in to your config directory and view the HA log file home-assistant.log
 
-Do you get ```[data receiver]``` entries in the log file. If not then we are not receiving any data from your alarm panel. Especially if you get this in the log file:
+Do you get ```[data receiver]``` entries in the log file. If not then we are not receiving any data from your alarm panel. 
+
+Especially if you get this in the log file:
 ```
 [custom_components.visonic.client] Failed to connect to your Visonic Alarm. We have not received any data from the panel at all, not one single byte.
 ```
@@ -817,6 +826,19 @@ From experience, if the panel isn't doing what you think it should then leave it
 
 
 ### Tips and Tricks
+
+#### You have it working using ethernet/wifi but it occasionally disconnects and doesn't reconnect
+If you have it working but it occasionally disconnects (after hours or days of working OK) with the following in the log file
+```
+ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.
+```
+This means that the connection between the Home Assistant device and the device in your alarm panel has been interrupted i.e. the TCP connection has been broken. 
+If you are using wired ethernet then it is most likely that your home router is either re-booting itself or it is re-assigning IP addresses i.e. probably renewing the DHCP lease for the devices.
+If you are using wifi then as well as the above possibilities, it could also because you have a weak wifi signal that is dropping out.
+Is this a possibility?
+If it is then there is nothing I can do to help.
+If the connection between Home Assistant and the panel is lost, this will make my integration attempt to reconnect to the panel, it should succeed but sometimes it doesn't.
+Note also that restarting the integration in any way has the same error in the log file, are you calling the Home Assistant restart service?
 
 #### When the siren is triggered, nothing shows in Home Assistant
 First of all, you must have Home Assistant connected to your Alarm Panel in Powerlink Mode for this to work. Everything else should be working, except that when the siren is triggered, nothing shows up in Home Assistant.
@@ -848,6 +870,23 @@ sudo apt autoremove
 Alternately, ```brltty``` can be avoided by unplugging the USB serial cable prior to loading Debian.
 
 
+#### Ubuntu, Ensure Modem Manager isn’t running
+Ensure Modem Manager isn’t running. It’s not loaded by default on Debian, but I’m guessing it could be an issue on a Container or Core installation. 
+
+If it's a problem, these commands (or similar) should work:
+
+To disable Modem Manager:
+```
+sudo systemctl stop ModemManager
+sudo systemctl disable ModemManager
+```
+
+To remove it:
+```
+sudo apt remove modemmanager
+```
+
+
 # Panel Interactions
 For those interested I'm starting to document the details of the protocol to/from the panel.
 
@@ -874,7 +913,7 @@ There are 3 PDUs that I cannot yet interpret
 
 # Logger settings
 
-If there are problems then set your ```logger:``` to output debug data to the log file for the visonic integration. You'll have to upload your log file to pastebin, dropbox (or another) and put a link in your post so I can get it. Also, give me a bit of a description as to what you have tried and what goes wrong, what do you see in the frontend.
+If there are problems then set your ```logger:``` to output debug data to the log file for the visonic integration. The Home Assistant log file is called ```home-assistant.log``` and is located in your configuration directory. You'll have to upload your log file to pastebin, dropbox (or another) and put a link in your post so I can get it. Also, give me a bit of a description as to what you have tried and what goes wrong, what do you see in the frontend.
 Please post for help on the HA forum and not as an issue on Github, unless it is a properly confirmed issue.
 
 In your configuration.yaml file do it exactly like this so I only get logged data from my Integration. You may have to comment out your existing ```logger:``` entry and replace it with this temporarily.
