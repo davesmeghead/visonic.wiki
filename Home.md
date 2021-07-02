@@ -686,6 +686,7 @@ The following attributes are created from the data that is obtained from the pan
 | 'Panel Status Code'     | Integer | This is an integer representation of the main panel state. See Note 1 |
 | 'Exception Count'       | Integer | Counts how many comms disconnections there has been |
 | 'Download Timeout'      | Integer | Counts how many failed attempts to download the panel EPROM data |
+| 'Download Retries'      | Integer | Counts how many EPROM data blocks failed to upload and were re-attempted (max 30 and then stop) |
 | 'Watchdog Timeout'      | Integer | Counts how many watchdog timeouts there has been (interruptions but not disconnected) |
 | 'Panel Mode'            | String | Set to one of "Unknown", "Problem", "Starting", "Download", "Standard", "Standard Plus", "Powerlink" |
 | 'Model'                 | String | The model type of the alarm panel (or "Unknown") |
