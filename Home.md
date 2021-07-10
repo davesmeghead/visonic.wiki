@@ -797,13 +797,26 @@ Hint: click in the bottom box of the aconsole and type "c" and then enter to con
 
 If you have connected everything up and nothing works then set the HA logger settings to debug for this integration (see below). Go in to your config directory and view the HA log file home-assistant.log
 
+If you use Ethernet, do you get this in the log file
+```
+Setting TCP socket Options Exception [Errno 111] Connection refused
+Failed to connect into Visonic Alarm. Check Settings.
+```
+If so then there is no connection to the gadget you have inside your panel. It is likely that you have the IP address or port settings wrong.  The only other alternative is that the TCP server in your gadget is not working or set up correctly.
+
 Do you get ```[data receiver]``` entries in the log file. If not then we are not receiving any data from your alarm panel. 
 
 Especially if you get this in the log file:
 ```
-[custom_components.visonic.client] Failed to connect to your Visonic Alarm. We have not received any data from the panel at all, not one single byte.
+[Controller] Visonic Plugin has suspended all operations, there is a problem with the communication with the panel (i.e. no data has been received from the panel)
 ```
 Then there is no data coming from your panel and something is wrong with your hardware setup, port configuration or basic software configuration (outside of HA).  If you're using a virtual machine or using docker then you may also need to pass through the USB/Ethernet connectivity for example.
+
+If you have this in your log file
+```
+[Controller] Visonic Plugin has suspended all operations, there is a problem with the communication with the panel (i.e. data has not been received from the panel in 600 seconds)
+```
+Then the integration did start receiving data but then it stopped and nothing has been received from the alarm panel in the last 600 seconds (10 minutes). Has the connection been broken, a wire became disconnected for example.
 
 If you are getting ```[data receiver]``` entries in your log file then you are receiving some data from your panel, but you may still not get it working properly. So you've got it partially working but it's not quite there.... what can you do.
 
@@ -827,6 +840,97 @@ From experience, if the panel isn't doing what you think it should then leave it
 
 
 ### Tips and Tricks
+
+#### Loopback Test
+I have introduced a loopback test in the integration.
+
+So what does this mean and how does it work I hear you ask
+
+
+In loopback mode, whatever this integration sends then it will receive the same data back.
+
+
+You can therefore test your system without connecting to the panel to make sure all the settings are correct.  
+
+
+What you need to do
+
+If you disconnect the Rx and Tx of your RS232 gadget from the panel and then connect the Rx to the Tx on your gadget then you have a loopback.
+
+The integration can be used to check the communication path.
+
+
+Notes:
+- You may still use power from the panel but connect the Rx to the Tx on the gadget (leave the Rx and Tx on the panel with nothing connected)
+- You may power a gadget (such as a Wemos) at your desk away from the panel and use this loopback test
+- This test validates your setup except for the RS232 settings (such as stop bits and baud rate). It is still possible that these are set incorrectly.
+
+In normal operation, the first command that the integration sends to the panel is EXIT.  This would exit any ongoing EPROM upload/download.
+
+If the integration receives and detects this (as the panel never sends an EXIT command) then it enters in to LOOPBACK mode in the integration software. This suspends all other normal operation.
+
+Note that in LOOPBACK mode:
+- No Home Assistant Entities are created i.e. alarm entity, X10 switches or sensors
+- The only way you can see the output is to view the log file
+- The integration sends an EXIT command every 5 seconds and increments a counter
+- By the time the EXIT command is received back the first time, the integration has already sent a few more commands. Eventually it simply sends and receives the EXIT command and increments a counter
+
+This is the output I get in the log file.
+
+```
+[Connection] Connected to local Protocol handler and Transport Layer
+[_clearList] Setting queue empty
+[StartDownload] Starting download mode
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[Controller] download_counter is 1
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 1
+........ connection made
+[sendPdu] Sending Command (Stop)    raw data 0d 0b f4 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0B] Stop    data is 
+[sendPdu] Sending Command (Ack)    raw data 0d 02 fd 0a    waiting for message response []
+[sendPdu] Resetting expected response counter, it got to 0   Response list length before 0  after 1
+[handle_msgtype02] Ack Received  data = 
+[sendPdu] Setting Download Mode to true
+[sendPdu] Sending Command (Start Download Mode)    waiting for message response ['0X3C']
+[data receiver] Warning : Construction of incoming packet unknown - Message Type 0X24
+[data receiver] Received Unknown PDU 0x24
+[sendPdu] Sending Command (Ack)    raw data 0d 02 fd 0a    waiting for message response ['0X3C']
+[handle_msgtype02] Ack Received  data = 
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 2
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 3
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 4
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 5
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 6
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 7
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 8
+[_clearList] Setting queue empty
+[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
+[sendPdu]          Command has a wait time after transmission 1.5
+[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 9
+```
 
 #### You have it working using ethernet/wifi but it occasionally disconnects and doesn't reconnect
 If you have it working but it occasionally disconnects (after hours or days of working OK) with the following in the log file
