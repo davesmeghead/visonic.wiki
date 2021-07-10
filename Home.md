@@ -844,20 +844,12 @@ From experience, if the panel isn't doing what you think it should then leave it
 #### Loopback Test
 I have introduced a loopback test in the integration.
 
-So what does this mean and how does it work I hear you ask
-
-
-In loopback mode, whatever this integration sends then it will receive the same data back.
-
-
-You can therefore test your system without connecting to the panel to make sure all the settings are correct.  
+So what does this mean and how does it work I hear you ask. In loopback mode, whatever this integration sends then it will receive the same data back. You can therefore test your system without connecting to the panel to make sure all the settings are correct.  
 
 
 What you need to do
 
-If you disconnect the Rx and Tx of your RS232 gadget from the panel and then connect the Rx to the Tx on your gadget then you have a loopback.
-
-The integration can be used to check the communication path.
+If you disconnect the Rx and Tx of your RS232 gadget from the panel and then connect the Rx to the Tx on your gadget then you have a loopback. The integration can be used to check the communication path.
 
 
 Notes:
