@@ -844,7 +844,7 @@ From experience, if the panel isn't doing what you think it should then leave it
 #### Loopback Test
 I have introduced a loopback test in the integration.
 
-So what does this mean and how does it work I hear you ask. In loopback mode, whatever this integration sends then it will receive the same data back. You can therefore test your system without connecting to the panel to make sure all the settings are correct.  
+So what does this mean and how does it work I hear you ask. In loopback mode, whatever this integration sends then it will receive the same data back. You can therefore test your system without connecting to the panel to make sure all the hardware related settings and your wiring are correct.  
 
 
 What you need to do
@@ -899,30 +899,6 @@ This is the output I get in the log file.
 [sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
 [sendPdu]          Command has a wait time after transmission 1.5
 [handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 3
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 4
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 5
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 6
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 7
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 8
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 9
 ```
 
 #### You have it working using ethernet/wifi but it occasionally disconnects and doesn't reconnect
