@@ -851,7 +851,7 @@ What you need to do
 
 If you disconnect the Rx and Tx of your RS232 gadget from the panel and then connect the Rx to the Tx on your gadget then you have a loopback. The integration can be used to check the communication path.
 
-You then need to restart the integration (deleting it and then adding it) or by simply restarting Home Assistant.
+You then need to restart the integration (deleting it and then adding it, or by simply restarting Home Assistant).
 
 Notes:
 - You may still use power from the panel but connect the Rx to the Tx on the gadget (leave the Rx and Tx on the panel with nothing connected)
