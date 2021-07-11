@@ -844,29 +844,31 @@ From experience, if the panel isn't doing what you think it should then leave it
 #### Loopback Test
 I have introduced a loopback test in the integration.
 
-So what does this mean and how does it work I hear you ask. In loopback mode, whatever this integration sends then it will receive the same data back. You can therefore test your system without connecting to the panel to make sure all the hardware related settings and your wiring are correct.  
+So what does this mean and how does it work I hear you ask. In loopback mode, whatever data this integration sends then it will receive the same data back. You can therefore test your system without connecting to the panel to make sure all (most of) the hardware related settings and your wiring are correct.  
 
 
 What you need to do
 
-If you disconnect the Rx and Tx of your RS232 gadget from the panel and then connect the Rx to the Tx on your gadget then you have a loopback. The integration can be used to check the communication path.
+If you disconnect both the Tx and Rx wires of your RS232 gadget from the panel and then connect the Tx to the Rx on your gadget (with a single wire) then you have a loopback. The data that the integration sends to the panel comes out of the gadgets Tx pin, as you have connected that to the gadgets Rx pin then the gadget believes it has received that data and passes it back to the integration. In other words, whatever data the integration sends to the panel, the integration receives the same data back. This is why it is called a loopback and the integration can be used to check the communication path.
+
 
 You then need to restart the integration (deleting it and then adding it, or by simply restarting Home Assistant).
 
 Notes:
-- You may still use power from the panel but connect the Rx to the Tx on the gadget (leave the Rx and Tx on the panel with nothing connected)
+- You may still use power from the panel (leave ground and Vcc power wires connected) but connect the Rx to the Tx on the gadget (leave the Rx and Tx on the panel with nothing connected)
 - You may power a gadget (such as a Wemos) at your desk away from the panel and use this loopback test
-- This test validates your setup except for the RS232 settings (such as stop bits and baud rate). It is still possible that these are set incorrectly.
+- This test validates your setup except for the RS232 settings (such as stop bits and baud rate). It is still possible that these are set incorrectly for your specific panel.
 
 In normal operation, the first command that the integration sends to the panel is EXIT.  This would exit any ongoing EPROM upload/download.
 
 If the integration receives and detects this (as the panel never sends an EXIT command) then it enters in to LOOPBACK mode in the integration software. This suspends all other normal operation.
 
 Note that in LOOPBACK mode:
-- No Home Assistant Entities are created i.e. alarm entity, X10 switches or sensors
-- The only way you can see the output is to view the log file
+- The best way to see the output is to view the log file (although you should also see it on the Home Assistant "logs" page as I log the count output as a Warning)
+- No Home Assistant Entities are created i.e. alarm entity, X10 switches or sensors.  You cannot see any entity attribute data so you need to look at the log file.
 - The integration sends an EXIT command every 5 seconds and increments a counter
-- By the time the EXIT command is received back the first time, the integration has already sent a few more commands. Eventually it simply sends and receives the EXIT command and increments a counter
+- By the time the EXIT command is received back the first time, the integration has already sent a few more commands (STOP, Start Download etc). Eventually it simply sends and receives the EXIT command and increments a counter
+- You should see "LOOPBACK TEST SUCCESS, Counter is 1" quickly after integration start but then it takes 10 seconds to get "LOOPBACK TEST SUCCESS, Counter is 2"
 
 This is the output I get in the log file.
 
