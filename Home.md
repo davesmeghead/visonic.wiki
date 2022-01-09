@@ -1007,6 +1007,7 @@ logger:
     custom_components.visonic.client: debug
     custom_components.visonic.config_flow: debug
     custom_components.visonic.create_schema: debug
+    custom_components.visonic.select: debug
     custom_components.visonic.__init__: debug
 ```
 
