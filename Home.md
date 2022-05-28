@@ -18,6 +18,7 @@ This Home Assistant Integration allows you to control the alarm panel (arm/disar
 - [Supported Visonic Panels](https://github.com/davesmeghead/visonic/wiki#supported-visonic-panels)
 - [Supported Panel Functionality](https://github.com/davesmeghead/visonic/wiki#supported-panel-functionality)
 - [Hardware Setup](https://github.com/davesmeghead/visonic/wiki#hardware-setup)
+- [Hardware Setup Example (Using a USR-WIFI232-D2, USR-TCP232-E or USR-TCP232-E2)](https://github.com/davesmeghead/visonic/wiki/USR-WIFI232-D2)
 - [Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
 - [Hardware Setup Example (Using a Wemos and ESPHome, including Siren Triggering)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
 - [Installing the Software in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
@@ -206,10 +207,8 @@ This section tells you how to install the software part of the Integration in to
 
 There are 2 ways to do this
 
-1. Direct download. When you download the github zip file, extract it in your main HA configuration directory. This will create this directory hierarchy ```custom_components/visonic/****``` where ```****``` are all the files of the Integration
-2. Using HACS. Add the Github http website page for this Integration to the HACS repository.
-
-To download the zip file, go to the wiki here https://github.com/davesmeghead/visonic then click the green code button and select "download zip" (as at the time of writing this description).
+1. Direct download. When you download the github zip file, extract it in your main HA configuration directory. This will create this directory hierarchy ```custom_components/visonic/****``` where ```****``` are all the files of the Integration. To download the zip file, go to the wiki here https://github.com/davesmeghead/visonic then click the green code button and select "download zip" (as at the time of writing this description).
+2. Using HACS. This integration is part of the HACS system so you should be able to search and find it (after installing HACS of course).
 
 With both of these ways of installation, please restart Home Assistant in order to include the integration in the integrations page.
 
@@ -230,8 +229,8 @@ From a functionality view point, there isn't much difference between Standard Pl
 - The Panel recognises that it has an external device attached to it and therefore attempts to maintain the connection / interaction with message retries.
 
 Currently, the integration tries to get to powerlink mode as follows:
-- The integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel (not for Powermax+ and Powermax Pro users)
-- The panel asks the integration to enroll (this is what happens for Powermax+ and Powermax Pro users when they manually enroll)
+- For Powermax+ and Powermax Pro users the panel asks the integration to manually enroll. See further down on this page.
+- For all other panel types, the integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel.
 
 ### You can force it in to Standard mode.
 This Integration tries to connect in Powerlink mode by default, unless you set ```Force Standard``` in the configuration options.
@@ -253,13 +252,13 @@ This section looks at how you set up the integration within HA. By now you shoul
 
 ### Integration Creation, Modification and Deletion from within Home Assistant
 
-Home Assistant have added the ability to configure integrations from within a running Home Assistant installation i.e. without having any configuration in the configuration.yaml file. The configuration.yaml file set up is no longer supported for this Integration.
+You configure this integration from the Integrations page within Home Assistant. Note that the configuration.yaml file set up is no longer supported for this Integration.
 
-You do this by navigating to the integrations page, selecting the big + symbol at the bottom right of the page "Add Integration" and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the-complete-list-of-configurable-settings).
+You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the-complete-list-of-configurable-settings).
 
-You can delete the integration from within HA (select the 3 vertical dots and then Delete) and optionally restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration (select the 3 vertical dots and then Reload), this is a combination of delete and create, it stops and restarts the integration with the same settings.
+You can delete the integration from within HA (select the 3 vertical dots and then Delete) and you then need to restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration (select the 3 vertical dots and then Reload), this is a combination of delete and create, it stops and restarts the integration with the same settings.
 
-You can edit (and this is the clever bit) some of the settings for the integration by selecting the "options" in the integration. Some of the settings are only used at startup and you cannot subsequently edit those.
+You can edit some of the settings for the integration by selecting the "Configure" in the integration. Some of the settings are only used at startup and you cannot subsequently edit those.
 
 Settings that are only used as part of creation are:
 - Configure the Connection Settings (Ethernet/USB)
@@ -285,15 +284,15 @@ For users that have a Powermax+ or a Powermax Pro panel then you will need to ma
 - Start the integration in Home Assistant
 - Watch the panel (or the panel status in HA) and you should see it downloading the EPROM from the panel, this normally takes a minute or two.
 - Once it has completed downloading the EPROM from the panel, enter installer mode on the panel then INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL
-- This tells the panel to send an enrollment message to the integration which then tries to enroll with the panel.  If successful, after a few moreminutes you should see the mode in HA go to Powerlink.
+- This tells the panel to send an enrollment message to the integration which then tries to enroll with the panel.  If successful, after a few more minutes you should see the mode in HA go to Powerlink.
 - You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm".  Look for the attribute "Panel Mode:".
-
+- You should only need to do this once. The first time after you install the hardware you need to do this on your panel (and occasionally after that when you restart Home Assistant and it stops working)
 
 ### The complete list of configurable settings
 
 The complete list of configuration settings are defined below with their default value together with the full list of values.
 
-Within the new Integration, No / Yes values are tick boxes. The first column indicates "*" when that setting is only used for the Creation of the integration. All other settings can be modified from within the HA integration "options".
+Within the Integration, No / Yes values are tick boxes. The first column indicates "*" when that setting is only used for the Creation of the integration. All other settings can be modified from within the HA integration "Configure".
 
 
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
@@ -475,7 +474,7 @@ Most of the events do not have any other associated data (other than ```conditio
 | 7 | EPROM download timeout, go to Standard Mode |
 | 8 | Watchdog timeout, staying in current mode |
 | 9 | Watchdog timeout, going to try to get a better mode |
-| 10 | There has not been any data received from the panel |
+| 10 | Data not received from the panel | "state" = "NeverConnected", "DisConnected" |
 | 11 | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
 | 12 | Bypass feedback | "bypass" | C |
 | 13 | Event Log feedback | "eventLog" | C |
@@ -780,6 +779,7 @@ On Windows: python3 simple_example.py -usb COM1
 ```
 
 Where A.B.C.D is the IP address of the hardware device you have in your panel e.g. 192.168.0.20
+I've also used ttyUSB1 andCOM1 as examples, please use the correct port for your device.
 
 It will perform as it does in HA but from the command line. 
 
@@ -789,8 +789,8 @@ There is a console based test script.
 
 ```
 python3 complete_example.py -address A.B.C.D -port YourPort
-On Linux:   python3 complete_example.py -usb /dev/ttyUSB1
-On Windows: python3 complete_example.py -usb COM1
+python3 complete_example.py -usb /dev/ttyUSB1                 <-- On Linux
+python3 complete_example.py -usb COM1                         <-- On Windows
 ```
 
 Hint: click in the bottom box of the aconsole and type "c" and then enter to connect, you'll see what I mean.  Type "h" enter for help.
@@ -821,15 +821,16 @@ If you have this in your log file
 ```
 [Controller] Visonic Plugin has suspended all operations, there is a problem with the communication with the panel (i.e. data has not been received from the panel in 600 seconds)
 ```
-Then the integration did start receiving data but then it stopped and nothing has been received from the alarm panel in the last 600 seconds (10 minutes). Has the connection been broken, a wire became disconnected for example.
+Then the integration did start receiving data but then it stopped and nothing has been received from the alarm panel in the last approx 600 seconds (approx 10 minutes). Has the connection been broken, a wire became disconnected for example.
 
 If you are getting ```[data receiver]``` entries in your log file then you are receiving some data from your panel, but you may still not get it working properly. So you've got it partially working but it's not quite there.... what can you do.
 
-From experience, if the panel isn't doing what you think it should then leave it alone for a few hours. I believe, although I am not sure, that it has some kind of anti-tamper in the software for the RS232 interface and it stops allowing Powerlink connectivity. This is especially the case when you have been trying over and over again, eventually the panel stops interacting or, even worse, just starts sending the same message over and over again.
+From experience, if the panel isn't doing what you think you should then leave it alone for a few hours. I believe, although I am not sure, that it has some kind of anti-tamper in the software for the RS232 interface and it stops allowing Powerlink connectivity. This is especially the case when you have been trying over and over again, eventually the panel stops interacting or, even worse, just starts sending the same message over and over again.
 
 - I try to get it in to Standard Plus or Powerlink mode but it only goes in to Standard mode
-  - Check that force_standard is set to 'no'
+  - Check that ```Force Standard``` is set to 'no' (unticked)
   - If you have had anything connected to the panel in the past that has been in Powerlink mode then Do a Full Restart (see below what I mean *).
+  - If you have a PowerMax+ or PowerMax Pro then check that ```Auto Enroll Supported``` is set to 'no' (unticked)
 
 - I try to get it in to Powerlink mode but it only goes in to Download mode
   - Has it been like this for less than 4 minutes, then wait as it can take a long time with some devices and panels
@@ -988,8 +989,8 @@ Most PDUs are of a fixed number of message bytes and so they are a fixed overall
 
 There are 3 PDUs that I cannot yet interpret
 - "F1" are variable length PDUs sent only by a Powermax+ panel
-- "22" no idea
-- "b0" are PDUs that are only sent by a Powermaster series panel. They give sensor updates I think but the functionality for this is very experimental.
+- "22" no idea what this means
+- "B0" are PDUs that are only sent by a PowerMaster series panel. They give sensor updates I think but the functionality for this is very experimental.
 
 
 # Logger settings
@@ -1020,19 +1021,20 @@ logger:
 
 ### The Startup Control Flow
 I have worked on the control flow (instead of copying the control flow from other plugins used in other devices) and have altered it so it is more reliable for my panel, I believe that it removes some (or all?) of the timing dependencies. For those interested in the startup control flow.....
-- At Integration start, it checks the "Force Standard" user setting. If set it goes directly to Standard Mode and stays there.
-- If "Force Standard" is not set then it tries to Download the EPROM data from the panel.
+- At Integration start, it checks the ```Force Standard``` user setting. If set it goes directly to Standard Mode and stays there.
+- If ```Force Standard``` is not set then it tries to Download the EPROM data from the panel.
     - If this fails immediately then it keeps retrying every 4 minutes.
     - If it fails part way through the download there is something more seriously wrong and it goes to Standard Mode and stays there.
     - The Download step itself takes about 40 seconds on my panel,
 - When EPROM Download succeeds is goes to Standard Plus mode.
     - I get Standard Plus Mode within a minute or so of starting HA.
     - I expect that most people will be happy to get it to Standard Plus mode.
-- It then starts trying to Enroll as a Powerlink device,
+- If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enroll (in your control panel menu)
+- Otherwise it then starts trying to Auto Enroll as a Powerlink device,
     - Trying every 4 minutes.
     - It can't try too often as the panel just blocks the communication, thinking that it's an attack I think, so 4 minutes seems OK
-    - I get Powerlink Mode within 2 minutes of starting HA
-    - Sometimes it fails the first time (fails to Enroll) and it works the next time around, so about 5 minutes after starting HA
-    - For some older panel, you need to manually enroll a powerlink module in your control panel menu
+    - I usually get Powerlink Mode within 2 minutes of starting HA
+    - On my panel it sometimes fails to enroll the first time and it works the next time around, so about 5 minutes after starting HA
+
 
 In other words, the Integration continues to try and do the best it can and doesn't give up like previous versions. Previous versions attemped Powerlink enrollment (3 times) and if that failed did not then attempt to Download the EPROM. It now does it the other way around and keeps trying. If I get problems with it trying too often then I may need to limit it.
