@@ -50,24 +50,22 @@ This last image shows a card in Home Assistant with a set of entities that have 
 # Supported Visonic Panels
 These are the supported Visonic Panel Types (including specific model information).
 
-| <div style="width:90px">Panel Type</div> |  <div style="width:160px">Panel Model</div> | Comment |
-|------------------|------------------------|---------|
-|                  | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
-|  1 (33,47)       | Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
-|  2 (22)          | Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
-|  3 (?)           | Powermax Complete      | This will work and will auto enroll. |
-|  4 (17,71,86)    | Powermax Pro Part      | This will work and will auto enroll. |
-|  5 (18,79)       | Powermax Complete Part | This will work and will auto enroll. |
-|  6               | PowerMax Express       | This will work and will auto enroll. |
-|  7 (32,68,153)   | Powermaster 10         | This will work and will auto enroll. Note 1 |
-|  8 (6,53)        | Powermaster 30         | This will work and will auto enroll. Note 1 |
-| 10 (71,72)       | Powermaster 33         | This will work and will auto enroll. Note 1 |
-| 15 (146)         | Powermaster 33         | This will work and will auto enroll. Note 1 |
-|                  | Visonic 360r           | This doesn't work with this Integration. |
+|  <div style="width:160px">Panel Model</div> | Comment |
+|------------------------|---------|
+| Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
+| Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+| Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+| Powermax Complete      | This will work and will auto enroll. |
+| Powermax Pro Part      | This will work and will auto enroll. |
+| Powermax Complete Part | This will work and will auto enroll. |
+| PowerMax Express       | This will work and will auto enroll. |
+| Powermaster 10         | This will work and will auto enroll. Note 1 |
+| Powermaster 30         | This will work and will auto enroll. Note 1 |
+| Powermaster 33         | This will work and will auto enroll. Note 1 |
+| Powermaster 33         | This will work and will auto enroll. Note 1 |
+| Visonic 360r           | This doesn't work with this Integration. |
 
 Note 1, you may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed.
-
-The `Panel Type` is the main panel type, the numbers in brackets are the various `Model Type` attribute that are known to exist and work with this Integration. These attributes are shown in HA after you get it working.
 
 Please note that:
 - After extensive work, the original PowerMax Panel is not able to be used as it does not support the Powerlink protocol that this integration relies on. It only supports EPROM Upload and Download and nothing more.
@@ -75,7 +73,8 @@ Please note that:
 - Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL. Most users with these 2 panel types only need to do this once, however a few users have found that they need to do this every time they restart the integration.
 
 # Supported Panel Functionality
-This Integration currently connects to the panel and it creates an:
+Multiple visonic alarm panels are supported and are integrated in to the same Home Assistant.
+This Integration currently connects to each panel and it creates an:
 - HA Sensor for each alarm sensor
 - HA Switch for each X10 device
 - Alarm Panel integration Entity "alarm_control_panel.visonic_alarm" so you can look at the internal state values
@@ -86,8 +85,7 @@ This Integration currently connects to the panel and it creates an:
 - HA Event for several triggers from the panel to use in your Automations.
 
 ## What it doesn't do in Home Assistant
-- Partitions, it assumes a single partition
-- Multiple visonic alarm panels integrated in to the same Home Assistant.
+- Partitions, it assumes a single partition. 
 
 
 # Hardware Setup
@@ -256,16 +254,17 @@ You configure this integration from the Integrations page within Home Assistant.
 
 You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the-complete-list-of-configurable-settings).
 
-You can delete the integration from within HA (select the 3 vertical dots and then Delete) and you then need to restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration (select the 3 vertical dots and then Reload), this is a combination of delete and create, it stops and restarts the integration with the same settings.
+You can delete the integration from within HA and you then need to restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration, this is a combination of delete and create, it stops and restarts the integration with the same settings.
 
 You can edit some of the settings for the integration by selecting the "Configure" in the integration. Some of the settings are only used at startup and you cannot subsequently edit those.
 
 Settings that are only used as part of creation are:
 - Configure the Connection Settings (Ethernet/USB)
+- Set the Panel Number (see Multiple Visonic Alarm Panels below)
 - Set the Language
 - Whether to Force Standard Mode
 - Whether the panel supports Auto Enroll (Powermax+ and some Powermax Pro users must leave this Unticked, all other Panels, please Tick this)
-- Whether to Synchronize Time with the host (where HA is running), PowerMax Pro panels only
+- Whether to Synchronise Time with the host (where HA is running). This does not work with all panels.
 - Set the Download Code for the EPROM
 - Set the Exclude Sensor list (do not create Sensors in HA for these)
 - Set the Exclude X10 list (do not create Switches in HA for these)
@@ -276,7 +275,16 @@ Note that the download code can usually be left at the default of 5650, some pan
 
 Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
 
-One last thing about the integration, you can only have 1 Visonic Panel integration in HA (connected to a single physical panel). If you try to create a new visonic integration and you already have one, then it will tell you that you cannot create a second.
+
+### Multiple Visonic Alarm Panels
+The Integration supports multiple Alarm Panels, simply configure each panel from the Integration page within Home Assistant. In the configuration when you first set up this Integration you can set the panel number. Zero (0) uses Auto Numbering and also creates the first panel without the panel naming convention. 1 or more manually sets the created panel to be that number.
+
+Panel 0 creates Entities without a "px" in their names where x is the panel number, for example "binary_sensor.visonic_z01"
+Panel 2 would create Entities with "px", in the case of panel 2 for example "binary_sensor.visonic_p2_z01"
+
+All panels use a common set of Services and Events within Home Assistant (each panel does not have dedicated Services and Events). All Services and Events include a "panel" attribute that is an Integer.
+This panel attribute is what you have set when you created the Panel. The panel attribute defaults to 0 so remains backwards compatible, if you do not set it for the Services then the Integration uses 0.
+
 
 ### Achieving PowerLink Mode
 For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you are forcing the integration to remain in Standard Mode then it should achieve Powerlink Mode.
@@ -298,17 +306,18 @@ Within the Integration, No / Yes values are tick boxes. The first column indicat
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
 |-|----------------------------|  :---:  |-------------|----------------|
 |*| Language                   | EN      | Set the Language. EN for English, NL for Dutch or FR for French. | EN, NL or FR |
+|*| Panel | 0 | This Integration supports multiple panels (0 = Auto Numbering or manually number your panel) | 0, 1, 2 etc |
 |*| Force Standard | No | Do not attempt to connect in Powerlink Mode, establish a Standard Mode connection only. | No / Yes |
 |*| Auto Enroll Supported | Yes | Determine the ability for this Integration to auto-enroll prior to the panel type being known. Powermax+ and some Powermax Pro panels cannot auto enroll, those users need to set this to No. | No / Yes |
-|*| Synchronise Time | Yes | Attempt to synchronise the time between the device you run HA on and the alarm panel. Powermax only, not Powermaster. | No / Yes |
-|*| Download Code | 5650  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. AAAA is also a known Download Code that may work if 5650 doesn't | 4 digit string |
+|*| Synchronise Time | Yes | Attempt to synchronise the time between the device you run HA on and the alarm panel. This does not work with all panels. | No / Yes |
+|*| Download Code | 5650  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. AAAA is also a known Download Code that may work if 5650 doesn't | 4 digits |
 |*| Exclude Sensor List | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
 |*| Exclude X10 List | | A comma separated list of X10 devices to exclude e.g to exclude devices X02 and X03 then use 2,3. For PGM use 0 in the list. | 0,1,2 ... ,15 |
 | | Motion Off Delay Time | 120 | The time to keep the zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
 | | Allow Remote Panel Arm | No | Determines whether the panel can be Armed from within HA. | No / Yes |
 | | Allow Remote Panel Disarm | No | Determines whether the panel can be Disarmed from within HA. | No / Yes |
-| | Override Code         | | This is a 4 digit code that is used to arm, disarm, bypass and get the log, and allows you to override the code. See notes 1 and 2 below | 4 digit hex string |
-| | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode (your panel must support this). See note 2 below. | No / Yes |
+| | Override Code         | | This is a 4 digit code that is used to arm, disarm, bypass and get the log, and allows you to override the code. See notes 1 and 2 below | 4 digits or 0 |
+| | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode/keypad. See note 2 below. | No / Yes |
 | | Force use of a Keypad | No | Display the numeric keypad to force the user to enter the correct code. See note 2 below. | No / Yes |
 | | Arm Away Instant | No | If set to Yes then arm away instant is used instead of a normal arm away. See Note 5 below. | No / Yes |
 | | Arm Home Instant | No | If set to Yes then arm home instant is used instead of a normal arm home. See Note 5 below. | No / Yes |
@@ -327,30 +336,60 @@ Note 1: The use of this depends on how secure you make your system and how much 
 
 Note 2: This note defines the combinations of the 3 parameters: ```Force use of a Keypad```, ```Arm Without User Code``` and ```Override Code``` (assuming a valid 4 digit code).  In addition, the effect of these parameters is also influenced by the Panel Mode (Standard, Standard Plus or Powerlink) and the current Panel State (Disarmed or Armed).
 
-With reference to the table below, the first 5 columns constitute the input parameters to determine whether to show the keypad in the HA Frontend and what code to send to the panel. The 3 output columns indicate:
+For the ```Override Code```
+- Set it to 0 when not in use, this represents "No" in the tables below
+- The GUI will only allow numbers from 0 to 9999, if your override/user code starts with zero(s) then just miss them out i.e. enter 34 for code 0034
+
+With reference to the 2 tables below, the first 4 columns constitute the input parameters to determine whether to show the keypad in the HA Frontend and what code to send to the panel.
+
+The 3 output columns indicate:
 - Is Keypad Shown : This indicates when the Keypad is show in the HA Frontend
 - Code sent to Panel : This indicates the actual 4 digit code that is sent to the Alarm Panel. "User code 1" is the first user code in your panel as obtained from the panels EPROM.
 - Extras : Where the Extra column has an A, some panels will arm with any 4 digit user code, including 0000.
 
-| Panel Mode | Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Override Code Valid</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
-| :---:        |  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
-|  All         |    Any    |  No   |  Yes  |   -   |  Yes  | Keypad      |   A   |
-|  All         |  Disarmed |  No   |  No   |  Yes  |  No   | Override    |   A   |
-|  All         |  Disarmed |  Yes  |   -   |  Yes  |  No   | Override    |   A   |
-|  All         |  Armed    |  -    |  No   |  Yes  |  No   | Override    |
-|  All         |  Armed    |  Yes  |  Yes  |   -   |  Yes  | Keypad      |
-|  Standard    |  Disarmed |  No   |  No   |  No   |  Yes  | Keypad      |   A   |
-|  Standard    |  Disarmed |  Yes  |   -   |  No   |  No   | '0000'      |   A   |
-|  Standard    |  Armed    |  -    |  No   |  No   |  Yes  | Keypad      |
-|  Std+/Plink  |  Any      |  -    |  No   |  No   |  No   | User code 1 |
-|  Std+/Plink  |  Disarmed | Yes   |  Yes  |  No   |  No   | User code 1 |
+The function of ```Arm Without User Code``` has a slightly different meaning depending on the Panel Mode (Standard, Standard Plus or Powerlink).
 
-How do I use this Table?
-* Find the Panel Mode that your setup is in (Panel Mode column). **All** matches any Panel Mode.
-* Do you want to show the keypad to manually enter the arm/disarm code (Is Keypad Shown column)
-* Combine this with what Code you want sending to the Alarm Panel (Code sent to Panel column)
-* Find the Arm/Disarm combination (Panel State column), **Any** matches to both Arm and Disarm.
-* So by doing this you have narrowed down the rows that fits what you want, look at these closely to decide on the 3 configuration settings that you should consider using.
+In the "Panel State", remember that it is the current panel state i.e. Disarmed means what you see to arm the panel.
+
+
+*For Standard Mode*
+| Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Override Code Valid</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
+|  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
+|  Disarmed |  Yes  |   -   |   -   |  No   | '0000'      |   A   |
+|  Disarmed |  No   |  No   |  No   |  Yes  | Keypad      |   A   |
+|  Disarmed |  No   |  No   |  Yes  |  No   | Override    |   A   |
+|  Disarmed |  No   |  Yes  |  No   |  Yes  | Keypad      |   A   |
+|  Disarmed |  No   |  Yes  |  Yes  |  No   | Override    |   A   |
+|  Armed    |  -    |  No   |  No   |  Yes  | Keypad      |
+|  Armed    |  -    |  No   |  Yes  |  No   | Override    |
+|  Armed    |  -    |  Yes  |   -   |  Yes  | Keypad      |   A   |
+
+Note that when ```Arm Without User Code``` is used in Standard Mode:
+- It is only used when the panel is Disarmed (in order to arm the Panel) and
+- If you set ```Arm Without User Code``` then the other 2 settings are only use for Disarming the Panel, to Arm the Panel the code '0000' is always used.
+- Remember that most panels do not support its use in Standard Mode.
+
+To summarise the use of the ```Force use of a Keypad``` and ```Override Code``` settings (when ```Arm Without User Code``` is "No"):
+- When both are "No" then the keypad is shown to arm and disarm the panel
+- When one is set and the other is not, then it uses whichever is enabled to arm and disarm the panel
+- When both are "Yes" and when the panel is disarmed, the Override code is used to arm the panel
+- When both are "Yes" and when the panel is armed, the keypad is shown to disarm the panel
+
+*For Standard Plus and Powerlink Modes*
+| Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Override Code Valid</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
+|  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
+|    Any    |  -    |  No   |  No   |  No   | User code 1 |
+|    Any    |  -    |  No   |  Yes  |  No   | Override    |   A   |
+|  Armed    |  -    |  Yes  |  -    |  Yes  | Keypad      |   A   |
+|  Disarmed |  No   |  Yes  |  -    |  Yes  | Keypad      |   A   |
+|  Disarmed |  Yes  |  Yes  |  No   |  No   | User code 1 |
+|  Disarmed |  Yes  |  Yes  |  Yes  |  No   | Override    |   A   |
+
+Note that when ```Arm Without User Code``` is used in Standard Plus and Powerlink Modes:
+- It is only used when the panel is Disarmed (in order to arm the Panel) and
+- If you set ```Arm Without User Code``` and ```Force use of a Keypad``` then it can be used to send the Override or Usercode Code to Arm the Panel but force the user to use the keypad to Disarm the Panel.
+- This can be used for all panel types as it is used inside the Integration itself
+- If your panel supports arming the panel without a code then setting just ```Force use of a Keypad``` will give strange results. It will show a keypad to arm the panel but you can use any code on the keypad and it works. You may as well set both ```Arm Without User Code``` and ```Force use of a Keypad```
 
 Note 3: This creates an xml file from an xml jinja2 template defined in a file called 'visonic_template.xml'. There is an example 'visonic_template.xml' file with this Custom Integration BUT it will not find that file (Home Assistant discourage user defined file settings in the custom components directories) so please copy it to one of the valid directories and alter if you wish to. The Integration uses the following directory locations to find the file, in order: ./templates, ./xml, ./www, '.'   (where '.' is your configuration directory). The dictionary variables ```entries```  ```total``` and ```available``` are passed in to the jinja2 xml file for processing. Take a look at the example file and you should see what I mean.
 
@@ -423,7 +462,9 @@ These are all case sensitive.
 
 In the first 6 services the "code" service data is optional and is only needed in Standard Mode. However, if it is set in any of the connection modes then it is used.
 
-Just to note that `alarm_control_panel.alarm_arm_away` has the same effect as `visonic.alarm_panel_command` with different service data. This is similar for `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm`.
+Just to note that:
+- `alarm_control_panel.alarm_arm_away` has the same effect as `visonic.alarm_panel_command` with different service data. This is similar for `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm`.
+- The last 4 services have a 'panel' attribute that is used for multiple panels, it defaults to panel set to 0
 
 
 # Home Assistant Panel Events
@@ -431,6 +472,7 @@ The Integration generates these events on the HA event bus. Events are part of H
 
 To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste `visonic_alarm_panel_state_update` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean. You should be able to see the events on the same webpage in the HA Frontend.
 
+All Events have a 'panel' attribute that represents the panel number, this defaults to 0.
 
 | Name                                    | Description | Event Data |
 |-----------------------------------------|-------------|----------------------|
@@ -692,6 +734,7 @@ The following attributes are created from the data that is obtained from the pan
 | 'Download Timeout'      | Integer | Counts how many failed attempts to download the panel EPROM data |
 | 'Download Retries'      | Integer | Counts how many EPROM data blocks failed to upload and were re-attempted (max 30 and then stop) |
 | 'Watchdog Timeout'      | Integer | Counts how many watchdog timeouts there has been (interruptions but not disconnected) |
+| 'Panel'                 | Integer | This is the panel number as set when the panel was created on the Integrations page |
 | 'Panel Mode'            | String | Set to one of "Unknown", "Problem", "Starting", "Download", "Standard", "Standard Plus", "Powerlink" |
 | 'Model'                 | String | The model type of the alarm panel (or "Unknown") |
 | 'Panel Name'            | String | The alarm panel name, type number and model number |
