@@ -22,7 +22,7 @@ Note 1: On the small Dual RS-232 module these are bridged, I assume it's the way
 ### Channel 1
 This Channel expects to have a modem connected to it.  Remember the days before broadband when we had Modems in our PCs to connect to the Internet, data rates were a few tens of kbps and not mbps.  
 Anyway, the panel tried issuing 2 modem commands "AT/r" and "+++".  I do not have a modem simulator so got no further with this.  
-I suspect that the GSM module connects to this Channel and acts like a modem to dial numbers and sent data.
+I suspect that the GSM module connects to this Channel and acts like a modem to dial numbers and send data.
 
 This was 9600 Baud Rate.
 
@@ -39,5 +39,6 @@ With this last bullet, I can only assume that there's some logic (hardware or so
 One last thing, again the Baud Rate seems to be 9600
 
 ### Summary
-We cannot use this HA Integration at the same time as the Powerlink 3.1. module.
+We cannot use this HA Integration at the same time as the Powerlink 3.1. module.  I may in future be able to do a "readonly" version of the Integration to provide status and sensor triggers for HA automations, I'll add it to the "todo" list. This may be useful for some people. There will be no commands to the panel and the status will not be as comprehensive as I will not be able to download the EEPROM data.  It will essentially be worse than Standard Mode.
+
 We may be able to use this HA Integration at the same time as the GSM module.
