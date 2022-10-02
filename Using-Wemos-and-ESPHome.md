@@ -121,7 +121,10 @@ Make sure that your router cannot allocate this as part of its DHCP or add it to
 Note 2
 My alarm uses baud 9600, but check the [Wiki](https://github.com/davesmeghead/visonic/wiki#rs232-and-the-baud-rate) if you're unsure as it depends on panel type.
 
-### Installing ESPHome (Using the Web Install)
+### ESPHome use
+You have 2 options, using the ESPHome webserver or using the PCs command line
+
+#### Installing ESPHome (Using the Web Install)
 If you use the ESPHome setup as per Home Assitant then go to your ESPHome web page and add a "New Device":
 - Give it a name and select device type "ESP8266" if you're using a Wemos D1 R2. 
 - Click "skip" instead of "install" and then 
@@ -129,7 +132,9 @@ If you use the ESPHome setup as per Home Assitant then go to your ESPHome web pa
 - Delete what is there and replace it with the content of visonic.yaml.
 - Click "Save" and then "Install"
 
-### Installing ESPHome (Using a DOS / Powershell Command Prompt)
+Go down the page to "Continue ESPHome Install"
+
+#### Installing ESPHome (Using a DOS / Powershell Command Prompt)
 If you use the DOS / Powershell Command prompt
 This part of the setup uses the 2 files to install ESPHome on to your Wemos.
 
@@ -150,11 +155,12 @@ This command will install ESPHome to your Wemos (using the visonic configuration
     python -m esphome .\visonic.yaml run
 ```
 
+#### Continue ESPHome Install
 The first time you run this it should install to the Wemos using the COM port of the PC over the USB cable to the Wemos.  On mine it automatically found the Wemos on COM5 so I did not need to set the COM port in any ESPHome settings or on the command line.
 
-You get a debug log output in the DOS Window so you can see what is happening and if there are any errors.
+You get a debug log output so you can see what is happening and if there are any errors.
 
-Eventually you should get this output in the DOS / Powershell Window
+Eventually you should get this output in the Window
 
 [[images/esphome_debug.png]]
 
@@ -163,7 +169,8 @@ You can see from the image
 - There are some weird characters displayed, I assume these are display control characters for Linux but I don't know
 - In the bottom line, I already have ESPHome installed in Home Assistant and it has connected, you will not get this line displayed yet.
 
-You can ctrl-break this and it stops the debug output but the Wemos continues working OK.
+In DOS you can ctrl-break this and it stops the debug output but the Wemos continues working OK.
+In the Webserver just click stop.
 
 After the first time using the USB cable connection I could not get it to update again, it gave me loads of errors.
 
