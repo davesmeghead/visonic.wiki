@@ -108,6 +108,7 @@ Change secrets.yaml for your local network and wifi setup
 wifi_ssid: "MyWifiNetworkName"   # Set this to your wifi name
 wifi_password: "MyWifiPassword"  # Set this to your wifi password
 network_ip: 192.168.0.22         # A valid static IP address for your home network. See note 1.
+network_port: 10077              # The port that you connect the Visonic Integration to
 network_mask: 255.255.255.0      # The network mask to use (probably best to leave this as it is)
 network_gateway: 192.168.0.1     # The gateway IP address (if you don't know then set it to your broadband routers IP address)
 panel_baud_rate: 9600            # The baud rate of the serial port on the alarm panel. As per the wiki, see note 2.
@@ -279,8 +280,8 @@ Notice where the cut out is in the black plastic wall of the connector, yours ma
 ### Install Visonic Integration in to Home Assistant
 Install the visonic integration in to Home Assistant
 - Install the custom integration "Visonic"
-- Add the visonic integration and use Ethernet as the connection type.
+- Add the visonic integration and use Ethernet as the connection type:
     - Use the IP address "network_ip" that you put in your secrets.yaml
-    - Use port 10077  (this is set in secrets.yaml if you want to change it but then rebuild the ESPHome install to the Wemos)
+    - Use the port "network_port" that you put in your secrets.yaml
     - This should create the alarm panel
 
