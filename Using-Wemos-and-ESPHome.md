@@ -99,7 +99,7 @@ Download the 2 files [here](https://github.com/davesmeghead/visonic/wiki/yaml/es
 
 Merge the secrets paremeters with your own secrets.yaml if you have one (and if you do then you're likely to know what you're doing)
 
-I used a serial to ethernet library so credit: To oxan: [here](github://oxan/esphome-stream-server)
+I used a serial to ethernet library so credit: To oxan: [here](https://github.com/oxan/esphome-stream-server)
 
 ### Updating the configuration for your local network
 
