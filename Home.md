@@ -17,10 +17,11 @@ This Home Assistant Integration allows you to control the alarm panel (arm/disar
 - [What my Frontend looks like](https://github.com/davesmeghead/visonic/wiki#what-my-frontend-looks-like)
 - [Supported Visonic Panels](https://github.com/davesmeghead/visonic/wiki#supported-visonic-panels)
 - [Supported Panel Functionality](https://github.com/davesmeghead/visonic/wiki#supported-panel-functionality)
+- [Visonic Panel Stuff](https://github.com/davesmeghead/visonic/wiki/Panel-Stuff)
 - [Hardware Setup](https://github.com/davesmeghead/visonic/wiki#hardware-setup)
 - [Hardware Setup Example (Using a USR-WIFI232-D2, USR-TCP232-E or USR-TCP232-E2)](https://github.com/davesmeghead/visonic/wiki/USR-WIFI232-D2)
 - [Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
-- [Hardware Setup Example (Using a Wemos and ESPHome, including Siren Triggering)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
+- [Hardware Setup Example (Using a Wemos D1 R2 and ESPHome, including Siren Triggering)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
 - [Installing the Software in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
 - [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
 - [The Home Assistant Integration](https://github.com/davesmeghead/visonic/wiki#the-home-assistant-integration)
@@ -85,7 +86,7 @@ This Integration currently connects to each panel and it creates an:
 - HA Event for several triggers from the panel to use in your Automations.
 
 ## What it doesn't do in Home Assistant
-- Partitions, it assumes a single partition. 
+- Partitions, it assumes a single partition.
 
 
 # Hardware Setup
@@ -95,9 +96,9 @@ The PowerMax/Master Alarm Panels provide an internal panel connector that is lab
 
 Please understand that RS-232 is a communication protocol (logical definition) as well as a signal level specification. Traditionally, the signalling level states are -12 V (logic 1) and +12 V (logic 0). For convenience, localized connections (within a few meters) have used logic levels for signalling.
 
-For the PowerMax Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 5.0 V (logic 1). 
+For the PowerMax Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 5.0 V (logic 1).
 
-For the PowerMaster Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 3.3 V (logic 1). 
+For the PowerMaster Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 3.3 V (logic 1).
 
 
 ### Do I need the Visonic Powerlink, Powerlink2 or Powerlink3 Hardware Module
@@ -196,7 +197,7 @@ However, if you have problems then try the other baudrate.  Some early 18.XXX pa
 
 
 ### PowerMaster PIRs
-When the PIRs are first installed they default to only sending their detections when the panel is armed. If you also want to send PIR detections when the panel is disarmed then change the “Disarm Activity” in panel device settings. 
+When the PIRs are first installed they default to only sending their detections when the panel is armed. If you also want to send PIR detections when the panel is disarmed then change the “Disarm Activity” in panel device settings.
 This seems to be as follows in the panels menu and needs to be done for each PIR.
 installer mode > zones and devices > modify device > motion sensors > device settings > disarm activity > yes +0 seconds.
 
@@ -418,9 +419,9 @@ Further Notes:
 
 
 ### The Download Code setting
-To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration. 
+To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration.
 
-The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA". 
+The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA".
 
 In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting the default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
 
@@ -824,7 +825,7 @@ On Windows: python3 simple_example.py -usb COM1
 Where A.B.C.D is the IP address of the hardware device you have in your panel e.g. 192.168.0.20
 I've also used ttyUSB1 andCOM1 as examples, please use the correct port for your device.
 
-It will perform as it does in HA but from the command line. 
+It will perform as it does in HA but from the command line.
 
 Note that the other settings from the configuration can be changed by editing either test file and changing the settings in "myconfig", these are the default values. With complete_example you can also change the settings from within aconsole, remember that some settings need you to disconnect and then connect to the panel. Type "v" for the variables list and to make a change type the number, an equals sign and then the new setting.
 
@@ -852,7 +853,7 @@ Failed to connect into Visonic Alarm. Check Settings.
 ```
 If so then there is no connection to the gadget you have inside your panel. It is likely that you have the IP address or port settings wrong.  The only other alternative is that the TCP server in your gadget is not working or set up correctly.
 
-Do you get ```[data receiver]``` entries in the log file. If not then we are not receiving any data from your alarm panel. 
+Do you get ```[data receiver]``` entries in the log file. If not then we are not receiving any data from your alarm panel.
 
 Especially if you get this in the log file:
 ```
@@ -932,16 +933,16 @@ This is the output I get in the log file.
 ........ connection made
 [sendPdu] Sending Command (Stop)    raw data 0d 0b f4 0a    waiting for message response []
 [sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0B] Stop    data is 
+[handle_msgtype0B] Stop    data is
 [sendPdu] Sending Command (Ack)    raw data 0d 02 fd 0a    waiting for message response []
 [sendPdu] Resetting expected response counter, it got to 0   Response list length before 0  after 1
-[handle_msgtype02] Ack Received  data = 
+[handle_msgtype02] Ack Received  data =
 [sendPdu] Setting Download Mode to true
 [sendPdu] Sending Command (Start Download Mode)    waiting for message response ['0X3C']
 [data receiver] Warning : Construction of incoming packet unknown - Message Type 0X24
 [data receiver] Received Unknown PDU 0x24
 [sendPdu] Sending Command (Ack)    raw data 0d 02 fd 0a    waiting for message response ['0X3C']
-[handle_msgtype02] Ack Received  data = 
+[handle_msgtype02] Ack Received  data =
 [_clearList] Setting queue empty
 [sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
 [sendPdu]          Command has a wait time after transmission 1.5
@@ -957,7 +958,7 @@ If you have it working but it occasionally disconnects (after hours or days of w
 ```
 ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.
 ```
-This means that the connection between the Home Assistant device and the device in your alarm panel has been interrupted i.e. the TCP connection has been broken. 
+This means that the connection between the Home Assistant device and the device in your alarm panel has been interrupted i.e. the TCP connection has been broken.
 If you are using wired ethernet then it is most likely that your home router is either re-booting itself or it is re-assigning IP addresses i.e. probably renewing the DHCP lease for the devices.
 If you are using wifi then as well as the above possibilities, it could also because you have a weak wifi signal that is dropping out.
 Is this a possibility?
@@ -996,7 +997,7 @@ Alternately, ```brltty``` can be avoided by unplugging the USB serial cable prio
 
 
 #### Ubuntu, Ensure Modem Manager isn’t running
-Ensure Modem Manager isn’t running. It’s not loaded by default on Debian, but I’m guessing it could be an issue on a Container or Core installation. 
+Ensure Modem Manager isn’t running. It’s not loaded by default on Debian, but I’m guessing it could be an issue on a Container or Core installation.
 
 If it's a problem, these commands (or similar) should work:
 
