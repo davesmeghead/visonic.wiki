@@ -92,14 +92,14 @@ On Windows 10 it is part of the windows 10 Store and it's free
 
 Or you can download it from [here](https://www.python.org/downloads/windows)
 
-### Getting the 4 files you need
-You need these 4 files in the same directory on your PC
+### Getting the 2 files you need
+You need 2 files: visonic.yaml and secrets.yaml
 
-[[images/four_pc_files.png]]
+Download the 2 files [here](https://github.com/davesmeghead/visonic/wiki/yaml/esphome_visonic.zip)
 
-Download all 4 files [here](https://github.com/davesmeghead/visonic/wiki/yaml/esphome_visonic.zip)
+Merge the secrets paremeters with your own secrets.yaml if you have one (and if you do then you're likely to know what you're doing)
 
-Credit: To oxan, stream_server.cpp and stream_server.h are copied from [here](https://gist.github.com/oxan/4a1a36e12ebed13d31d7ed136b104959)
+I used a serial to ethernet library so credit: To oxan: [here](github://oxan/esphome-stream-server)
 
 ### Updating the configuration for your local network
 
@@ -120,10 +120,19 @@ Make sure that your router cannot allocate this as part of its DHCP or add it to
 Note 2
 My alarm uses baud 9600, but check the [Wiki](https://github.com/davesmeghead/visonic/wiki#rs232-and-the-baud-rate) if you're unsure as it depends on panel type.
 
-### Installing ESPHome
-This part of the setup uses the 4 files to install ESPHome on to your Wemos.
+### Installing ESPHome (Using the Web Install)
+If you use the ESPHome setup as per Home Assitant then go to your ESPHome web page and add a "New Device":
+- Give it a name and select device type "ESP8266" if you're using a Wemos D1 R2. 
+- Click "skip" instead of "install" and then 
+- Click "edit" to edit the config file.
+- Delete what is there and replace it with the content of visonic.yaml.
+- Click "Save" and then "Install"
 
-Open a DOS command prompt (or windows powershell) and change directory (cd) to the directory with the 4 files.
+### Installing ESPHome (Using a DOS / Powershell Command Prompt)
+If you use the DOS / Powershell Command prompt
+This part of the setup uses the 2 files to install ESPHome on to your Wemos.
+
+Open a DOS command prompt (or windows powershell) and change directory (cd) to the directory with the 2 files.
 
 This command will download and install the ESPHome python library to your PC
 ```
