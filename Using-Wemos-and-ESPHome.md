@@ -281,6 +281,6 @@ Install the visonic integration in to Home Assistant
 - Install the custom integration "Visonic"
 - Add the visonic integration and use Ethernet as the connection type.
     - Use the IP address "network_ip" that you put in your secrets.yaml
-    - Use port 10077  (this is set at the bottom of visonic.yaml if you want to change it but then rebuild the ESPHome install to the Wemos)
+    - Use port 10077  (this is set in secrets.yaml if you want to change it but then rebuild the ESPHome install to the Wemos)
     - This should create the alarm panel
 
