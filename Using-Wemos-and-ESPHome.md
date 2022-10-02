@@ -135,7 +135,8 @@ If you use the ESPHome setup as per Home Assitant then go to your ESPHome web pa
 Go down the page to "Continue ESPHome Install"
 
 #### Installing ESPHome (Using a DOS / Powershell Command Prompt)
-If you use the DOS / Powershell Command prompt
+If you want to use the DOS / Powershell Command prompt.
+
 This part of the setup uses the 2 files to install ESPHome on to your Wemos.
 
 Open a DOS command prompt (or windows powershell) and change directory (cd) to the directory with the 2 files.
@@ -160,11 +161,11 @@ The first time you run this it should install to the Wemos using the COM port of
 
 You get a debug log output so you can see what is happening and if there are any errors.
 
-Eventually you should get this output in the Window
+Eventually you should get this output in the Window (this shows a powershell window but this is similar to what is shown in the ESPHome web interface)
 
 [[images/esphome_debug.png]]
 
-You can see from the image
+You can see from the image:
 - I have obfuscated my IP addresses
 - There are some weird characters displayed, I assume these are display control characters for Linux but I don't know
 - In the bottom line, I already have ESPHome installed in Home Assistant and it has connected, you will not get this line displayed yet.
