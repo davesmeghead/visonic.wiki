@@ -19,6 +19,8 @@ Through several web sites this seems to be the concensus pinout:
 
 Note 1: On the small Dual RS-232 module these are bridged, I assume it's the way that the panel knows there is something connected to enable the settings.
 
+If you look at the Dual RS-232 IDC connector on the back of your panel, have the notch/cutout on your left then pin 1 is top left, pin 2 is top right, all odd numbered pins are the left column and even numbered pins are the right column. Pin 19 is bottom left and pin 20 bottom right.
+
 ### Channel 1
 This Channel expects to have a modem connected to it.  Remember the days before broadband when we had Modems in our PCs to connect to the Internet, data rates were a few tens of kbps and not mbps.  
 Anyway, the panel tried issuing 2 modem commands "AT/r" and "+++".  I do not have a modem simulator so got no further with this.  
