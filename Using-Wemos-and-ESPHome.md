@@ -69,7 +69,7 @@ You will need to install a driver for your computer to recognize the on-board CH
 
 In "Device Manager" on Windows 10, go to "Ports (COM & LPT)"
 - On my PC it displayed as "USB-SERIAL CH340 (COM5)"
-- Right click on it and install (or update) drivers. 
+- Right click on it and install (or update) drivers.
 - My PC found the driver on the internet automatically.
 - If that doesn't work, try uninstall device first and then install.
 
@@ -126,8 +126,8 @@ You have 2 options, using the ESPHome webserver or using the PCs command line
 
 #### Installing ESPHome (Using the Web Install)
 If you use the ESPHome setup as per Home Assitant then go to your ESPHome web page and add a "New Device":
-- Give it a name and select device type "ESP8266" if you're using a Wemos D1 R2. 
-- Click "skip" instead of "install" and then 
+- Give it a name and select device type "ESP8266" if you're using a Wemos D1 R2.
+- Click "skip" instead of "install" and then
 - Click "edit" to edit the config file.
 - Delete what is there and replace it with the content of visonic.yaml.
 - Click "Save" and then "Install"
@@ -175,7 +175,7 @@ In the Webserver just click stop.
 
 After the first time using the USB cable connection I could not get it to update again, it gave me loads of errors.
 
-I found it best to use OTA "Over The Air" updates so leave the USB cable in the WEMOS but only for power. 
+I found it best to use OTA "Over The Air" updates so leave the USB cable in the WEMOS but only for power.
 - Remove it from your PC and plug it in to a 5v DC supply from a mains / USB power adaptor.
 - Whenever you type ```python -m esphome .\visonic.yaml run``` again, it will perform OTA updates as it has a fixed static IP address and the password set
 
@@ -193,12 +193,15 @@ Add the ESPHome integration to Home Assistant
 - Use the IP address "network_ip" that you put in your secrets.yaml
 - Leave the port set to 6053
 - Use the password "device_password" that you put in your secrets.yaml
-- This should create 5 switches and 2 services in Home Assistant
+- In Home Assistant this should create:
+  - 4 switches for Relays (see below)
+  - A Switch to turn on/off the onboard Wemos LED: 'switch.visonic_interface_on_board_led'. Set this up as a switch in your Home Assistant Frontend and turn it on and off.  This should turn a blue LED on and off, located on the Wemos board.
+  - 2 services (see below)
+  - Text sensors (providing wifi information)
+  - A Switch to restart the Wemos from within Home Assistant
+  - A wifi signal sensor that you can use.
 
-One of the switches is called: 'switch.visonic_interface_on_board_led'
-Set this up as a switch in your Home Assistant Frontend and turn it on and off.  This should turn a blue LED on and off, located on the Wemos board.
-
-If you still have the debug window in DOS/Powershell you should see the debug of the commands being sent over to ESPHome. 
+If you still have the debug window in DOS/Powershell you should see the debug of the commands being sent over to ESPHome.
 
 If you don't have the DOS/Powershell window then open one and type this to reconnect for debug purposes.
 ```
@@ -268,6 +271,9 @@ Everything so far could have been done on your desk.
 Find a DC power supply inside your panel that you can use, do not use the power from the PC/IP or PRG/PPA connector where the RX and TX connections are made.
 This varies by panel type but it's best to look for a 12v DC supply.  On my panel (PowerMax Pro PART) it was easy, the wired panel connector block provides a 12v DC supply.
 
+
+If you are not using the 12v DC Power from the panel as above and you are using an external power supply, such as USB power from a separate mains plug, then remember to connect the ground (gnd) together (i.e. your external power and the panels ground), so you'll need an extra cable.
+
 ### Relays
 For the relays, if it has opto-couplers then wire it inside your panel like [this](https://github.com/cjcharles0/SmartThings/blob/master/VisonicAlarm/AlarmCircuitry/AlarmTriggerConnections.jpg) (scroll left and right to see the whole image). This link takes you to a different website. Credit to Chris Charles for the image.
 
@@ -279,7 +285,7 @@ If it doesn't have opto-couplers then it is easier, 5V from Wemos to Vcc, Gnd fr
 Connect the RX and TX pins from the Wemos to the TX and RX pins of the alarm panel connector PC/IP or PRG/PPA. Remember, TX to RX and RX to TX.
 
 Picture of the Visonic PowerMax Pro. As this needs 12v DC power, you only need to connect wires to TX and RX remember.
-![Pin-layout](https://i.imgur.com/XSEZqqA.png) 
+![Pin-layout](https://i.imgur.com/XSEZqqA.png)
 
 _Image credits: [viknet from domoticaforum.eu](https://www.domoticaforum.eu/viewtopic.php?f=68&t=7152&start=0)_
 
@@ -292,4 +298,3 @@ Install the visonic integration in to Home Assistant
     - Use the IP address "network_ip" that you put in your secrets.yaml
     - Use the port "network_port" that you put in your secrets.yaml
     - This should create the alarm panel
-
