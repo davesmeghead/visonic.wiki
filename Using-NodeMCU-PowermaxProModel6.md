@@ -162,6 +162,9 @@ For more questions related to setup on HA, kindly check the main [readme](https:
 ### Static IP / IP Reservation**
 I highly recommend you to define a Static IP-address on the esp-link device, or even better, defining the IP in your DHCP service (On most normal ISP routers, it's called IP Reservation, or something like that).
 
+### Using the default ESP-Link port settings
+When adding the integration in HA, as well as the IP address you have to specify a port.
+If this is set to the ESP-Link default, as there's no indication of which port to be used in the ESP-Link configuration page on the 8266, then in order to connect through the esp-link to a microcontroller use port 23.
 
 ### Connect to the Serial device, on a Linux client
 If you're on Linux, and would like to connect to the serial output, it's fairly straight forward.
