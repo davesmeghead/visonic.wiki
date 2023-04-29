@@ -214,7 +214,7 @@ Within the Integration, No / Yes values are tick boxes. The first column indicat
 | | Allow Remote Panel Disarm | No | Determines whether the panel can be Disarmed from within HA. | No / Yes |
 | | Override Code         | | This is a 4 digit code that is used to arm, disarm, bypass and get the log, and allows you to override the code. See notes 1 and 2 below | 4 digits or 0 |
 | | Attempts to Try to Connect  | 1 | This is the number of attempts the integration will try to (re)connect to the panel. If this is set to 0 then the Integration will try to connect once on initial startup but never again (following any disconnection). | 0 to 1000 |
-| | Delay Between Attempts | 90 | This is the period, in seconds, between connection retries | 5 to 1000 |
+| | Delay Between Attempts | 90 | This is the period, in seconds, between connection retries. This is only used when "Attempts to Try to Connect" is 2 or more.  | 5 to 1000 |
 | | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode/keypad. See note 2 below. | No / Yes |
 | | Force use of a Keypad | No | Display the numeric keypad to force the user to enter the correct code. See note 2 below. | No / Yes |
 | | Arm Away Instant | No | If set to Yes then arm away instant is used instead of a normal arm away. See Note 5 below. | No / Yes |
