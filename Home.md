@@ -466,6 +466,8 @@ Each `condition` is an integer but it also has an `action` that is a string, thi
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
+<!---  
+******************************************** COMMENTED OUT ***************************************************
 <table style="font-size:90%;width:140%">
   <tr>
     <th style="width:15%">`condition`<br /> and `action`</th>
@@ -499,10 +501,11 @@ Most of the events do not have any other associated data (other than `condition`
   <tr><td>13 "eventlog"</td><td>Event Log feedback</td><td>"eventLog"</td><td>C</td></tr>
   <tr><td>14 "x10"</td><td>X10 feedback</td><td>"x10"</td><td>C</td></tr>
 </table>
+**************************************************************************************************************
+-->
 
-
-|`condition`<br /> and `action` | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
-|-|-|-|-|
+|`condition`<br /> and `action` | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>| Data Set |
+|-|-|-|:-:|
 | 0 "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection<br />Note: "attempt" = attempt counter |
 | 1 "zoneupdate" | Zone update || A |
 | 2 "panelupdate" | Panel update || B |
@@ -528,7 +531,7 @@ This represents the Zone State and is used when the event `condition` is set to 
 | 'event'  | The Event as an Integer range 0 to 20 (see below) |
 | 'description' | This is a Description of the Event as a String (see below) |
 
-The `Event` is an integer in the range 0 to 20 and the table below shows the `Description` in English, in your integration it will appear in your chosen language (EN, NL, FR).
+The `event` is an integer in the range 0 to 20 and the table below shows the `description` in English, in your integration it will appear in your chosen language (EN, NL, FR).
 
 | Event |   Description   |
 |-------|-----------------|
@@ -558,12 +561,12 @@ The `Event` is an integer in the range 0 to 20 and the table below shows the `De
 This represents the Panel State and is used when the event `condition` is set to 2, 3 or 4.
 
 Notes:
-* 'type', 'Mode', 'Event' and 'Name' are lists (arrays) that are referenced from 0 to 'Count' - 1
-* 'count' is usually set to 0 or 1 but it can go to a maximum of 4.
-* If 'count' is 0 then the lists are empty
-* If 'count' is 1 then the lists have a single entry, referenced as e.g. data['Type'][0]
-* 'type' and 'mode' represent the same thing but as an integer and a string.
-* 'event' and 'name' represent the same thing but as an integer and a string.
+* `type`, `mode`, `event` and `name` are lists (arrays) that are referenced from 0 to `count` - 1
+* `count` is usually set to 0 or 1 but it can go to a maximum of 4.
+* If `count` is 0 then the lists are empty
+* If `count` is 1 then the lists have a single entry, referenced as e.g. data['type'][0]
+* `type` and `mode` represent the same thing but as an integer and a string.
+* `event` and `name` represent the same thing but as an integer and a string.
 
 |  Name    |   Description   |
 |----------|-----------------|
