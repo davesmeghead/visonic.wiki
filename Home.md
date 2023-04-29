@@ -457,34 +457,32 @@ This describes the HA event data associated with the `visonic_alarm_panel_event_
 ### Panel and Sensor HA Events (Note `2`)
 This describes the HA event data associated with the `visonic_alarm_panel_state_update` HA event. This is quite complicated but I have tried to make it as easy to understand as possible. I suggest that you view the events live in the developer tools (Events) in combination with this description to try to understand the structure before you use it in your Automations.
 
-The data that appears in every `visonic_alarm_panel_state_update` HA event is `condition`: `X` where `X` is 0 to 14.
+The data that appears in every `visonic_alarm_panel_state_update` HA Event is `condition` which is an integer in the range 0 to 14. When the `condition` is set to 11, 12, 13, or 14 then there has been a problem BEFORE the command has been sent to the panel. In other words, these are NOT panel status events, they represent feedback (usually errors) from the Integration itself.
 
-When the `condition` is set to 11, 12, 13, or 14 then there has been a problem BEFORE the command has been sent to the panel. In other words, these are NOT panel status events, they represent feedback (usually errors) from the Integration itself.
-
-Each `condition` X is an integer but it also has an `action` that is a string, this can be used in automations instead of "condition" to make it more readable
+Each `condition` is an integer but it also has an `action` that is a string, this can be used in automations instead of "condition" to make it more readable
 
       e.g. "action" = "connection" and "state" = "disconnected"
            "action" = "zoneupdate" and "zone" = 3
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
-|`X`|  <div style="width:10px">`action`</div> | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
-|-|-|-|-|-|
-| 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection |
-| 1 | "zoneupdate" | Zone update || A |
-| 2 | "panelupdate" | Panel update || B |
-| 3 | "sirenactive" | Panel update AND the alarm is active || B |
-| 4 | "panelreset" | Panel reset || B |
-| 5 | "pinrejected" | Pin rejected |
-| 6 | "paneltamper" | Panel Tamper alarm |
-| 7 | "timeoutdownload" | EPROM download timeout, go to Standard Mode |
-| 8 | "timeoutwaiting" | Watchdog timeout, staying in current mode |
-| 9 | "timeoutactive" | Watchdog timeout, going to try to get a better mode |
-| 10 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | "state" = "neverconnected" indicates that no data has been received<br /><br /> "state" = "disconnected" indicates that data has stopped being received |
-| 11 | "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
-| 12 | "bypass" | Bypass feedback | "bypass" | C |
-| 13 | "eventlog" | Event Log feedback | "eventLog" | C |
-| 14 | "x10" | X10 feedback | "x10" | C |
+|`condition`<br /> and `action` | <div style="width:350px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
+|-|-|-|-|
+| 0 "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection |
+| 1 "zoneupdate" | Zone update || A |
+| 2 "panelupdate" | Panel update || B |
+| 3 "sirenactive" | Panel update AND the alarm is active || B |
+| 4 "panelreset" | Panel reset || B |
+| 5 "pinrejected" | Pin rejected |
+| 6 "paneltamper" | Panel Tamper alarm |
+| 7 "timeoutdownload" | EPROM download timeout, go to Standard Mode |
+| 8 "timeoutwaiting" | Watchdog timeout, staying in current mode |
+| 9 "timeoutactive" | Watchdog timeout, going to try to get a better mode |
+| 10 "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | "state" = "neverconnected" indicates that no data has been received<br /><br /> "state" = "disconnected" indicates that data has stopped being received |
+| 11 "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
+| 12 "bypass" | Bypass feedback | "bypass" | C |
+| 13 "eventlog" | Event Log feedback | "eventLog" | C |
+| 14 "x10" | X10 feedback | "x10" | C |
 
 #### Data set A
 This represents the Zone State and is used when the event `condition` is set to 1 (and `action` is set to "zoneupdate")
