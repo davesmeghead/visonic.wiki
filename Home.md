@@ -362,17 +362,17 @@ The most common cause of this last reconnection is when this occurs in the log f
 
 ##### Connection Progress and Connection Attempt Indications
 
-Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the HA Event, defined in the Panel and Sensor HA Events Section, to explain the difference between condition=0 and condition=10:
-- Condition=0 is to do with the (physical and logical) connection between the system on which you run Home Assistant and the alarm panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the "state" is:
-  * "disconnected" when a break in the connection has occurred, "reason" is set to:
+Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the HA Event, defined in the Panel and Sensor HA Events Section, to explain the difference between `condition`=0 and `condition`=10:
+- `condition`=0 is to do with the (physical and logical) connection between the system on which you run Home Assistant and the alarm panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the `state` is:
+  * "disconnected" when a break in the connection has occurred, `reason` is set to:
     * "crcerror" when there have been too many crc errors in the received data
     * "samepacketerror" when the panel sends too many of the same packet in the same sequence
     * "termination" when the external physical connection is terminated
   * "connected" when everything is OK and
   * "failedattempt" when an attempt has been made to connect but that failed (with an attempt counter). The number of attempts can be set in the configuration settings for this integration.
-- Condition=10 is to do with the <u>receipt of data</u> from the panel.  Once Condition=0 is "connected" the integration will interact with the panel. The "state" is
-  * neverconnected when, following a successful connection (Condition=0), no data has been received at all for over 30 seconds, and
-  * disconnected when data has been received previously but not for the past 4 minutes (and Condition=0, state is "connected" as the Operating System believes that there is still a valid connection to the panel).
+- `condition`=10 is to do with the <u>receipt of data</u> from the panel.  Once `condition`=0 is "connected" the integration will interact with the panel. The "state" is
+  * neverconnected when, following a successful connection (`condition`=0), no data has been received at all for over 30 seconds, and
+  * disconnected when data has been received previously but not for the past 4 minutes (and `condition`=0, state is "connected" as the Operating System believes that there is still a valid connection to the panel).
 
 So the sequence is, after starting HA with a successful connection:
 - If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (condition=10, state=neverconnected).
