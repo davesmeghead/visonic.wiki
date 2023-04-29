@@ -148,7 +148,7 @@ It all comes down to trust and security versus flexibility.  Do you trust your h
 
 You configure this integration from the Integrations page within Home Assistant. Note that the configuration.yaml file set up is no longer supported for this Integration.
 
-You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#the-complete-list-of-configurable-settings).
+You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#configuration-settings).
 
 You can delete the integration from within HA and you then need to restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration, this is a combination of delete and create, it stops and restarts the integration with the same settings.
 
@@ -469,7 +469,7 @@ Each `condition` X is an integer but it also has an `action` that is a string, t
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
 
-|`X`|  <div style="width:80px">`action`</div> | <div style="width:350px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
+|`X`|  <div style="width:80px">`action`</div> | <div style="width:250px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
 |-|-|-|-|-|
 | 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br />"state" = "failedattempt" indicates a failed connection attempt<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"attempt" = an attempt counter<br />"state" = "connected" indicates a successful connection |
 | 1 | "zoneupdate" | Zone update || A |
