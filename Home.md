@@ -468,9 +468,7 @@ Each `condition` X is an integer but it also has an `action` that is a string, t
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
-<font size="1">
-
-|`X`|  <div style="width:80px">`action`</div> | <div style="width:250px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
+|`X`|  <div style="width:10px">`action`</div> | <div style="width:150px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
 |-|-|-|-|-|
 | 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br />"state" = "failedattempt" indicates a failed connection attempt<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"attempt" = an attempt counter<br />"state" = "connected" indicates a successful connection |
 | 1 | "zoneupdate" | Zone update || A |
@@ -487,8 +485,6 @@ Most of the events do not have any other associated data (other than `condition`
 | 12 | "bypass" | Bypass feedback | "bypass" | C |
 | 13 | "eventlog" | Event Log feedback | "eventLog" | C |
 | 14 | "x10" | X10 feedback | "x10" | C |
-
-</font>
 
 #### Data set A
 This represents the Zone State and is used when the event `condition` is set to 1 (and `action` is set to "zoneupdate")
