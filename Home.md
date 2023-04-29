@@ -466,6 +466,41 @@ Each `condition` is an integer but it also has an `action` that is a string, thi
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
+<table style="font-size:90%;width:100%">
+  <tr>
+    <th style="width:15%">`condition`<br /> and `action`</th>
+    <th style="width:30%">Meaning</th>
+    <th style="width:44%">Command</th>
+    <th style="width:5%">Data Set</th>
+  </tr>
+  <tr>
+    <td>0 "connection"</td>
+    <td>This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section.</td>
+    <td>"state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection<br />Note: "attempt" = attempt counter</td>
+    <td></td>
+  </tr>
+  <tr><td>1 "zoneupdate"</td><td>Zone update</td><td></td><td>A</td></tr>
+  <tr><td>2 "panelupdate"</td><td>Panel update</td><td></td><td>B</td></tr>
+  <tr><td>3 "sirenactive"</td><td>Panel update AND the alarm is active</td><td></td><td>B</td></tr>
+  <tr><td>4 "panelreset"</td><td>Panel reset</td><td></td><td>B</td></tr>
+  <tr><td>5 "pinrejected"</td><td>Pin rejected</td><td></td><td></td></tr>
+  <tr><td>6 "paneltamper"</td><td>Panel Tamper alarm</td><td></td><td></td></tr>
+  <tr><td>7 "timeoutdownload"</td><td>EPROM download timeout, go to Standard Mode</td><td></td><td></td></tr>
+  <tr><td>8 "timeoutwaiting"</td><td> Watchdog timeout, staying in current mode</td><td></td><td></td></tr>
+  <tr><td>9 "timeoutactive"</td><td>Watchdog timeout, going to try to get a better mode</td><td></td><td></td></tr>
+  <tr>
+    <td>10 "nopaneldata"</td>
+    <td>Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section.</td>
+    <td>"state" = "neverconnected" indicates that no data has been received<br /><br /> "state" = "disconnected" indicates that data has stopped being received</td>
+    <td></td>
+  </tr>
+  <tr><td>11 "armdisarm"</td><td>Arm/Disarm feedback</td><td>"disarmed", "stay", "armed", "stayinstant", "armedinstant"</td><td>C</td></tr>
+  <tr><td>12 "bypass"</td><td>Bypass feedback</td><td>"bypass"</td><td>C</td></tr>
+  <tr><td>13 "eventlog"</td><td>Event Log feedback</td><td>"eventLog"</td><td>C</td></tr>
+  <tr><td>14 "x10"</td><td>X10 feedback</td><td>"x10"</td><td>C</td></tr>
+</table>
+
+
 |`condition`<br /> and `action` | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
 |-|-|-|-|
 | 0 "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection<br />Note: "attempt" = attempt counter |
