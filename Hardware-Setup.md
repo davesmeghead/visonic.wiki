@@ -26,7 +26,7 @@ _Image credit:_ [luccie_007 from Athom forum](https://forum.athom.com/uploads/ed
 
 But I don’t have a Powermax+ panel so I would not know if this works or breaks the panel so use with caution.
 
-Many panels also have a 20 pin connector labelled [Dual RS-232](https://github.com/davesmeghead/visonic/wiki/Panel-Stuff). I have experimented with this connector and you may be able to use the pins on this connector instead of the 10 pin connector (but you cannot use them at the same time), follow the link where I describe my experimentation.
+Many panels also have a 20 pin connector labelled [Dual RS-232](https://github.com/davesmeghead/visonic/wiki/Panel-Stuff), see the above PowerMax Pro image and you'll see it. I have experimented with this connector and you may be able to use the pins on this connector instead of the 10 pin connector (but you cannot use them at the same time), follow the link where I describe my experimentation.
 
 ### Do I need the Visonic Powerlink, Powerlink2 or Powerlink3 Hardware Module
 No, please do not buy or use any of these modules.  My integration mimics the functionality of these visonic modules and is used instead.  
