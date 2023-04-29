@@ -466,7 +466,7 @@ Each `condition` is an integer but it also has an `action` that is a string, thi
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
-<table style="font-size:90%;width:100%">
+<table style="font-size:90%;width:140%">
   <tr>
     <th style="width:15%">`condition`<br /> and `action`</th>
     <th style="width:30%">Meaning</th>
