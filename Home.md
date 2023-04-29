@@ -444,14 +444,14 @@ All Events have a 'panel' attribute that represents the panel number, this defau
 This describes the HA event data associated with the `visonic_alarm_panel_event_log_entry` HA event. The list of HA event data parameters for each log entry (that you can also use in the jinja2 xml settings file)
 
 | Data      |   Type   | Description  |
-|-----------|----------|-------|
-| current   |  Integer | The current event log entry  |
-| total     |  Integer | The total number of event log entries |
-| data      |  Date    | The date of the event in the historical log |
-| time      |  Time    | The time of the event in the historical log |
-| partition |  Integer | The panel partition |
-| zone      |  String  | The Zone of this log |
-| event     |  String  | The detailed Panel Event |
+|-------------|----------|-------|
+| `current`   |  Integer | The current event log entry  |
+| `total`     |  Integer | The total number of event log entries |
+| `data`      |  Date    | The date of the event in the historical log |
+| `time`      |  Time    | The time of the event in the historical log |
+| `partition` |  Integer | The panel partition |
+| `zone`      |  String  | The Zone of this log |
+| `event`     |  String  | The detailed Panel Event |
 
 
 ### Panel and Sensor HA Events (Note `2`)
@@ -459,10 +459,10 @@ This describes the HA event data associated with the `visonic_alarm_panel_state_
 
 The data that appears in every `visonic_alarm_panel_state_update` HA Event is `condition` which is an integer in the range 0 to 14. When the `condition` is set to 11, 12, 13, or 14 then there has been a problem BEFORE the command has been sent to the panel. In other words, these are NOT panel status events, they represent feedback (usually errors) from the Integration itself.
 
-Each `condition` is an integer but it also has an `action` that is a string, this can be used in automations instead of "condition" to make it more readable
+Each `condition` is an integer but it also has an `action` that is a string, this can be used in automations instead of `condition` to make it more readable
 
-      e.g. "action" = "connection" and "state" = "disconnected"
-           "action" = "zoneupdate" and "zone" = 3
+      e.g. `action` = "connection" and `state` = "disconnected"
+           `action` = "zoneupdate" and `zone` = 3
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
@@ -506,7 +506,7 @@ Most of the events do not have any other associated data (other than `condition`
 
 |`condition`<br /> and `action` | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>| Data Set |
 |-|-|-|:-:|
-| 0 "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection<br />Note: "attempt" = attempt counter |
+| 0 "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | `state` = "disconnected" indicates a communication disconnection<br /><br />`state` = "failedattempt" indicates a failed connection attempt. <br />Note: `attempt` = attempt counter<br /><br />`state` = "connected" indicates a successful connection<br />Note: `attempt` = attempt counter |
 | 1 "zoneupdate" | Zone update || A |
 | 2 "panelupdate" | Panel update || B |
 | 3 "sirenactive" | Panel update AND the alarm is active || B |
@@ -516,7 +516,7 @@ Most of the events do not have any other associated data (other than `condition`
 | 7 "timeoutdownload" | EPROM download timeout, go to Standard Mode |
 | 8 "timeoutwaiting" | Watchdog timeout, staying in current mode |
 | 9 "timeoutactive" | Watchdog timeout, going to try to get a better mode |
-| 10 "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | "state" = "neverconnected" indicates that no data has been received<br /><br /> "state" = "disconnected" indicates that data has stopped being received |
+| 10 "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | `state` = "neverconnected" indicates that no data has been received<br /><br /> `state` = "disconnected" indicates that data has stopped being received |
 | 11 "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
 | 12 "bypass" | Bypass feedback | "bypass" | C |
 | 13 "eventlog" | Event Log feedback | "eventLog" | C |
@@ -527,9 +527,9 @@ This represents the Zone State and is used when the event `condition` is set to 
 
 |  Data Item |   Description   |
 |----------|-----------------|
-| 'zone'   | The Zone (integer 1 to 64) |
-| 'event'  | The Event as an Integer range 0 to 20 (see below) |
-| 'description' | This is a Description of the Event as a String (see below) |
+| `zone`   | The Zone (integer 1 to 64) |
+| `event`  | The Event as an Integer range 0 to 20 (see below) |
+| `description` | This is a Description of the Event as a String (see below) |
 
 The `event` is an integer in the range 0 to 20 and the table below shows the `description` in English, in your integration it will appear in your chosen language (EN, NL, FR).
 
@@ -570,34 +570,34 @@ Notes:
 
 |  Name    |   Description   |
 |----------|-----------------|
-| 'zone'   | The Zone that caused this panel state change (if zero then invalid) |
-| 'entity' | The Entity in this panel state. You can use this to directly get the sensor entity data in automations |
-| 'tamper' | Panel Tamper (True or False) |
-| 'siren'  | Is the siren sounding (True or False) |
-| 'reset'  | Has the panel had a system reset (possibly by exiting installer mode on the panel) (True or False) |
-| 'time'   | The creation time |
-| 'count'  | How many messages in the Type, Event, Mode and Name lists |
-| 'type'   | A list of integers representing an action that has taken place |
-| 'mode'   | A list of the string representations of the Type list |
-| 'event'  | A list of integers representing the event that has taken place |
-| 'name'   | A list of string representations of the Event list |
+| `zone`   | The Zone that caused this panel state change (if zero then invalid) |
+| `entity` | The Entity in this panel state. You can use this to directly get the sensor entity data in automations |
+| `tamper` | Panel Tamper (True or False) |
+| `siren`  | Is the siren sounding (True or False) |
+| `reset`  | Has the panel had a system reset (possibly by exiting installer mode on the panel) (True or False) |
+| `time`   | The creation time |
+| `count`  | How many messages in the Type, Event, Mode and Name lists |
+| `type`   | A list of integers representing an action that has taken place |
+| `mode`   | A list of the string representations of the Type list |
+| `event`  | A list of integers representing the event that has taken place |
+| `name`   | A list of string representations of the Event list |
 
 #### Data set C
 This represents the Panel State when the event `condition` is set to 11, 12, 13 or 14. This is feedback from HA when this components Services are used, from BEFORE the command is sent to the Alarm Panel.
 
 |    Name      |      Type     |    Description   |
 |--------------|---------------|------------------|
-| 'command'    | String | One of "disarmed", "stay", "armed", "stayinstant", "armedinstant", "bypass", "eventlog" or "x10" |
-| 'reason'     | Integer | Depends on which event 'Command', one of 0, 1, 2, 3, 4 or 5 (See Note 1) |
-| 'panelready' | Boolean  | The Panel Ready state (True or False) |
-| 'openzones'  | String List  | A list of Zones that are open (i.e. not closed) |
-| 'bypass'     | String List  | A list of Zones that are bypassed |
-| 'tamper'     | String List  | A list of Zones that have the 'raw' tamper set |
-| 'zonetamper' | String List  | A list of Zones that have the "logical" tamper set |
+| `command`    | String | One of "disarmed", "stay", "armed", "stayinstant", "armedinstant", "bypass", "eventlog" or "x10" |
+| `reason`     | Integer | Depends on which event 'Command', one of 0, 1, 2, 3, 4 or 5 (See Note 1) |
+| `panelready` | Boolean  | The Panel Ready state (True or False) |
+| `openzones`  | String List  | A list of Zones that are open (i.e. not closed) |
+| `bypass`     | String List  | A list of Zones that are bypassed |
+| `tamper`     | String List  | A list of Zones that have the 'raw' tamper set |
+| `zonetamper` | String List  | A list of Zones that have the "logical" tamper set |
 
 Note 1: Each 'Command' has the following reasons.
 
-|`X`|  <div style="width:150px">Meaning</div> | <div style="width:370px">Command</div>| Reason |
+| |  <div style="width:150px">Meaning</div> | <div style="width:370px">Command</div>| Reason |
 |-|-|-|-|
 | 11 | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | 0,1,2,3,4 |
 | 12 | Bypass feedback | "bypass" | 0,1,2,3 |
