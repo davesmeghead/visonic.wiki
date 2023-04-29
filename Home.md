@@ -470,7 +470,7 @@ Most of the events do not have any other associated data (other than `condition`
 
 |`X`|  <div style="width:10px">`action`</div> | <div style="width:150px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
 |-|-|-|-|-|
-| 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br />"state" = "failedattempt" indicates a failed connection attempt<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"attempt" = an attempt counter<br />"state" = "connected" indicates a successful connection |
+| 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"attempt" = an attempt counter<br /><br />"state" = "connected" indicates a successful connection |
 | 1 | "zoneupdate" | Zone update || A |
 | 2 | "panelupdate" | Panel update || B |
 | 3 | "sirenactive" | Panel update AND the alarm is active || B |
@@ -480,7 +480,7 @@ Most of the events do not have any other associated data (other than `condition`
 | 7 | "timeoutdownload" | EPROM download timeout, go to Standard Mode |
 | 8 | "timeoutwaiting" | Watchdog timeout, staying in current mode |
 | 9 | "timeoutactive" | Watchdog timeout, going to try to get a better mode |
-| 10 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | "state" = "neverconnected" indicates that no data has been received<br /> "state" = "disconnected" indicates that data has stopped being received |
+| 10 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | "state" = "neverconnected" indicates that no data has been received<br /><br /> "state" = "disconnected" indicates that data has stopped being received |
 | 11 | "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
 | 12 | "bypass" | Bypass feedback | "bypass" | C |
 | 13 | "eventlog" | Event Log feedback | "eventLog" | C |
