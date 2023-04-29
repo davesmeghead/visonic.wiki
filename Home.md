@@ -489,9 +489,9 @@ This represents the Zone State and is used when the event `condition` is set to 
 
 |  Data Item |   Description   |
 |----------|-----------------|
-| 'Zone'   | The Zone (integer 1 to 64) |
-| 'Event'  | The Event as an Integer range 0 to 20 (see below) |
-| 'Description' | This is a Description of the Event as a String (see below) |
+| 'zone'   | The Zone (integer 1 to 64) |
+| 'event'  | The Event as an Integer range 0 to 20 (see below) |
+| 'description' | This is a Description of the Event as a String (see below) |
 
 The `Event` is an integer in the range 0 to 20 and the table below shows the `Description` in English, in your integration it will appear in your chosen language (EN, NL, FR).
 
@@ -523,39 +523,39 @@ The `Event` is an integer in the range 0 to 20 and the table below shows the `De
 This represents the Panel State and is used when the event `condition` is set to 2, 3 or 4.
 
 Notes:
-* 'Type', 'Mode', 'Event' and 'Name' are lists (arrays) that are referenced from 0 to 'Count' - 1
-* 'Count' is usually set to 0 or 1 but it can go to a maximum of 4.
-* If 'Count' is 0 then the lists are empty
-* If 'Count' is 1 then the lists have a single entry, referenced as e.g. data['Type'][0]
-* 'Type' and 'Mode' represent the same thing but as an integer and a string.
-* 'Event' and 'Name' represent the same thing but as an integer and a string.
+* 'type', 'Mode', 'Event' and 'Name' are lists (arrays) that are referenced from 0 to 'Count' - 1
+* 'count' is usually set to 0 or 1 but it can go to a maximum of 4.
+* If 'count' is 0 then the lists are empty
+* If 'count' is 1 then the lists have a single entry, referenced as e.g. data['Type'][0]
+* 'type' and 'mode' represent the same thing but as an integer and a string.
+* 'event' and 'name' represent the same thing but as an integer and a string.
 
 |  Name    |   Description   |
 |----------|-----------------|
-| 'Zone'   | The Zone that caused this panel state change (if zero then invalid) |
-| 'Entity' | The Entity in this panel state. You can use this to directly get the sensor entity data in automations |
-| 'Tamper' | Panel Tamper (True or False) |
-| 'Siren'  | Is the siren sounding (True or False) |
-| 'Reset'  | Has the panel had a system reset (possibly by exiting installer mode on the panel) (True or False) |
-| 'Time'   | The creation time |
-| 'Count'  | How many messages in the Type, Event, Mode and Name lists |
-| 'Type'   | A list of integers representing an action that has taken place |
-| 'Mode'   | A list of the string representations of the Type list |
-| 'Event'  | A list of integers representing the event that has taken place |
-| 'Name'   | A list of string representations of the Event list |
+| 'zone'   | The Zone that caused this panel state change (if zero then invalid) |
+| 'entity' | The Entity in this panel state. You can use this to directly get the sensor entity data in automations |
+| 'tamper' | Panel Tamper (True or False) |
+| 'siren'  | Is the siren sounding (True or False) |
+| 'reset'  | Has the panel had a system reset (possibly by exiting installer mode on the panel) (True or False) |
+| 'time'   | The creation time |
+| 'count'  | How many messages in the Type, Event, Mode and Name lists |
+| 'type'   | A list of integers representing an action that has taken place |
+| 'mode'   | A list of the string representations of the Type list |
+| 'event'  | A list of integers representing the event that has taken place |
+| 'name'   | A list of string representations of the Event list |
 
 #### Data set C
 This represents the Panel State when the event `condition` is set to 11, 12, 13 or 14. This is feedback from HA when this components Services are used, from BEFORE the command is sent to the Alarm Panel.
 
 |    Name      |      Type     |    Description   |
 |--------------|---------------|------------------|
-| 'Command'    | String | One of "disarmed", "stay", "armed", "stayinstant", "armedinstant", "bypass", "eventlog" or "x10" |
-| 'Reason'     | Integer | Depends on which event 'Command', one of 0, 1, 2, 3, 4 or 5 (See Note 1) |
-| 'PanelReady' | Boolean  | The Panel Ready state (True or False) |
-| 'OpenZones'  | String List  | A list of Zones that are open (i.e. not closed) |
-| 'Bypass'     | String List  | A list of Zones that are bypassed |
-| 'Tamper'     | String List  | A list of Zones that have the 'raw' tamper set |
-| 'ZoneTamper' | String List  | A list of Zones that have the "logical" tamper set |
+| 'command'    | String | One of "disarmed", "stay", "armed", "stayinstant", "armedinstant", "bypass", "eventlog" or "x10" |
+| 'reason'     | Integer | Depends on which event 'Command', one of 0, 1, 2, 3, 4 or 5 (See Note 1) |
+| 'panelready' | Boolean  | The Panel Ready state (True or False) |
+| 'openzones'  | String List  | A list of Zones that are open (i.e. not closed) |
+| 'bypass'     | String List  | A list of Zones that are bypassed |
+| 'tamper'     | String List  | A list of Zones that have the 'raw' tamper set |
+| 'zonetamper' | String List  | A list of Zones that have the "logical" tamper set |
 
 Note 1: Each 'Command' has the following reasons.
 
@@ -609,7 +609,7 @@ Reasons 0 to 5 are:
     service_template: persistent_notification.create
     data_template:
       title: "Alarm Siren"
-      message: "{% set ety = trigger.event.data['Entity']|string %}
+      message: "{% set ety = trigger.event.data['entity']|string %}
                 {% if ety == 'None' %}
                     Alarm siren from unknown sensor
                 {% else %}
