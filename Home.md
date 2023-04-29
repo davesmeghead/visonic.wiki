@@ -21,7 +21,7 @@ This Home Assistant Integration allows you to control the alarm panel (arm/disar
 - [Installing the Integration in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
 - [The Visonic Integration](https://github.com/davesmeghead/visonic/wiki#the-visonic-integration)
   - [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
-  - [Integration Creation, Modification and Deletion](https://github.com/davesmeghead/visonic/wiki#Integration-Creation,-Modification-and-Deletion-from-within-Home-Assistant)
+  - [Integration Creation, Modification and Deletion](https://github.com/davesmeghead/visonic/wiki#integration-creation-modification-and-deletion-from-within-home-assistant)
   - [Multiple Visonic Alarm Panels](https://github.com/davesmeghead/visonic/wiki#multiple-visonic-alarm-panels)
   - [Achieving PowerLink Mode](https://github.com/davesmeghead/visonic/wiki#achieving-powerLink-mode)
   - [Configuration Settings](https://github.com/davesmeghead/visonic/wiki#configuration-settings)
