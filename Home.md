@@ -17,14 +17,16 @@ This Home Assistant Integration allows you to control the alarm panel (arm/disar
 - [What my Frontend looks like](https://github.com/davesmeghead/visonic/wiki#what-my-frontend-looks-like)
 - [Supported Visonic Panels](https://github.com/davesmeghead/visonic/wiki#supported-visonic-panels)
 - [Supported Panel Functionality](https://github.com/davesmeghead/visonic/wiki#supported-panel-functionality)
-- [Visonic Panel Stuff](https://github.com/davesmeghead/visonic/wiki/Panel-Stuff)
-- [Hardware Setup](https://github.com/davesmeghead/visonic/wiki#hardware-setup)
-- [Hardware Setup Example (Using a USR-WIFI232-D2, USR-TCP232-E or USR-TCP232-E2)](https://github.com/davesmeghead/visonic/wiki/USR-WIFI232-D2)
-- [Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
-- [Hardware Setup Example (Using a Wemos D1 R2 and ESPHome, including Siren Triggering)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
-- [Installing the Software in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
-- [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
-- [The Home Assistant Integration](https://github.com/davesmeghead/visonic/wiki#the-home-assistant-integration)
+- [Hardware Setup](https://github.com/davesmeghead/visonic/wiki/Hardware-Setup)
+- [Installing the Integration in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
+- [The Visonic Integration](https://github.com/davesmeghead/visonic/wiki#the-visonic-integration)
+  - [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
+  - [Integration Creation, Modification and Deletion](https://github.com/davesmeghead/visonic/wiki#Integration-Creation,-Modification-and-Deletion-from-within-Home-Assistant)
+  - [Multiple Visonic Alarm Panels](https://github.com/davesmeghead/visonic/wiki#multiple-visonic-alarm-panels)
+  - [Achieving PowerLink Mode](https://github.com/davesmeghead/visonic/wiki#achieving-powerLink-mode)
+  - [Configuration Settings](https://github.com/davesmeghead/visonic/wiki#configuration-settings)
+  - [The Download Code setting](https://github.com/davesmeghead/visonic/wiki#the-download-code-setting)
+  - [The Start Up Sequence of the Integration](https://github.com/davesmeghead/visonic/wiki#the-start-up-sequence-of-the-integration)
 - [Home Assistant device_class](https://github.com/davesmeghead/visonic/wiki#home-assistant-device_class)
 - [Home Assistant Panel Services](https://github.com/davesmeghead/visonic/wiki#home-assistant-panel-services)
 - [Home Assistant Panel Events](https://github.com/davesmeghead/visonic/wiki#home-assistant-panel-events)
@@ -32,9 +34,9 @@ This Home Assistant Integration allows you to control the alarm panel (arm/disar
 - [Attributes of the Alarm Panel Entity](https://github.com/davesmeghead/visonic/wiki#attributes-of-the-alarm-panel-entity)
 - [Extra Hidden Functionality](https://github.com/davesmeghead/visonic/wiki#extra-hidden-functionality)
 - [Troubleshooting](https://github.com/davesmeghead/visonic/wiki#troubleshooting)
-- [Logger Settings](https://github.com/davesmeghead/visonic/wiki#logger-settings)
 - [Panel Interaction Protocol](https://github.com/davesmeghead/visonic/wiki#panel-interactions)
-- [Other Useful Information](https://github.com/davesmeghead/visonic/wiki#other-useful-information)
+- [Logger Settings](https://github.com/davesmeghead/visonic/wiki#logger-settings)
+- [Visonic Panel Stuff](https://github.com/davesmeghead/visonic/wiki/Panel-Stuff)
 
 
 # What my Frontend looks like
@@ -88,114 +90,6 @@ This Integration currently connects to each panel and it creates an:
 ## What it doesn't do in Home Assistant
 - Partitions, it assumes a single partition.
 
-
-# Hardware Setup
-You have a choice, you can connect to your Visonic Alarm Panel using RS232, USB or Ethernet (Wired or Wireless)
-
-The PowerMax/Master Alarm Panels provide an internal panel connector that is labelled as the Control interface, the PC interface or the RS232 interface, this interface directly supports a TTL logic level based RS232 protocol. Visonic do not provide a specification of the RS232 protocol and, thus, the Integration uses the available protocol specification given at the ​domoticaforum. The binding implementation of this protocol is largely inspired by the Vera and OpenHab plugins.
-
-Please understand that RS-232 is a communication protocol (logical definition) as well as a signal level specification. Traditionally, the signalling level states are -12 V (logic 1) and +12 V (logic 0). For convenience, localized connections (within a few meters) have used logic levels for signalling.
-
-For the PowerMax Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 5.0 V (logic 1).
-
-For the PowerMaster Visonic TTL logic levels, the signalling level states appear to be 0 V (logic 0) and 3.3 V (logic 1).
-
-
-### Do I need the Visonic Powerlink, Powerlink2 or Powerlink3 Hardware Module
-No, please do not buy or use any of these modules.  My integration mimics the functionality of these visonic modules and is used instead.  
-However, some panel types can have 2 active powerlink connections and it may be possible to connect both a Powerlink and have a connection to Home Assistant.
-
-
-### Do I need the Visonic RS-232 Adapter Kit
-The Visonic PowerMax/Master serial interface is not installed by default but can be ordered from any PowerMax vendor (called the Visonic RS-232 Adaptor Kit). This adaptor kit makes the TTL logic levels on the panel connector in to "proper" RS232 signal levels. I have never tried this and I don't know of anyone that has. If you do it like this you're pretty much on your own.
-
-The panel has TTL logic levels for its RS-232 connector. The Visonic RS-232 Adapter Kit converts these TTL logic levels to proper RS-232 voltage levels.
-
-So it depends on what you buy to interface your panel with your Home Assistant, if you buy:
-- An RS-232 cable to plug in to the old style DB9 RS-232 connector on a very old PC then you may need the Visonic RS-232 Adapter kit
-- A USB to RS-232 cable/adapter then you need to check whether the RS-232 is TTL or proper RS-232 +/- voltage levels.  
-- Something like a Wemos D1 R2 or a USR-TCP232-E2 then they use TTL logic levels and you do not need the Visonic RS-232 Adapter Kit.
-
-In summary, if the hardware that you buy to connect to your panel uses TTL logic levels for the RS-232 then you do not need the Visonic RS-232 Adapter Kit.
-
-### RS232 "Direct" Option
-The panels internal RS232 interface can be connected to an RS232 9 pin "DB9" Type connection on the machine running Home Assistant. However, note that the panel interface is an RS232 connector that uses TTL logic signal levels and not "proper" RS232 voltage levels. In this case you may need the Visonic RS-232 Adapter kit.
-
-### USB Option
-You do not need the Visonic RS-232 Adaptor Kit if you use a USB interface with TTL RS232 logic levels. You can then connect the USB cable to a Windows PC, a Raspberry Pi, or any other Linux capable device such as some NAS devices. If you run Home Assistant on any of these devices it will likely appear to the operating system as a USB device but many of the RS232 to USB devices come with drivers to install that make it appear like a serial device in some way (e.g. on Windows it appears as a COM port)
-
-If you use the USB option on a Raspberry Pi then these commands may be useful to you
-To check the settings of the serial port, assuming you have determined that /dev/ttyUSB0 is your device.
-```
-stty -F /dev/ttyUSB0 -a
-```
-To set the parameters as 9600, 8 data bits, 1 stop bit, No parity (i.e. 9600 8, N, 1) you set the parameters with:
-```
-stty -F /dev/ttyUSB0 9600 cs8 -parenb -cstopb
-```
-This is normally the default anyway but just to make sure.
-
-
-### Ethernet Option
-If you want to connect your alarm panel to your home ethernet network then you have 3 further options. You do not need the Visonic RS-232 Adaptor Kit if you use an Ethernet interface with TTL RS232 logic levels.
-
-#### Ethernet Option 1
-This option uses a small Linux based device such as the Raspberry Pi to run the ser2net program to turn it into a network connected device.
-
-Install ser2net on the Linux device and edit the ser2net config file like this:
-
-```
-10628:raw:600:/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A700eRHw-if00-port0:9600 8DATABITS NONE 1STOPBIT
-```
-
-Be sure to change it to the proper serial port that Linux creates (/dev/ttyUSB0 in most cases). After editing, restart the ser2net service.
-
-Now setup the Integration in Home Assistant like the ethernet setup, using the IP address of the Raspberry Pi and 10628 as the port. Of course you can use any other port you like, but be sure to also change it in the ser2net config file and remember to restart ser2net. There are users that have this setup and can help in the forums, one main advantage is that you can use the WiFi capability of the Raspberry Pi.
-
-#### Ethernet Option 2
-Purchase and use a simple device that connects to the RS232 TTL interface inside the panel (without using the Visonic RS-232 Adapter Kit) and create an Ethernet TCP connection. Essentially this is a simple bidirectional bridge between the RS232 and your home network, it is not an intelligent device like a Raspberry Pi and is much smaller and lower power. Some devices are usable as purchased, other devices you will need to 'flash' a firmware on to them.
-
-This allows you to connect your alarm panel to your Ethernet home network. Usually there is a webserver running on the device and you need to set it up for TCP in STA (station) mode as transparent. In the HA configuration you set the IP address and port for this device.  I suggest that you avoid port numbers below 1024 as they tend to be special.
-
-Hardware Options
-- I bought [this](https://www.aliexpress.com/item/USR-TCP232-E-Serial-Server-RS232-RS485-To-Ethernet-TTL-Level-DHCP-Web-Module/32687581169.html). There is a newer version out called a USR-TCP232-E2.
-- There is also a WiFi version available like [this](https://www.amazon.co.uk/USR-WIFI232-D2-Module-Ethernet-802-11/dp/B00R2J3O1Y) that's a bit more expensive but essentially it's the same. Although you will need to also buy an aerial for it remember!
-- A DOIT device [here](https://www.aliexpress.com/item/32668365967.html)
-- An iTach IP2SL and with this you can use its PoE capability to power it. If you use PoE then do not connect the power to the panel and therefore only use 3 wires to connect it.
-- A NodeMCU that is flashed with esp-link firmware, it sounds complicated but it isn't really, for more details look [here](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6).
-
-#### Ethernet Option 3
-Purchase a Wemos D1 R2 (approx $10) and "flash" my ESPHome build on to it. Connect it to the RS232 TTL interface inside the panel (without using the Visonic RS-232 Adapter Kit) and create an Ethernet Connection from within Home Assistant. Essentially this is a simple bidirectional bridge between the RS232 and your home network.
-
-This allows you to connect your alarm panel to your Ethernet home network, the Wemos ESPHome build creates a web socket. In the HA configuration you set the IP address and port for the Wemos device.
-
-This option supports using relays connected to the wired zones inside your panel so you can trigger your siren from within Home Assistant.
-
-[Hardware Setup Example (Using a Wemos and ESPHome, including Siren Triggering)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
-
-### Wiring it all up (not Ethernet option 3)
-Note that wiring for Ethernet option 3 is given in the [link](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
-
-You do not need to buy anything else apart from 4 wires. For some panels you can buy a connector with a cable that you can use to make it easier. I bought an "IDC 10-pin ribbon cable" for my panel but remember that the panels and connectors can be different. I then split the wires to use the 4 that I needed.
-
-You connect it in to your Visonic alarm panel like [this](https://www.domoticaforum.eu/viewtopic.php?f=68&t=7152) but [this](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6) page also helps with the wiring.
-
-I connected the 3.75v pin on the panel to the Vcc (3.3v) on my device, gnd to gnd and Tx to Rx, Rx to Tx. 4 wires and that's it. It just worked!
-
-Some users have found that they only have 5 volts available and they need 3.3 volts and so need to use a DC supply regulator (with 2 10uF Capacitors) to generate the 3.3 volts and then they also need a logic level shifter between the 5 and 3.3 volt TTL levels.
-
-### RS232 and the Baud rate
-A quick note on Baud rates. This is relevant for all connection types as it determines the connection to the panel itself (i.e. all connection alternatives need to connect to the panel using RS232 in some way). This needs to be set in either the Ethernet/RS232 connection or the USB/RS232 connection.
-
-The RS232 setup is to disable control flow i.e CTS/RTS, no parity and 1 stop bit.
-
-Different panel firmware versions uses different baudrates. I believe that these are:
-- 17.133 and below - baudrate is 9600
-- 18.XXX and above - baudrate is 38400
-
-However, if you have problems then try the other baudrate.  Some early 18.XXX panels (e.g. Powermaster 10 v.18.040) seem to use 9600 baud for example but this isn't properly confirmed.
-
-
 ### PowerMaster PIRs
 When the PIRs are first installed they default to only sending their detections when the panel is armed. If you also want to send PIR detections when the panel is disarmed then change the “Disarm Activity” in panel device settings.
 This seems to be as follows in the panels menu and needs to be done for each PIR.
@@ -211,16 +105,20 @@ There are 2 ways to do this
 
 With both of these ways of installation, please restart Home Assistant in order to include the integration in the integrations page.
 
-# The Different Connection Modes
+# The Visonic Integration
+This section looks at how you set up the integration within HA. By now you should have the hardware setup and the software for this integration installed. You also need to know which Connection Mode you want: Standard or Powerlink.
+
+
+### The Different Connection Modes
 There are different ways to connect to the Panel and each gives it's own advantages and disadvantages. One persons advantage is another persons disadvantage so there are configuration settings to support this.  Also, the highest level of interaction is with Powerlink Mode but that cannot always be achieved.
 
-### Standard Mode
+##### Standard Mode
 This is the basic mode where the alarm panel provides an indication of its state and the information about the sensors and X10 devices. However, not all information is available for the Sensors, critically the sensor type is missing. You can arm and disarm the panel by either setting the ```Override Code``` in the HA configuration or by entering the code each time manually from the HA Frontend. The EPROM data is not downloaded from the alarm panel.
 
-### Standard Plus Mode
+##### Standard Plus Mode
 As per Standard mode, but in addition the EPROM data has been obtained from the panel. This provides more detailed information about the sensors and X10 devices and it also provides the user code for the panel. You can arm and disarm the panel without entering any user code as the HA Integration already knows it. You do not need to use the ```Override Code``` in the HA configuration although there are times when it might be useful. Standard Plus is achieved when trying to get to Powerlink Mode but the alarm panel refuses in some way.
 
-### Powerlink Mode
+##### Powerlink Mode
 From a functionality view point, there isn't much difference between Standard Plus and Powerlink. Powerlink Mode provides:
 - All the things from Standard Plus Mode
 - More informative panel status messages from the panel, including the external siren status.
@@ -231,7 +129,7 @@ Currently, the integration tries to get to powerlink mode as follows:
 - For Powermax+ and Powermax Pro users the panel asks the integration to manually enroll. See further down on this page.
 - For all other panel types, the integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel.
 
-### You can force it in to Standard mode.
+##### You can force it in to Standard mode.
 This Integration tries to connect in Powerlink mode by default, unless you set ```Force Standard``` in the configuration options.
 
 If the Integration connects in Standard Plus or Powerlink mode then it automatically gets the user codes from the panel to arm and disarm.
@@ -245,9 +143,6 @@ It all comes down to trust and security versus flexibility.  Do you trust your h
 - For those that have some trust but not too much, then force Standard Mode and enable remote arm and disarm through this Integration (you're presented with a keypad). Perhaps just enable remote arm but not disarm in the configuration options.
 - For those that have a bit more trust, then force Standard Mode, enable remote arm and disarm through this Integration and set the ```Override Code``` in your configuration (no keypad needed).
 - For those that have full trust, get the connection to at least Standard Plus (but hopefully Powerlink) and enable remote arm and disarm through this Integration (no need to set the ```Override Code``` in your configuration and no keypad needed).
-
-# The Home Assistant Integration
-This section looks at how you set up the integration within HA. By now you should have the hardware setup and the software for this integration installed. You also need to know which Connection Mode you want: Standard or Powerlink.
 
 ### Integration Creation, Modification and Deletion from within Home Assistant
 
@@ -297,7 +192,7 @@ For users that have a Powermax+ or a Powermax Pro panel then you will need to ma
 - You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm".  Look for the attribute "Panel Mode:".
 - You should only need to do this once. The first time after you install the hardware you need to do this on your panel (and occasionally after that when you restart Home Assistant and it stops working)
 
-### The complete list of configurable settings
+### Configuration Settings
 
 The complete list of configuration settings are defined below with their default value together with the full list of values.
 
@@ -318,6 +213,8 @@ Within the Integration, No / Yes values are tick boxes. The first column indicat
 | | Allow Remote Panel Arm | No | Determines whether the panel can be Armed from within HA. | No / Yes |
 | | Allow Remote Panel Disarm | No | Determines whether the panel can be Disarmed from within HA. | No / Yes |
 | | Override Code         | | This is a 4 digit code that is used to arm, disarm, bypass and get the log, and allows you to override the code. See notes 1 and 2 below | 4 digits or 0 |
+| | Attempts to Try to Connect  | 1 | This is the number of attempts the integration will try to (re)connect to the panel. If this is set to 0 then the Integration will try to connect once on initial startup but never again (following any disconnection). | 0 to 1000 |
+| | Delay Between Attempts | 90 | This is the period, in seconds, between connection retries | 5 to 1000 |
 | | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode/keypad. See note 2 below. | No / Yes |
 | | Force use of a Keypad | No | Display the numeric keypad to force the user to enter the correct code. See note 2 below. | No / Yes |
 | | Arm Away Instant | No | If set to Yes then arm away instant is used instead of a normal arm away. See Note 5 below. | No / Yes |
@@ -354,6 +251,7 @@ In the "Panel State", remember that it is the current panel state i.e. Disarmed 
 
 
 *For Standard Mode*
+
 | Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Override Code Valid</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
 |  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
 |  Disarmed |  Yes  |   -   |   -   |  No   | '0000'      |   A   |
@@ -377,6 +275,7 @@ To summarise the use of the ```Force use of a Keypad``` and ```Override Code``` 
 - When both are "Yes" and when the panel is armed, the keypad is shown to disarm the panel
 
 *For Standard Plus and Powerlink Modes*
+
 | Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Override Code Valid</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
 |  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
 |    Any    |  -    |  No   |  No   |  No   | User code 1 |
@@ -424,6 +323,65 @@ To connect in Standard Plus and Powerlink mode, the Integration uses a special D
 The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA".
 
 In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting the default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
+
+
+### The Start Up Sequence of the Integration
+The Integration attempts to connect to the Panel using the configured mechanism (Ethernet, USB or RS232).
+
+##### The Achieved Panel Mode
+
+- At Integration start, it checks the ```Force Standard``` user setting. If set it goes directly to Standard Mode and stays there.
+- If ```Force Standard``` is not set then it tries to Download the EPROM data from the panel.
+    - If this fails immediately then it keeps retrying every 4 minutes.
+    - If it fails part way through the download there is something more seriously wrong and it goes to Standard Mode and stays there.
+    - The Download step itself takes about 40 seconds on my panel,
+- When EPROM Download succeeds is goes to Standard Plus mode.
+    - I get Standard Plus Mode within a minute or so of starting HA.
+    - I expect that most people will be happy to get it to Standard Plus mode.
+- If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enroll (in your control panel menu)
+- Otherwise it then starts trying to Auto Enroll as a Powerlink device,
+    - Trying every 4 minutes.
+    - It can't try too often as the panel just blocks the communication, thinking that it's an attack I think, so 4 minutes seems OK
+    - I usually get Powerlink Mode within 2 minutes of starting HA
+    - On my panel it sometimes fails to enroll the first time and it works the next time around, so about 5 minutes after starting HA
+
+##### The Connection State and Disconnection Handling
+
+This section describes the sequence of connecting to the panel and what happens when problems occur.
+
+The Integration always tries to connect when it is first started (or reloaded from within Home Assistant).  The number of times the integration will attempt a connection / reconnection and the time interval between attempts is set in the configuration for this integration. Note that the configured number of attempts can be set to 0 in which case the connection will be attempted once on initial startup but never again, even after a disconnection.
+
+There are mechanisms in the integration that trigger a reconnection:
+  - Too many CRC Errors in the received data and within a defined timeframe
+  - Sometimes the panel just repeatedly sends out the same packet, if this occurs for 10000 packets in a row
+  - The external physical connection is terminated (i.e. disconnected altogether such as a wifi router reboot).
+
+The most common cause of this last reconnection is when this occurs in the log file:
+
+```ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.```
+
+##### Connection Progress and Connection Attempt Indications
+
+Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the HA Event, defined in the Panel and Sensor HA Events Section, to explain the difference between condition=0 and condition=10:
+- Condition=0 is to do with the (physical and logical) connection between the system on which you run Home Assistant and the alarm panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the "state" is:
+  * "disconnected" when a break in the connection has occurred, "reason" is set to:
+    * "crcerror" when there have been too many crc errors in the received data
+    * "samepacketerror" when the panel sends too many of the same packet in the same sequence
+    * "termination" when the external physical connection is terminated
+  * "connected" when everything is OK and
+  * "failedattempt" when an attempt has been made to connect but that failed (with an attempt counter). The number of attempts can be set in the configuration settings for this integration.
+- Condition=10 is to do with the <u>receipt of data</u> from the panel.  Once Condition=0 is "connected" the integration will interact with the panel. The "state" is
+  * neverconnected when, following a successful connection (Condition=0), no data has been received at all for over 30 seconds, and
+  * disconnected when data has been received previously but not for the past 4 minutes (and Condition=0, state is "connected" as the Operating System believes that there is still a valid connection to the panel).
+
+So the sequence is, after starting HA with a successful connection:
+- If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (condition=10, state=neverconnected).
+- If the panel and integration initially communicate and some time later (hours, days, weeks), after the integration has not received data for 4 minutes then it stops and sends the HA event (condition=10, state=disconnected).
+    * For some messages to the panel (that explicitly expect a reply from the panel), within that 4 minutes it does try other things like re-sending the message. It also sends a "restore" to the panel to trigger it to send back its status. So there are mechanisms within that 4 minutes to try to get the panel to respond.
+    * But after 4 minutes if all of these have not worked then it sends the HA Event and it is up to you to create an HA Automation to decide what to do, which could be to send you an email or to restart the integration.
+- For condition=10, the integration does not restart itself (it will stop in a dormant state and not reconnect) as:
+   * Some users were having issues where it restarts a lot and they wanted to decide what to do
+   * The physical connection between HA and the panel looks OK, so I assume it's a panel problem
 
 # Home Assistant device_class
 In Standard Plus & Powerlink Modes, I try to set the device class correctly by default however I don't know if a particular perimeter sensor "magnet" is on a door or window for example. By default I set all:
@@ -501,30 +459,36 @@ This describes the HA event data associated with the `visonic_alarm_panel_state_
 
 The data that appears in every `visonic_alarm_panel_state_update` HA event is `condition`: `X` where `X` is 0 to 14.
 
-When the ```condition``` is set to 11, 12, 13, or 14 then there has been a problem BEFORE the command has been sent to the panel. In other words, these are NOT panel status events, they represent feedback (usually errors) from the Integration itself.
+When the `condition` is set to 11, 12, 13, or 14 then there has been a problem BEFORE the command has been sent to the panel. In other words, these are NOT panel status events, they represent feedback (usually errors) from the Integration itself.
 
-Most of the events do not have any other associated data (other than ```condition```) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
+Each `condition` X is an integer but it also has an `action` that is a string, this can be used in automations instead of "condition" to make it more readable
 
-|`X`|  <div style="width:350px">Meaning</div> | <div style="width:370px">Command</div>|  Data Set |
-|-|-|-|-|
-| 0 | Problem with the Integration itself (This is usually a communication failure with the panel)
-| 1 | Zone update || A |
-| 2 | Panel update || B |
-| 3 | Panel update AND the alarm is active || B |
-| 4 | Panel reset || B |
-| 5 | Pin rejected |
-| 6 | Panel Tamper alarm |
-| 7 | EPROM download timeout, go to Standard Mode |
-| 8 | Watchdog timeout, staying in current mode |
-| 9 | Watchdog timeout, going to try to get a better mode |
-| 10 | Data not received from the panel | "state" = "NeverConnected", "DisConnected" |
-| 11 | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
-| 12 | Bypass feedback | "bypass" | C |
-| 13 | Event Log feedback | "eventLog" | C |
-| 14 | X10 feedback | "x10" | C |
+      e.g. "action" = "connection" and "state" = "disconnected"
+           "action" = "zoneupdate" and "zone" = 3
+
+Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
+
+
+|`X`|  <div style="width:80px">`action`</div> | <div style="width:350px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
+|-|-|-|-|-|
+| 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br />"state" = "failedattempt" indicates a failed connection attempt<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"attempt" = an attempt counter<br />"state" = "connected" indicates a successful connection |
+| 1 | "zoneupdate" | Zone update || A |
+| 2 | "panelupdate" | Panel update || B |
+| 3 | "sirenactive" | Panel update AND the alarm is active || B |
+| 4 | "panelreset" | Panel reset || B |
+| 5 | "pinrejected" | Pin rejected |
+| 6 | "paneltamper" | Panel Tamper alarm |
+| 7 | "timeoutdownload" | EPROM download timeout, go to Standard Mode |
+| 8 | "timeoutwaiting" | Watchdog timeout, staying in current mode |
+| 9 | "timeoutactive" | Watchdog timeout, going to try to get a better mode |
+| 10 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | "state" = "neverconnected" indicates that no data has been received<br /> "state" = "disconnected" indicates that data has stopped being received |
+| 11 | "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
+| 12 | "bypass" | Bypass feedback | "bypass" | C |
+| 13 | "eventlog" | Event Log feedback | "eventLog" | C |
+| 14 | "x10" | X10 feedback | "x10" | C |
 
 #### Data set A
-This represents the Zone State and is used when the event `condition` is set to 1
+This represents the Zone State and is used when the event `condition` is set to 1 (and `action` is set to "zoneupdate")
 
 |  Data Item |   Description   |
 |----------|-----------------|
@@ -1060,25 +1024,3 @@ logger:
     custom_components.visonic.select: debug
     custom_components.visonic.__init__: debug
 ```
-
-# Other Useful Information
-
-### The Startup Control Flow
-I have worked on the control flow (instead of copying the control flow from other plugins used in other devices) and have altered it so it is more reliable for my panel, I believe that it removes some (or all?) of the timing dependencies. For those interested in the startup control flow.....
-- At Integration start, it checks the ```Force Standard``` user setting. If set it goes directly to Standard Mode and stays there.
-- If ```Force Standard``` is not set then it tries to Download the EPROM data from the panel.
-    - If this fails immediately then it keeps retrying every 4 minutes.
-    - If it fails part way through the download there is something more seriously wrong and it goes to Standard Mode and stays there.
-    - The Download step itself takes about 40 seconds on my panel,
-- When EPROM Download succeeds is goes to Standard Plus mode.
-    - I get Standard Plus Mode within a minute or so of starting HA.
-    - I expect that most people will be happy to get it to Standard Plus mode.
-- If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enroll (in your control panel menu)
-- Otherwise it then starts trying to Auto Enroll as a Powerlink device,
-    - Trying every 4 minutes.
-    - It can't try too often as the panel just blocks the communication, thinking that it's an attack I think, so 4 minutes seems OK
-    - I usually get Powerlink Mode within 2 minutes of starting HA
-    - On my panel it sometimes fails to enroll the first time and it works the next time around, so about 5 minutes after starting HA
-
-
-In other words, the Integration continues to try and do the best it can and doesn't give up like previous versions. Previous versions attemped Powerlink enrollment (3 times) and if that failed did not then attempt to Download the EPROM. It now does it the other way around and keeps trying. If I get problems with it trying too often then I may need to limit it.
