@@ -468,9 +468,9 @@ Each `condition` X is an integer but it also has an `action` that is a string, t
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
-|`X`|  <div style="width:10px">`action`</div> | <div style="width:150px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
+|`X`|  <div style="width:10px">`action`</div> | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
 |-|-|-|-|-|
-| 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"attempt" = an attempt counter<br /><br />"state" = "connected" indicates a successful connection |
+| 0 | "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. "attempt" = an attempt counter<br /><br />"state" = "connected" indicates a successful connection |
 | 1 | "zoneupdate" | Zone update || A |
 | 2 | "panelupdate" | Panel update || B |
 | 3 | "sirenactive" | Panel update AND the alarm is active || B |
