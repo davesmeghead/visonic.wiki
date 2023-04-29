@@ -466,7 +466,7 @@ Each `condition` is an integer but it also has an `action` that is a string, thi
 
 Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
 
-|`condition`<br /> and `action` | <div style="width:350px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
+|`condition`<br /> and `action` | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>|  Data Set |
 |-|-|-|-|
 | 0 "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | "state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection<br />Note: "attempt" = attempt counter |
 | 1 "zoneupdate" | Zone update || A |
