@@ -56,8 +56,8 @@ These are the supported Visonic Panel Types (including specific model informatio
 |  <div style="width:160px">Panel Model</div> | Comment |
 |------------------------|---------|
 | Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
-| Powermax+              | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
-| Powermax Pro           | This will work but needs to be Manually Enrolled (please set force_autoenroll to 'no'). |
+| Powermax+              | This will work but needs to be Manually Enrolled (please untick Auto Enroll Supported). |
+| Powermax Pro           | This will work but needs to be Manually Enrolled (please untick Auto Enroll Supported). |
 | Powermax Complete      | This will work and will auto enroll. |
 | Powermax Pro Part      | This will work and will auto enroll. |
 | Powermax Complete Part | This will work and will auto enroll. |
@@ -370,16 +370,16 @@ Home Assistant Events are used to inform on progress, see the Panel and Sensor H
     * "termination" when the external physical connection is terminated
   * "connected" when everything is OK and
   * "failedattempt" when an attempt has been made to connect but that failed (with an attempt counter). The number of attempts can be set in the configuration settings for this integration.
-- `condition`=10 is to do with the <u>receipt of data</u> from the panel.  Once `condition`=0 is "connected" the integration will interact with the panel. The "state" is
-  * neverconnected when, following a successful connection (`condition`=0), no data has been received at all for over 30 seconds, and
-  * disconnected when data has been received previously but not for the past 4 minutes (and `condition`=0, state is "connected" as the Operating System believes that there is still a valid connection to the panel).
+- `condition`=10 is to do with the <u>receipt of data</u> from the panel.  Once `condition`=0 is "connected" the integration will interact with the panel. The `state` is
+  * "neverconnected" when, following a successful connection (`condition`=0), no data has been received at all for over 30 seconds, and
+  * "disconnected" when data has been received previously but not for the past 4 minutes (and `condition`=0, state is "connected" as the Operating System believes that there is still a valid connection to the panel).
 
-So the sequence is, after starting HA with a successful connection:
-- If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (condition=10, state=neverconnected).
-- If the panel and integration initially communicate and some time later (hours, days, weeks), after the integration has not received data for 4 minutes then it stops and sends the HA event (condition=10, state=disconnected).
-    * For some messages to the panel (that explicitly expect a reply from the panel), within that 4 minutes it does try other things like re-sending the message. It also sends a "restore" to the panel to trigger it to send back its status. So there are mechanisms within that 4 minutes to try to get the panel to respond.
+So the sequence is, after starting HA with a successful connection i.e. `condition`=0 and `state`="connected":
+- If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (`condition`=10, `state`="neverconnected").
+- If the panel and integration initially communicate and some time later (minutes, hours, days, weeks), after the integration has not received data for 4 minutes then it stops and sends the HA event (`condition`=10, `state`="disconnected").
+    * For some messages to the panel (that explicitly expect a reply from the panel), within that 4 minutes it does try other things like re-sending the message. It also sends a 'restore' message to the panel to trigger it to send back its status. So there are mechanisms within that 4 minutes to try to get the panel to respond.
     * But after 4 minutes if all of these have not worked then it sends the HA Event and it is up to you to create an HA Automation to decide what to do, which could be to send you an email or to restart the integration.
-- For condition=10, the integration does not restart itself (it will stop in a dormant state and not reconnect) as:
+- For `condition`=10, the integration does not restart itself (it will stop in a dormant state and not reconnect) as:
    * Some users were having issues where it restarts a lot and they wanted to decide what to do
    * The physical connection between HA and the panel looks OK, so I assume it's a panel problem
 
