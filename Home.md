@@ -173,10 +173,13 @@ Specifically for PowerMaster users, by default it does not ask you for the exper
 
 
 ### Multiple Visonic Alarm Panels
-The Integration supports multiple Alarm Panels, simply configure each panel from the Integration page within Home Assistant. In the configuration when you first set up this Integration you can set the panel number. Zero (0) uses Auto Numbering and also creates the first panel without the panel naming convention. 1 or more manually sets the created panel to be that number.
+The Integration supports multiple Alarm Panels, simply configure each panel from the Integration page within Home Assistant.
 
-Panel 0 creates Entities without a "px" in their names where x is the panel number, for example "binary_sensor.visonic_z01"
-Panel 2 would create Entities with "px", in the case of panel 2 for example "binary_sensor.visonic_p2_z01"
+In the configuration, when you first set up each Panel Integration, you set the Panel Number. The Panel Number must be unique (across all panels) otherwise Home Assistant gets confused and starts naming Entities incorrectly.  Because of this, during the start-up of Home Assistant or after you set-up a new Panel, if the Integration detects a Panel Number that has already been used it will not set up the Panel (and fail to set up the Integration). If this occurs then you will need to delete the Integration (just for that Panel) and set up the Panel again.
+
+Panel and Entity Numbering:
+- Panel 0 creates Entities without a "px" in their names where x is the panel number, for example "binary_sensor.visonic_z01"
+- Panel 2 would create Entities with "px", in the case of panel 2 for example "binary_sensor.visonic_p2_z01"
 
 All panels use a common set of Services and Events within Home Assistant (each panel does not have dedicated Services and Events). All Services and Events include a "panel" attribute that is an Integer.
 This panel attribute is what you have set when you created the Panel. The panel attribute defaults to 0 so remains backwards compatible, if you do not set it for the Services then the Integration uses 0.
@@ -202,7 +205,7 @@ Within the Integration, No / Yes values are tick boxes. The first column indicat
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
 |-|----------------------------|  :---:  |-------------|----------------|
 |*| Language                   | EN      | Set the Language. EN for English, NL for Dutch or FR for French. | EN, NL or FR |
-|*| Panel | 0 | This Integration supports multiple panels (0 = Auto Numbering or manually number your panel) | 0, 1, 2 etc |
+|*| Panel | 0 | This Integration supports multiple panels | 0, 1, 2 etc |
 |*| Force Standard | No | Do not attempt to connect in Powerlink Mode, establish a Standard Mode connection only. | No / Yes |
 |*| Auto Enroll Supported | Yes | Determine the ability for this Integration to auto-enroll prior to the panel type being known. Powermax+ and some Powermax Pro panels cannot auto enroll, those users need to set this to No. | No / Yes |
 |*| Synchronise Time | Yes | Attempt to synchronise the time between the device you run HA on and the alarm panel. This does not work with all panels. | No / Yes |
