@@ -6,6 +6,7 @@ Here are some examples of how you could set up the necessary Hardware (all 3 usi
 - [Hardware Setup Example (Using a USR-WIFI232-D2, USR-TCP232-E or USR-TCP232-E2)](https://github.com/davesmeghead/visonic/wiki/USR-WIFI232-D2)
 - [Hardware Setup Example (NodeMCU hardware with PowerMax Pro)](https://github.com/davesmeghead/visonic/wiki/Using-NodeMCU-PowermaxProModel6)
 - [Hardware Setup Example (Using a Wemos D1 R2 and ESPHome, including Siren Triggering)](https://github.com/davesmeghead/visonic/wiki/Using-Wemos-and-ESPHome)
+- [Hardware Setup Example (Using an M5Stack with Power Over Ethernet, using ESPHome)](https://github.com/davesmeghead/visonic/wiki/Using-M5Stack-ESP32-Ethernet-Unit-with-POE-M5Unit-PoESP32)
 
 
 The PowerMax/PowerMaster Alarm Panels provide an internal 10 pin panel connector that is labelled as the Control interface, the PC interface or the RS232 interface, this interface directly supports a TTL logic level based RS232 protocol. Visonic do not provide a specification of the RS232 protocol and, thus, the Integration uses the available protocol specification given at the ​domoticaforum. The binding implementation of this protocol is largely inspired by the Vera and OpenHab plugins.

@@ -74,6 +74,8 @@ Please note that:
 - After extensive work, the original PowerMax Panel is not able to be used as it does not support the Powerlink protocol that this integration relies on. It only supports EPROM Upload and Download and nothing more.
 - The Visonic 360R Alarm Panel is not fitted with an RS232 connection and cannot have a Powerlink3 fitted (this integration mimics the operation of the Visonic Powerlink Hardware), it is therefore not compatible with this HA Integration.
 - Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL. Most users with these 2 panel types only need to do this once, however a few users have found that they need to do this every time they restart the integration.
+- I take no responsibility for the security of your system, it is all your responsibility. The message data between this Integration and your panel is not encrypted or obfuscated in any way. When you arm, disarm and request the panel log file then the Panel User Code is embedded in the message data to your panel.
+
 
 # Supported Panel Functionality
 Multiple visonic alarm panels are supported and are integrated in to the same Home Assistant.
@@ -127,14 +129,14 @@ From a functionality view point, there isn't much difference between Standard Pl
 
 Currently, the integration tries to get to powerlink mode as follows:
 - For Powermax+ and Powermax Pro users the panel asks the integration to manually enroll. See further down on this page.
-- For all other panel types, the integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel.
+- For all other (supported) panel types, the integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel.
 
 ##### You can force it in to Standard mode.
-This Integration tries to connect in Powerlink mode by default, unless you set ```Force Standard``` in the configuration options.
+By default, when this Integration starts it exchanges a sequence of messages to and from the panel, and tries to eventually connect in Powerlink mode, unless you set ```Force Standard``` in the configuration options.
 
 If the Integration connects in Standard Plus or Powerlink mode then it automatically gets the user codes from the panel to arm and disarm.
 
-If the Integration connects in Standard mode then you must provide the user code to arm and disarm. You can either use ```Override Code``` in the HA configuration or manually enter it each time from the HA Frontend. Some panels allow arming without the user code. Note that to arm and disarm you must also set the configuration settings to permit this.
+If the Integration connects in Standard mode then you must provide the user code to arm and disarm. You can either use ```Override Code``` in the HA configuration or manually enter it each time from the HA Frontend. Some panels allow arming without the user code. Note that to arm and disarm you must also set the configuration settings to permit this i.e. ```Allow Remote Panel Arm``` and ```Allow Remote Panel Disarm```.
 
 Why would I want to force Standard Mode?  
 
@@ -150,7 +152,7 @@ You configure this integration from the Integrations page within Home Assistant.
 
 You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#configuration-settings).
 
-You can delete the integration from within HA and you then need to restart HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration, this is a combination of delete and create, it stops and restarts the integration with the same settings.
+You can delete the integration from within HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration, this is a combination of delete and create, it stops and restarts the integration with the same settings.
 
 You can edit some of the settings for the integration by selecting the "Configure" in the integration. Some of the settings are only used at startup and you cannot subsequently edit those.
 
@@ -158,16 +160,16 @@ Settings that are only used as part of creation are:
 - Configure the Connection Settings (Ethernet/USB)
 - Set the Panel Number (see Multiple Visonic Alarm Panels below)
 - Set the Language
+- Set the Exclude Sensor list (do not create Sensors in HA for these)
+- Set the Exclude X10 list (do not create Switches in HA for these)
+- Set the Download Code for the EPROM
 - Whether to Force Standard Mode
 - Whether the panel supports Auto Enroll (Powermax+ and some Powermax Pro users must leave this Unticked, all other Panels, please Tick this)
 - Whether to Synchronise Time with the host (where HA is running). This does not work with all panels.
-- Set the Download Code for the EPROM
-- Set the Exclude Sensor list (do not create Sensors in HA for these)
-- Set the Exclude X10 list (do not create Switches in HA for these)
 
-When you subsequently edit you can change the other settings.
+When you subsequently select "Configure" you can change all other settings (but not the above list).
 
-Note that the download code can usually be left at the default of 5650, some panel types use AAAA as the default panel code. On many panels you can set the download code, on my panel the menus are INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this integration.
+Note that the EPROM download code can usually be left empty, the Integration then uses the default value of 5650 but some panel types use AAAA as the panel code. On many panels you can set the download code using the panel menus, on my panel the menus are INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this integration.
 
 Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
 
