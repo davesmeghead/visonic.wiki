@@ -143,11 +143,11 @@ You may also want to read the guidance [here](https://github.com/DrJohnM61/poesp
 
 1. Connect the Grove2Dupont cable (Groove to female) to the POESP32 device
 1. Attach a network cable and place the M5Stack POESP32 device into the spare slot on the wall mount bracket, it is slightly too tigher but will just about fit 
-![wall mount](images/m5stack_image1.png){ width=50% }
+![wall mount](images/m5stack_image1.png)
 2. Connect the white, yellow and black Grove2Dupont connectors to the 3 pins on the alarm. Tuck the red cable out of the way (not needed) 
-![alarm connections](images/m5stack_image2.png){ width=50% }
+![alarm connections](images/m5stack_image2.png)
 3. You should end up with something like 
-![end result](images/m5stack_image3.png){ width=50% }
+![end result](images/m5stack_image3.png)
 4. Place the alarm back on the wall.
 
 Note: If you have an issue with the `Tamper Alarm` that won't go away, remove the power supply to the Alarm along with the battery connection and then re-attach the device to the wall ensure you hold the bottom of the alarm while you screw it back in to ensure it doesn't come back.
