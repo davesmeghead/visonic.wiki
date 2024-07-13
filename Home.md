@@ -3,14 +3,19 @@
 [buymeacoffee]: https://www.buymeacoffee.com/davesmeghead
 [buymeacoffee-shield]: https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png
 
+# This Wiki Represents the Status and Settings for the Dev Release.  
+### The Master Release Documentation is no longer supported (until the Dev becomes the Master !!)
+
 # Visonic Alarm Panel for Home Assistant
 
 A Custom Integration for Home Assistant
 
 # Introduction
-Visonic produce the Powermax and Powermaster alarm panel series.
+Visonic produce the PowerMax and PowerMaster Alarm Panel series.
 
-This Home Assistant Integration allows you to control the alarm panel (arm/disarm) and allows you to use the Visonic sensors and events (movement, door contact, ...) and X10 devices within Home Assistant.
+This Home Assistant Integration allows you to control the Alarm Panel (Arm/Disarm) and allows you to use the Visonic sensors and events (movement, door contact, ...) and X10 devices within Home Assistant.
+
+At the current time you cannot use the PowerLink Hardware Module at the same time as using this Home Assistant Integration. You cannot use the VisonicGo App with this Integration. However, this is currently under investigation.
 
 # Contents
 
@@ -48,57 +53,59 @@ And I have 2 cards in Lovelace, they look like this
 
 [[images/my_alarm_cards.png]]
 
-This last image shows a card in Home Assistant with a set of entities that have been created from attributes of the alarm panel entity "alarm_control_panel.visonic_alarm". This can be done using a templete as [here in HA](https://www.home-assistant.io/integrations/template/).
+This last image shows a card in Home Assistant with a set of entities that have been created from attributes of the alarm panel entity "alarm_control_panel.visonic_alarm". This can be done using a template as [here in HA](https://www.home-assistant.io/integrations/template/).
 
 # Supported Visonic Panels
 These are the supported Visonic Panel Types (including specific model information).
 
 |  <div style="width:160px">Panel Model</div> | Comment |
 |------------------------|---------|
-| Powermax               | This doesn't work with this Integration, it doesn't support a Powerlink Hardware Module.  |
-| Powermax+              | This will work but needs to be Manually Enrolled (please untick Auto Enroll Supported). |
-| Powermax Pro           | This will work but needs to be Manually Enrolled (please untick Auto Enroll Supported). |
+| Powermax               | *This Alarm Panel does not work with this Integration.* After extensive work, this Panel is not able to be used as it does not support the Powerlink protocol that this integration relies on. |
+| Powermax+              | This will work but needs to be Manually Enrolled. Note 1 |
+| Powermax Pro           | This will work but needs to be Manually Enrolled. Note 1 |
 | Powermax Complete      | This will work and will auto enroll. |
 | Powermax Pro Part      | This will work and will auto enroll. |
 | Powermax Complete Part | This will work and will auto enroll. |
 | PowerMax Express       | This will work and will auto enroll. |
-| Powermaster 10         | This will work and will auto enroll. Note 1 |
-| Powermaster 30         | This will work and will auto enroll. Note 1 |
-| Powermaster 33         | This will work and will auto enroll. Note 1 |
-| Powermaster 33         | This will work and will auto enroll. Note 1 |
-| Visonic 360r           | This doesn't work with this Integration. |
+| Powermaster 10         | This will work and will auto enroll. Note 2 |
+| Powermaster 30         | This will work and will auto enroll. Note 2 |
+| Powermaster 33         | This will work and will auto enroll. Note 2 |
+| Powermaster 33         | This will work and will auto enroll. Note 2 |
+| Powermaster 360        | This only works in Standard Plus Mode (see later) with this Integration. Notes 2 & 3. |
+| Powermaster 360R       | This only works in Standard Plus Mode (see later) with this Integration. Notes 2 & 3. |
 
-Note 1, you may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is disarmed.
+Note 1, Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by ```INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL```. Most users with these 2 panel types only need to do this once, however a few users have found that they need to do this every time they restart the integration.
 
-Please note that:
-- After extensive work, the original PowerMax Panel is not able to be used as it does not support the Powerlink protocol that this integration relies on. It only supports EPROM Upload and Download and nothing more.
-- The Visonic 360R Alarm Panel is not fitted with an RS232 connection and cannot have a Powerlink3 fitted (this integration mimics the operation of the Visonic Powerlink Hardware), it is therefore not compatible with this HA Integration.
-- Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL. Most users with these 2 panel types only need to do this once, however a few users have found that they need to do this every time they restart the integration.
-- I take no responsibility for the security of your system, it is all your responsibility. The message data between this Integration and your panel is not encrypted or obfuscated in any way. When you arm, disarm and request the panel log file then the Panel User Code is embedded in the message data to your panel.
+Note 2, you may need to disable the battery saver in your PIR sensors to get motion triggers when the alarm is Disarmed. When the PIRs are first installed they default to only sending their detections when the panel is Armed. If you also want to receive PIR detections when the panel is disarmed then change the “Disarm Activity” in panel device settings.
+This seems to be as follows in the panels menu and needs to be done for each PIR. ```installer mode > zones and devices > modify device > motion sensors > device settings > disarm activity > yes +0 seconds.```
+
+Note 3, Visonic Powermaster 360 and Visonic Powermaster 360R Alarm Panels have the PowerLink hardware built in to the Panel itself. As such, the best ```Emulation Mode``` that can be achieved to interact with Home Assistant is Standard Plus Mode (see later). However, there are limitations in capability: The only way to connect to the Panel is by using a USB cable to a PC (and maybe a Raspberry Pi). Also, Sensor trigger events from the Panel seem to take a long time.
+
+# One more thing before you go any further ...  Security
+I take no responsibility for the security of your system, it is all your responsibility. The message data between this Integration and your panel is not encrypted or obfuscated in any way. When you Arm, Disarm and request the panel log file then the Panel User Code is embedded in the message data to your panel.
 
 
 # Supported Panel Functionality
 Multiple visonic alarm panels are supported and are integrated in to the same Home Assistant.
+
 This Integration currently connects to each panel and it creates an:
-- HA Sensor for each alarm sensor
+- HA Binary Sensor for each alarm sensor
+- HA Select for each alarm sensor to provide Bypass/Armed selection
 - HA Switch for each X10 device
-- Alarm Panel integration Entity "alarm_control_panel.visonic_alarm" so you can look at the internal state values
-- "alarm_control_panel" badge so you can arm and disarm the alarm
+- Alarm Panel integration Entity so you can:
+  - Look at and use the internal state values
+  - Arm and Disarm the alarm
 - HA Service to arm/disarm the panel
 - HA Service to bypass/re-arm individual sensors
 - HA Service to retrieve the event log and save to an xml and/or a csv file
-- HA Event for several triggers from the panel to use in your Automations.
+- 3 HA Events for several triggers from the sensors and the panel to use in your Automations.
 
 ## What it doesn't do in Home Assistant
-- Partitions, it assumes a single partition.
-
-### PowerMaster PIRs
-When the PIRs are first installed they default to only sending their detections when the panel is armed. If you also want to send PIR detections when the panel is disarmed then change the “Disarm Activity” in panel device settings.
-This seems to be as follows in the panels menu and needs to be done for each PIR.
-installer mode > zones and devices > modify device > motion sensors > device settings > disarm activity > yes +0 seconds.
+- Partitions, it currently assumes a single partition for each Alarm Panel.
 
 # Installing the Software in to HA
 This section tells you how to install the software part of the Integration in to Home Assistant.
+For Hardware setup see [Hardware Setup](https://github.com/davesmeghead/visonic/wiki/Hardware-Setup).
 
 There are 2 ways to do this
 
@@ -108,43 +115,54 @@ There are 2 ways to do this
 With both of these ways of installation, please restart Home Assistant in order to include the integration in the integrations page.
 
 # The Visonic Integration
-This section looks at how you set up the integration within HA. By now you should have the hardware setup and the software for this integration installed. You also need to know which Connection Mode you want: Standard or Powerlink.
+This section looks at how you set up the integration within HA. By now you should have the hardware setup and the software for this integration installed. You also need to know which `Emulation Mode` you want to request: Minimal, Standard or Powerlink. Let's look at these as follows .....
 
+### The Different Emulation Modes
+There are different Emulation Modes used to connect to the Panel and each gives it's own advantages and disadvantages. One persons advantage is another persons disadvantage so there are configuration settings to support this.  Also, the highest level of interaction is with Powerlink Emulation Mode but that cannot always be achieved, read on to see why.
 
-### The Different Connection Modes
-There are different ways to connect to the Panel and each gives it's own advantages and disadvantages. One persons advantage is another persons disadvantage so there are configuration settings to support this.  Also, the highest level of interaction is with Powerlink Mode but that cannot always be achieved.
+You can request Minimal, Standard or Powerlink Emulation Mode when you create and set up this Integration in Home Assistant. If you request Powerlink and that cannot be achieved (for whatever reason) then Standard Plus Emulation Mode may be achieved, and if not that then Standard Emulation Mode. Note that you cannot request Standard Plus Emulation Mode.
+
+Just for ease of reading in the rest of this description, the word `Emulation` is omitted for brevity, but these are all Emulation Modes, 4 in total, 3 of which you can request in the Integration Configuration Settings.
+
+Some panels allow arming without the user code. If the Integration connects in Standard Plus or Powerlink Mode then it automatically gets the user codes from your Alarm Panel to arm and disarm, and you do not need to set them in Home Assistant (unless you want to). Note that to arm and disarm the Alarm Panel from Home Assistant you must also set the Configuration Settings to permit this i.e. ```Allow Remote Panel Arm``` and ```Allow Remote Panel Disarm```.
+
+##### Minimal Mode (data only sent to the Panel to obtain panel state)
+This is the most basic mode of operation. The Integration has minimal interaction with the Panel and does not allow any commands to be sent to the Panel such as Arm or Disarm. Not all information is available for the Sensors, critically the sensor type is missing so in Home Assistant it looks like a default binary sensor. In addition an Alarm Panel Entity is not created in Home Assistant. Instead a Home Assistant Sensor e.g. sensor.visonic_alarm is created to provide state information only. The EPROM data is not downloaded from the alarm panel and so no Alarm Panel user-codes are retrieved and stored within Home Assistant.
 
 ##### Standard Mode
-This is the basic mode where the alarm panel provides an indication of its state and the information about the sensors and X10 devices. However, not all information is available for the Sensors, critically the sensor type is missing. You can arm and disarm the panel by either setting the ```Override Code``` in the HA configuration or by entering the code each time manually from the HA Frontend. The EPROM data is not downloaded from the alarm panel.
+This is the basic mode where the alarm panel provides an indication of its state and the information about the sensors and X10 devices. However, not all information is available for the Sensors, again the sensor type is missing. You can arm and disarm the panel by either setting the Panel Code in the Alarm Panel Entity that is created or by entering the code each time manually from the HA Frontend. The EPROM data is not downloaded from the alarm panel and so no Alarm Panel user-codes are retrieved and stored within Home Assistant.
 
 ##### Standard Plus Mode
-As per Standard mode, but in addition the EPROM data has been obtained from the panel. This provides more detailed information about the sensors and X10 devices and it also provides the user code for the panel. You can arm and disarm the panel without entering any user code as the HA Integration already knows it. You do not need to use the ```Override Code``` in the HA configuration although there are times when it might be useful. Standard Plus is achieved when trying to get to Powerlink Mode but the alarm panel refuses in some way.
+You cannot request this Mode, the Integration is in this Mode when Powerlink Mode was requested but cannot be achieved (as described above). Standard Plus is achieved when trying to get to Powerlink Mode but the alarm panel refuses in some way.
+The functionality is as per Standard Mode, but in addition the EPROM data has been obtained from the panel. This provides more detailed information about the sensors and X10 devices and it also provides the user-code for the panel. You can arm and disarm the panel without entering any user code as the HA Integration already knows it.
 
 ##### Powerlink Mode
-From a functionality view point, there isn't much difference between Standard Plus and Powerlink. Powerlink Mode provides:
+From a Home Assistant functionality view point, there isn't much difference between Standard Plus and Powerlink Modes. Powerlink Mode provides:
 - All the things from Standard Plus Mode
-- More informative panel status messages from the panel, including the external siren status.
+- More informative Panel status messages from the panel, including the external siren status.
 - The interaction with the panel is more robust with continual "Powerlink Alive" messages from the Panel.
 - The Panel recognises that it has an external device attached to it and therefore attempts to maintain the connection / interaction with message retries.
 
-Currently, the integration tries to get to powerlink mode as follows:
+When Powerlink Mode is requested then the Integration:
+- First attempts to download the EPROM data from the Panel,
+  - If this fails (after retries) then the Integration enters and remains in `Standard Mode`.
+- If EPROM data is retrieved from the Panel, the Integration then tries to interact with the Panel using the special Powerlink messages.
+  - If this fails then the Integration enters and remains in `Standard Plus Mode`.
+- If it succeeds then the Integration enters `Powerlink Mode`.
+  - If the Integration has any interruptions in these Powerlink messages then it may enter a Problem state and revert back to `Standard Plus Mode` whilst it re-establishes the Powerlink messages with the Panel.
+
+Currently, the integration tries to get to Powerlink Mode as follows:
 - For Powermax+ and Powermax Pro users the panel asks the integration to manually enroll. See further down on this page.
 - For all other (supported) panel types, the integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enroll powerlink with the panel.
+- Remember that Powerlink Mode is not possible with 360 and 360R Panels. However, if Powerlink Mode is requested then Standard Plus may still be achieved.
 
-##### You can force it in to Standard mode.
-By default, when this Integration starts it exchanges a sequence of messages to and from the panel, and tries to eventually connect in Powerlink mode, unless you set ```Force Standard``` in the configuration options.
-
-If the Integration connects in Standard Plus or Powerlink mode then it automatically gets the user codes from the panel to arm and disarm.
-
-If the Integration connects in Standard mode then you must provide the user code to arm and disarm. You can either use ```Override Code``` in the HA configuration or manually enter it each time from the HA Frontend. Some panels allow arming without the user code. Note that to arm and disarm you must also set the configuration settings to permit this i.e. ```Allow Remote Panel Arm``` and ```Allow Remote Panel Disarm```.
-
-Why would I want to force Standard Mode?  
+##### Why would I want to use Minimal or Standard Mode?  
 
 It all comes down to trust and security versus flexibility.  Do you trust your home network and the HA connection to it?
-- For those that have no trust then force Standard Mode and disable remote arm and disarm through this Integration. You will see the status of your panel sensors but you will not be able to interact with your panel.
-- For those that have some trust but not too much, then force Standard Mode and enable remote arm and disarm through this Integration (you're presented with a keypad). Perhaps just enable remote arm but not disarm in the configuration options.
-- For those that have a bit more trust, then force Standard Mode, enable remote arm and disarm through this Integration and set the ```Override Code``` in your configuration (no keypad needed).
-- For those that have full trust, get the connection to at least Standard Plus (but hopefully Powerlink) and enable remote arm and disarm through this Integration (no need to set the ```Override Code``` in your configuration and no keypad needed).
+- For those that have no trust then use Minimal or Standard and disable remote arm and disarm through this Integration. You will see the status of your panel sensors but you will not be able to interact with your panel.
+- For those that have some trust but not too much, then use Standard Mode and enable remote arm and disarm through this Integration (you're presented with a keypad in Home Assistant). Perhaps just enable remote arm but not disarm in the configuration options.
+- For those that have a bit more trust then use Standard Mode, enable remote arm and disarm through this Integration and set your User Code in the Alarm Panel Entity within Home Assistant (no keypad needed).
+- For those that have full trust, request Powerlink Mode, get the emulation connection to at least Standard Plus (but hopefully Powerlink) and enable remote arm and disarm through this Integration (no need to set your User Code in the Alarm Panel Entity within Home Assistant and no keypad needed).
 
 ### Integration Creation, Modification and Deletion from within Home Assistant
 
@@ -152,49 +170,46 @@ You configure this integration from the Integrations page within Home Assistant.
 
 You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#configuration-settings).
 
-You can delete the integration from within HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend. You can also Reload the integration, this is a combination of delete and create, it stops and restarts the integration with the same settings.
+You can delete the integration from within HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend (lots of "Entity Not Found"). You can also Reload the integration, this is a combination of delete and create, it stops and restarts the integration with the same settings.
 
-You can edit some of the settings for the integration by selecting the "Configure" in the integration. Some of the settings are only used at startup and you cannot subsequently edit those.
+You can edit some of the settings for the Integration by selecting the "Configure" in the Home Assistant Integration Page. Some of the settings are only used at Creation and you cannot subsequently edit those.
 
-Settings that are only used as part of creation are:
+Settings that are only used as part of Creation are:
 - Configure the Connection Settings (Ethernet/USB)
 - Set the Panel Number (see Multiple Visonic Alarm Panels below)
-- Set the Language
+- Set the Language of Panel Derived Data
 - Set the Exclude Sensor list (do not create Sensors in HA for these)
 - Set the Exclude X10 list (do not create Switches in HA for these)
 - Set the Download Code for the EPROM
-- Whether to Force Standard Mode
-- Whether the panel supports Auto Enroll (Powermax+ and some Powermax Pro users must leave this Unticked, all other Panels, please Tick this)
-- Whether to Synchronise Time with the host (where HA is running). This does not work with all panels.
+- Set the Panel Emulation Mode (Minimal, Standard or Powerlink Emulation Mode)
+- Whether to show the full set of Attributes in the Alarm Panel Entity
 
-When you subsequently select "Configure" you can change all other settings (but not the above list).
+When you subsequently select "Configure" you can edit and change all other settings (but not the above list).
 
-Note that the EPROM download code can usually be left empty, the Integration then uses the default value of 5650 but some panel types use AAAA as the panel code. On many panels you can set the download code using the panel menus, on my panel the menus are INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this integration.
-
-Specifically for PowerMaster users, by default it does not ask you for the experimental B0 settings. If you have a PowerMaster panel and want to use this you can edit an existing integration that is in Powerlink mode and the settings will be there to set/change.
+Note that the EPROM download code can usually be left empty, the Integration then uses the default value of 5650 and/or AAAA as the panel code. On many panels you can set the download code using the panel menus, for example on a PowerMax Pro Part panel the menus are ```INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE```.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this Integration.
 
 
 ### Multiple Visonic Alarm Panels
 The Integration supports multiple Alarm Panels, simply configure each panel from the Integration page within Home Assistant.
 
-In the configuration, when you first set up each Panel Integration, you set the Panel Number. The Panel Number must be unique (across all panels) otherwise Home Assistant gets confused and starts naming Entities incorrectly.  Because of this, during the start-up of Home Assistant or after you set-up a new Panel, if the Integration detects a Panel Number that has already been used it will not set up the Panel (and fail to set up the Integration). If this occurs then you will need to delete the Integration (just for that Panel) and set up the Panel again.
+In the configuration, when you first set up each Panel Integration, you set the Panel Number. The Panel Number must be unique (across all panels) otherwise Home Assistant gets confused and starts naming Entities incorrectly.  Because of this, during the start-up of Home Assistant or after you set-up a new Panel, if the Integration detects a Panel Number that has already been used it will not set up the Panel (and fail to set up the Integration). If this occurs then you may need to delete the Integration (just for that Panel) and set up the Panel again.
 
 Panel and Entity Numbering:
 - Panel 0 creates Entities without a "px" in their names where x is the panel number, for example "binary_sensor.visonic_z01"
-- Panel 2 would create Entities with "px", in the case of panel 2 for example "binary_sensor.visonic_p2_z01"
+- Other Panels include the panel number in the Entity names e.g. Panel 2 would create Entities with "p2" i.e. "binary_sensor.visonic_p2_z01"
 
-All panels use a common set of Services and Events within Home Assistant (each panel does not have dedicated Services and Events). All Services and Events include a "panel" attribute that is an Integer.
-This panel attribute is what you have set when you created the Panel. The panel attribute defaults to 0 so remains backwards compatible, if you do not set it for the Services then the Integration uses 0.
+All panels use a common set of Events within Home Assistant. All Events include a "panel" attribute that is an Integer.  This panel attribute is what you have set when you created the Panel.
 
 
-### Achieving PowerLink Mode
-For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you are forcing the integration to remain in Standard Mode then it should achieve Powerlink Mode.
+### Achieving PowerLink Mode by Manually Enrolling
+For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you have requested the integration is to remain in Minimal or Standard Mode then it should achieve Powerlink Mode.
+
 For users that have a Powermax+ or a Powermax Pro panel then you will need to manually enroll the panel to achieve Powerlink Mode:
 - Start the integration in Home Assistant
 - Watch the panel (or the panel status in HA) and you should see it downloading the EPROM from the panel, this normally takes a minute or two.
-- Once it has completed downloading the EPROM from the panel, enter installer mode on the panel then INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL
-- This tells the panel to send an enrollment message to the integration which then tries to enroll with the panel.  If successful, after a few more minutes you should see the mode in HA go to Powerlink.
-- You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm".  Look for the attribute "Panel Mode:".
+- Once it has completed downloading the EPROM from the panel, enter installer mode on the panel then ```INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL```
+- This tells the panel to send an enrollment message to the integration which then tries to enroll with the panel.  If successful, after a few more minutes you should see the Mode in HA go to Powerlink.
+- You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm" (for panel 0).  Look for the attribute "Panel Mode:".
 - You should only need to do this once. The first time after you install the hardware you need to do this on your panel (and occasionally after that when you restart Home Assistant and it stops working)
 
 ### Configuration Settings
@@ -203,108 +218,50 @@ The complete list of configuration settings are defined below with their default
 
 Within the Integration, No / Yes values are tick boxes. The first column indicates "*" when that setting is only used for the Creation of the integration. All other settings can be modified from within the HA integration "Configure".
 
+Also please remember:
+1. You do not need to use the Master or Normal Installer Codes from your panel with this Integration, please keep that a secret.
+2. Only 1 Home Assistant Notification will be generated at a time, you must "Dismiss" it before you may get future notifications.
 
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
 |-|----------------------------|  :---:  |-------------|----------------|
-|*| Language                   | EN      | Set the Language. EN for English, NL for Dutch or FR for French. | EN, NL or FR |
 |*| Panel | 0 | This Integration supports multiple panels | 0, 1, 2 etc |
-|*| Force Standard | No | Do not attempt to connect in Powerlink Mode, establish a Standard Mode connection only. | No / Yes |
-|*| Auto Enroll Supported | Yes | Determine the ability for this Integration to auto-enroll prior to the panel type being known. Powermax+ and some Powermax Pro panels cannot auto enroll, those users need to set this to No. | No / Yes |
-|*| Synchronise Time | Yes | Attempt to synchronise the time between the device you run HA on and the alarm panel. This does not work with all panels. | No / Yes |
-|*| Download Code | 5650  | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. AAAA is also a known Download Code that may work if 5650 doesn't | 4 digits |
+|*| Language                   | EN      | Set the Language. EN for English, NL for Dutch or FR for French. | EN, NL or FR |
 |*| Exclude Sensor List | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
 |*| Exclude X10 List | | A comma separated list of X10 devices to exclude e.g to exclude devices X02 and X03 then use 2,3. For PGM use 0 in the list. | 0,1,2 ... ,15 |
-| | Motion Off Delay Time | 120 | The time to keep the zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
-| | Allow Remote Panel Arm | No | Determines whether the panel can be Armed from within HA. | No / Yes |
-| | Allow Remote Panel Disarm | No | Determines whether the panel can be Disarmed from within HA. | No / Yes |
-| | Override Code         | | This is a 4 digit code that is used to arm, disarm, bypass and get the log, and allows you to override the code. See notes 1 and 2 below | 4 digits or 0 |
+|*| Emulation Mode | Powerlink | Request the Mode to connect to the Panel. `Note 1` | Powerlink, Standard or Minimal |
+|*| Download Code |    | This is the 4 digit code used to download the EPROM and to Enroll for Powerlink. Leave this setting empty to see if the internal default codes work (internal codes are 5650 and AAAA) unless you have set the Download Code in the Panel Settings. | 4 digits |
+|*| Show EEPROM Data | No | Whether to add the Panel details as Attributes of the Alarm Panel Entity in Home Assistant. | No / Yes |
+| | Motion/Camera Off delay time | 120 | The delay time to keep the Motion/Camera zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
+| | Magnet/Wired closed delay time | 5 | The delay time to keep the Magnet/Wired zone Open after it is triggered. There will not be another change for that sensor within this time period. | Integer Seconds |
+| | Smoke/Fire off delay time | 120 | The delay time to keep the Emergency zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. This is used for all other sensors such as Sound, Flood, Gas etc | Integer Seconds |
+| | List of Triggers for Siren  | Intruder | A list of reasons that the siren is sounding, you set this as this information is not obtained from the panel. | `Note 2` |
+| | List of Sensor Changes to send an Event  |  | A list of reasons to create an Event from a Sensor change. |  |
+| | List of Triggers for HA Notification  | "Connection Problems", "Siren Sounding" | A list of reasons to create a Notification in the Frontend of Home Assistant. | `Note 3` |
 | | Attempts to Try to Connect  | 1 | This is the number of attempts the integration will try to (re)connect to the panel. If this is set to 0 then the Integration will try to connect once on initial startup but never again (following any disconnection). | 0 to 1000 |
 | | Delay Between Attempts | 90 | This is the period, in seconds, between connection retries. This is only used when "Attempts to Try to Connect" is 2 or more.  | 5 to 1000 |
-| | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode/keypad. See note 2 below. | No / Yes |
-| | Force use of a Keypad | No | Display the numeric keypad to force the user to enter the correct code. See note 2 below. | No / Yes |
-| | Arm Away Instant | No | If set to Yes then arm away instant is used instead of a normal arm away. See Note 5 below. | No / Yes |
-| | Arm Home Instant | No | If set to Yes then arm home instant is used instead of a normal arm home. See Note 5 below. | No / Yes |
-| | Allow Sensor Bypass | No | If set to Yes then allow individual sensors to be bypassed (using the HA service) | No / Yes |
-| | List of Trigger for Siren  | Intruder | A list of reasons that the siren is sounding, you set this as this information is not obtained from the panel. | See Note 6 |
-| | List of Trigger for HA Notification  | See Note 7 | A list of reasons to create a Notification in the Frontend of Home Assistant. | See Note 7 |
+| | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode/keypad. `Note 7` | No / Yes |
+| | Force use of a Keypad | No | Display the numeric keypad to force the user to enter the correct code. `Note 7` | No / Yes |
+| | Arm Away Instant | No | If set to Yes then arm away instant is used instead of a normal arm away. `Note 5` | No / Yes |
+| | Arm Home Instant | No | If set to Yes then arm home instant is used instead of a normal arm home. `Note 5` | No / Yes |
+| | Allow Remote Panel Arm | No | Determines whether the panel can be Armed from within HA. | No / Yes |
+| | Allow Remote Panel Disarm | No | Determines whether the panel can be Disarmed from within HA. | No / Yes |
+| | Allow Sensor Bypass | No | If set to Yes then allow individual sensors to be bypassed (using the HA Select Entities and the Bypass Service) | No / Yes |
 | | Panel Log Entry Event | No | Generate an event within HA for each panel log entry (potentially hundreds). | No / Yes |
-| | Panel Log XML Filename |  | If this is set to something other than an empty string, create an xml file with the content of the panel event log using an xml template (Note 3 and 4) | '' or 'validpath/filename.xml' |
-| | Panel Log CSV Filename |  | If this is set to something other than an empty string, create a csv file with the content of the panel event log (Note 4) | '' or 'validpath/filename.csv' |
-| | Panel Log CSV Add Title Row | No | If creating a csv file, then do or do not include a title row at the top | No / Yes |
 | | Panel Log Completion Event | No | Generate an event within HA at the end of the log retrieval. As this could take tens of seconds, this HA Event marks the end. | No / Yes |
 | | Panel Log Reverse Order | No | Reverse the order of the entries in the saved file(s) | No / Yes |
+| | Panel Log CSV Add Title Row | No | If creating a csv file, then do or do not include a title row at the top | No / Yes |
+| | Panel Log XML Filename |  | If this is set to something other than an empty string, create an xml file with the content of the panel event log using an xml template (`Notes 4 and 6`) | '' or 'validpath/filename.xml' |
+| | Panel Log CSV Filename |  | If this is set to something other than an empty string, create a csv file with the content of the panel event log (`Note 4`) | '' or 'validpath/filename.csv' |
 | | Panel Log Max Entries | 10000 | Retrieve at most this number of log entries. For example, set this to 1 to get the most recent, etc... | Integer |
 
-Note 1: The use of this depends on how secure you make your system and how much you trust it.
+###### Note 1
+The use of the requested Mode depends on how secure you make your system and how much you trust it.
 
-Note 2: This note defines the combinations of the 3 parameters: ```Force use of a Keypad```, ```Arm Without User Code``` and ```Override Code``` (assuming a valid 4 digit code).  In addition, the effect of these parameters is also influenced by the Panel Mode (Standard, Standard Plus or Powerlink) and the current Panel State (Disarmed or Armed).
+###### Note 2
+The complete list of reasons that the siren may be sounding are ```"Intruder", "Tamper", "Fire", "Emergency", "Gas", "Flood", "X10", "Panic"```. However, the Panel does not provide a direct indication that the external siren is sounding. Powerlink and Standard Plus Mode provide a more reliable and timely indication than Standard Mode but all methods need a combination of values from the panel. I’ve found that in Standard mode, the Panel is lazy in passing across these values.
 
-For the ```Override Code```
-- Set it to 0 when not in use, this represents "No" in the tables below
-- The GUI will only allow numbers from 0 to 9999, if your override/user code starts with zero(s) then just miss them out i.e. enter 34 for code 0034
-
-With reference to the 2 tables below, the first 4 columns constitute the input parameters to determine whether to show the keypad in the HA Frontend and what code to send to the panel.
-
-The 3 output columns indicate:
-- Is Keypad Shown : This indicates when the Keypad is show in the HA Frontend
-- Code sent to Panel : This indicates the actual 4 digit code that is sent to the Alarm Panel. "User code 1" is the first user code in your panel as obtained from the panels EPROM.
-- Extras : Where the Extra column has an A, some panels will arm with any 4 digit user code, including 0000.
-
-The function of ```Arm Without User Code``` has a slightly different meaning depending on the Panel Mode (Standard, Standard Plus or Powerlink).
-
-In the "Panel State", remember that it is the current panel state i.e. Disarmed means what you see to arm the panel.
-
-
-*For Standard Mode*
-
-| Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Override Code Valid</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
-|  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
-|  Disarmed |  Yes  |   -   |   -   |  No   | '0000'      |   A   |
-|  Disarmed |  No   |  No   |  No   |  Yes  | Keypad      |   A   |
-|  Disarmed |  No   |  No   |  Yes  |  No   | Override    |   A   |
-|  Disarmed |  No   |  Yes  |  No   |  Yes  | Keypad      |   A   |
-|  Disarmed |  No   |  Yes  |  Yes  |  No   | Override    |   A   |
-|  Armed    |  -    |  No   |  No   |  Yes  | Keypad      |
-|  Armed    |  -    |  No   |  Yes  |  No   | Override    |
-|  Armed    |  -    |  Yes  |   -   |  Yes  | Keypad      |   A   |
-
-Note that when ```Arm Without User Code``` is used in Standard Mode:
-- It is only used when the panel is Disarmed (in order to arm the Panel) and
-- If you set ```Arm Without User Code``` then the other 2 settings are only use for Disarming the Panel, to Arm the Panel the code '0000' is always used.
-- Remember that most panels do not support its use in Standard Mode.
-
-To summarise the use of the ```Force use of a Keypad``` and ```Override Code``` settings (when ```Arm Without User Code``` is "No"):
-- When both are "No" then the keypad is shown to arm and disarm the panel
-- When one is set and the other is not, then it uses whichever is enabled to arm and disarm the panel
-- When both are "Yes" and when the panel is disarmed, the Override code is used to arm the panel
-- When both are "Yes" and when the panel is armed, the keypad is shown to disarm the panel
-
-*For Standard Plus and Powerlink Modes*
-
-| Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Override Code Valid</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
-|  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
-|    Any    |  -    |  No   |  No   |  No   | User code 1 |
-|    Any    |  -    |  No   |  Yes  |  No   | Override    |   A   |
-|  Armed    |  -    |  Yes  |  -    |  Yes  | Keypad      |   A   |
-|  Disarmed |  No   |  Yes  |  -    |  Yes  | Keypad      |   A   |
-|  Disarmed |  Yes  |  Yes  |  No   |  No   | User code 1 |
-|  Disarmed |  Yes  |  Yes  |  Yes  |  No   | Override    |   A   |
-
-Note that when ```Arm Without User Code``` is used in Standard Plus and Powerlink Modes:
-- It is only used when the panel is Disarmed (in order to arm the Panel) and
-- If you set ```Arm Without User Code``` and ```Force use of a Keypad``` then it can be used to send the Override or Usercode Code to Arm the Panel but force the user to use the keypad to Disarm the Panel.
-- This can be used for all panel types as it is used inside the Integration itself
-- If your panel supports arming the panel without a code then setting just ```Force use of a Keypad``` will give strange results. It will show a keypad to arm the panel but you can use any code on the keypad and it works. You may as well set both ```Arm Without User Code``` and ```Force use of a Keypad```
-
-Note 3: This creates an xml file from an xml jinja2 template defined in a file called 'visonic_template.xml'. There is an example 'visonic_template.xml' file with this Custom Integration BUT it will not find that file (Home Assistant discourage user defined file settings in the custom components directories) so please copy it to one of the valid directories and alter if you wish to. The Integration uses the following directory locations to find the file, in order: ./templates, ./xml, ./www, '.'   (where '.' is your configuration directory). The dictionary variables ```entries```  ```total``` and ```available``` are passed in to the jinja2 xml file for processing. Take a look at the example file and you should see what I mean.
-
-Note 4: Be careful with the filename path, especially putting a leading "/". By default, if you do not specify a path, the file is created in your configuration directory.
-
-Note 5: Arming Instant has an exit delay as normal but does not have an entry delay. Once armed, any detection will trigger an immediate alarm. Arm home instant is the most useful for me when setting an alarm overnight.
-
-Note 6: The complete list of reasons that the siren may be sounding are ```"Intruder", "Tamper", "Fire", "Emergency", "Gas", "Flood", "X10", "Panic"```. Just to be clear, the Panel does not provide a direct indication that the external siren is sounding. Powerlink and Standard Plus Mode provide a more reliable and timely indication than Standard Mode but all methods need a combination of values from the panel. I’ve found that in Standard mode, the Panel is lazy in passing me the values.
-
-Note 7: The complete list of reasons to create a Notification in the Home Assistant Frontend are:
+###### Note 3
+The complete list of reasons to create a Notification in the Home Assistant Frontend are:
 - Siren Sounding : The Siren is Sounding i.e. the Main Alarm has been Triggered
 - Panel Tamper : The Main Alarm Panel Tamper has been Triggered
 - Panel System Reset : The Panel has undergone a System Reset i.e. Enter and then Exit Installer mode on the Panel
@@ -317,34 +274,81 @@ Note 7: The complete list of reasons to create a Notification in the Home Assist
 
 The default settings are: Connection Problems and Siren Sounding
 
-Further Notes:
-1. You do not need to use the Master Installer Code from your panel with this integration, please keep that a secret.
-2. Only 1 Home Assistant Notification will be generated at a time, you must "Dismiss" it before you may get future notifications.
+###### Note 4
+Be careful with the filename path, especially putting a leading "/". By default, if you do not specify a path, the file is created in your configuration directory.
+
+###### Note 5
+Arming Instant has an exit delay as normal but does not have an entry delay. Once armed, any detection will trigger an immediate alarm. Arm home instant is the most useful for me when setting an alarm overnight.
+
+###### Note 6
+This creates an xml file from an xml jinja2 template defined in a file called 'visonic_template.xml'. There is an example 'visonic_template.xml' file with this Custom Integration BUT it will not find that file (Home Assistant discourage user defined file settings in the custom components directories) so please copy it to one of the valid directories and alter if you wish to. The Integration uses the following directory locations to find the file, in order: ./templates, ./xml, ./www, '.'   (where '.' is your configuration directory). The dictionary variables ```entries```  ```total``` and ```available``` are passed in to the jinja2 xml file for processing. Take a look at the example file and you should see what I mean.
+
+###### Note 7
+This note defines the combinations of the 2 parameters: ```Force use of a Keypad```, ```Arm Without User Code``` and the setting of the Usercode in the Alarm Panel Entity itself.  In addition, the effect of these parameters is also influenced by the Panel Mode (Standard, Standard Plus or Powerlink) and the current Panel State (Disarmed or Armed). Also remember that Minimal Mode does not allow any of these settings.
+
+With reference to the 2 tables below, the first 4 columns constitute the input parameters to determine whether to show the keypad in the HA Frontend and what code to send to the panel.
+
+The 3 output columns indicate:
+- Is Keypad Shown : This indicates when the Keypad is show in the HA Frontend
+- Code sent to Panel : This indicates the actual 4 digit code that is sent to the Alarm Panel. "User code 1" is the first user code in your panel as obtained from the panels EPROM.
+- Extras : Where the Extra column has an A, some panels will arm with any 4 digit user code, including 0000.
+
+The function of ```Arm Without User Code``` has a slightly different meaning depending on the Panel Mode (Standard, Standard Plus or Powerlink).
+
+In the "Panel State", remember that it is the current panel state i.e. Disarmed means what you see to arm the panel.
+
+*For Standard Mode*
+
+Note that when ```Arm Without User Code``` is used in Standard Mode, it is only used when the panel is Disarmed (in order to arm the Panel).
+
+| Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Usercode Set in Panel Entity</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
+|  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
+|  Disarmed |  Yes  |   -   |   -   |  No   | '0000'      |   A   |
+|  Disarmed |  No   |  No   |  No   |  Yes  | Keypad      |   A   |
+|  Disarmed |  No   |  No   |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
+|  Disarmed |  No   |  Yes  |  No   |  Yes  | Keypad      |   A   |
+|  Disarmed |  No   |  Yes  |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
+|  Armed    |  -    |  No   |  No   |  Yes  | Keypad      |
+|  Armed    |  -    |  No   |  Yes  |  No   | Usercode Set in Panel Entity    |
+|  Armed    |  -    |  Yes  |   -   |  Yes  | Keypad      |   A   |
+
+
+*For Standard Plus and Powerlink Modes*
+
+| Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Usercode Set in Panel Entity</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
+|  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
+|    Any    |  -    |  No   |  No   |  No   | User code 1 |
+|    Any    |  -    |  No   |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
+|  Armed    |  -    |  Yes  |  -    |  Yes  | Keypad      |   A   |
+|  Disarmed |  No   |  Yes  |  -    |  Yes  | Keypad      |   A   |
+|  Disarmed |  Yes  |  Yes  |  No   |  No   | User code 1 |
+|  Disarmed |  Yes  |  Yes  |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
 
 
 ### The Download Code setting
-To connect in Standard Plus and Powerlink mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe), but you can override it in the configuration when creating the integration.
+To connect in Standard Plus and Powerlink Mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe).
 
-The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try deleting and recreating the integration and overriding the download code to "AAAA".
+The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try overriding the download code to something other than 5650 or AAAA.
 
-In addition, some panels allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting the default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
-
+Some Panel Models allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting the default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
 
 ### The Start Up Sequence of the Integration
 The Integration attempts to connect to the Panel using the configured mechanism (Ethernet, USB or RS232).
 
 ##### The Achieved Panel Mode
 
-- At Integration start, it checks the ```Force Standard``` user setting. If set it goes directly to Standard Mode and stays there.
-- If ```Force Standard``` is not set then it tries to Download the EPROM data from the panel.
+- At Integration start, the `Emulation Mode` user setting is examined.
+    - If set to Standard Mode it goes directly to Standard Mode and stays there.
+    - If set to Minimal Mode it goes directly to Minimal Mode and stays there.
+- If `Emulation Mode` is set to Powerlink Mode then it tries to Download the EPROM data from the panel.
     - If this fails immediately then it keeps retrying every 4 minutes.
     - If it fails part way through the download there is something more seriously wrong and it goes to Standard Mode and stays there.
-    - The Download step itself takes about 40 seconds on my panel,
-- When EPROM Download succeeds is goes to Standard Plus mode.
+    - The Download step itself takes between 10 to 50 seconds, depending on the Panel Type
+- When EPROM Download succeeds is goes to Standard Plus Mode.
     - I get Standard Plus Mode within a minute or so of starting HA.
     - I expect that most people will be happy to get it to Standard Plus mode.
-- If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enroll (in your control panel menu)
-- Otherwise it then starts trying to Auto Enroll as a Powerlink device,
+- If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enroll (in your control panel menu). Your Panel then asks the Integration to Enroll which it should do
+- For other Panels the Integration then starts trying to Auto Enroll with the Alarm Panel as a Powerlink device,
     - Trying every 4 minutes.
     - It can't try too often as the panel just blocks the communication, thinking that it's an attack I think, so 4 minutes seems OK
     - I usually get Powerlink Mode within 2 minutes of starting HA
@@ -356,45 +360,43 @@ This section describes the sequence of connecting to the panel and what happens 
 
 The Integration always tries to connect when it is first started (or reloaded from within Home Assistant).  The number of times the integration will attempt a connection / reconnection and the time interval between attempts is set in the configuration for this integration. Note that the configured number of attempts can be set to 0 in which case the connection will be attempted once on initial startup but never again, even after a disconnection.
 
-There are mechanisms in the integration that trigger a reconnection:
-  - Too many CRC Errors in the received data and within a defined timeframe
-  - Sometimes the panel just repeatedly sends out the same packet, if this occurs for 10000 packets in a row
-  - The external physical connection is terminated (i.e. disconnected altogether such as a wifi router reboot).
+The most common cause of disconnections is when this occurs in the log file:
 
-The most common cause of this last reconnection is when this occurs in the log file:
+`ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.`
 
-```ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.```
+In this case it is usually when the external physical connection is terminated (i.e. disconnected altogether such as a wifi router reboot).  If you see this in the log file then I can't help you as it is something going wrong in your setup.
 
 ##### Connection Progress and Connection Attempt Indications
 
-Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the HA Event, defined in the Panel and Sensor HA Events Section, to explain the difference between `condition`=0 and `condition`=10:
-- `condition`=0 is to do with the (physical and logical) connection between the system on which you run Home Assistant and the alarm panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the `state` is:
+Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the Home Assistant Event, defined in the Panel and Sensor HA Events Section, to explain the difference between `action` = "connection" and `action` = "nopaneldata":
+- `action` = "connection" is to do with the <u>physical and logical connection</u> between the system on which you run Home Assistant and the Alarm Panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the `state` is:
   * "disconnected" when a break in the connection has occurred, `reason` is set to:
     * "crcerror" when there have been too many crc errors in the received data
     * "samepacketerror" when the panel sends too many of the same packet in the same sequence
     * "termination" when the external physical connection is terminated
   * "connected" when everything is OK and
   * "failedattempt" when an attempt has been made to connect but that failed (with an attempt counter). The number of attempts can be set in the configuration settings for this integration.
-- `condition`=10 is to do with the <u>receipt of data</u> from the panel.  Once `condition`=0 is "connected" the integration will interact with the panel. The `state` is
-  * "neverconnected" when, following a successful connection (`condition`=0), no data has been received at all for over 30 seconds, and
-  * "disconnected" when data has been received previously but not for the past 4 minutes (and `condition`=0, state is "connected" as the Operating System believes that there is still a valid connection to the panel).
+- `action` = "nopaneldata" is to do with the <u>receipt of data</u> from the panel.  Once `action` = "connection" is "connected" the integration will interact with the panel. The `state` is
+  * "neverconnected" when, following a successful connection (`action` = "connection"), no data has been received at all for over 30 seconds, and
+  * "disconnected" when data has been received previously but not for the past 4 minutes (and `action` = "connection", state is "connected" as the Operating System believes that there is still a valid connection to the panel).
 
-So the sequence is, after starting HA with a successful connection i.e. `condition`=0 and `state`="connected":
-- If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (`condition`=10, `state`="neverconnected").
-- If the panel and integration initially communicate and some time later (minutes, hours, days, weeks), after the integration has not received data for 4 minutes then it stops and sends the HA event (`condition`=10, `state`="disconnected").
+So the sequence is, after starting HA with a successful connection i.e. `action` = "connection" and `state`="connected":
+- If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (`action` = "nopaneldata", `state`="neverconnected").
+- If the panel and integration initially communicate and some time later (minutes, hours, days, weeks), after the integration has not received data for 4 minutes then it stops and sends the HA event (`action` = "nopaneldata", `state`="disconnected").
     * For some messages to the panel (that explicitly expect a reply from the panel), within that 4 minutes it does try other things like re-sending the message. It also sends a 'restore' message to the panel to trigger it to send back its status. So there are mechanisms within that 4 minutes to try to get the panel to respond.
     * But after 4 minutes if all of these have not worked then it sends the HA Event and it is up to you to create an HA Automation to decide what to do, which could be to send you an email or to restart the integration.
-- For `condition`=10, the integration does not restart itself (it will stop in a dormant state and not reconnect) as:
+- For `action` = "nopaneldata", the integration does not restart itself (it will stop in a dormant state and not reconnect) as:
    * Some users were having issues where it restarts a lot and they wanted to decide what to do
-   * The physical connection between HA and the panel looks OK, so I assume it's a panel problem
+   * The physical connection between HA and the panel looks OK, so the Integration assumes that it's a panel problem
 
 # Home Assistant device_class
-In Standard Plus & Powerlink Modes, I try to set the device class correctly by default however I don't know if a particular perimeter sensor "magnet" is on a door or window for example. By default I set all:
+In Standard Plus & Powerlink Modes the Integration tries to set the device class correctly by default.
+However, the Integration doesn't know if a particular perimeter sensor "magnet" is on a door or window for example. By default the Integration sets all:
 - "PIRs" to device_class "motion"
 - "magnet" to device_class "window"
 - "wired" to device_class "door"
 
-You can change this in your customize configuration file `customize.yaml` like this for example
+You can change this in your customize configuration file `customize.yaml` like this for example, or you can change it in the Entity settings for the sensor itself within Home Assistant.
 
 ```
     "binary_sensor.visonic_z04":
@@ -404,52 +406,48 @@ You can change this in your customize configuration file `customize.yaml` like t
 
 You will find the various settings for device_class [here](https://www.home-assistant.io/integrations/binary_sensor/)
 
-For Standard Mode I do not get any information from the panel so you can use this method to set the device class in Home Assistant.
+For Standard Mode the Integration does not get any information from the panel so you can use this method to set the device class in Home Assistant.
 
 # Home Assistant Panel Services
-The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are HA built in, the other 4 I have added.
-
+The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are the Home Assistant built in services, the other 4 are specific to the Integration.
 
 | Name                               |   Code    |             Description            |
 |------------------------------------|-----------|--------------------------|
 | alarm_control_panel.alarm_arm_away |  Optional |  Arm the panel away e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
 | alarm_control_panel.alarm_arm_home |  Optional |  Arm the panel home e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
 | alarm_control_panel.alarm_disarm   |  Optional |  Disarm the panel   e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| visonic.alarm_panel_command        |  Optional |  Send Arm / Disarm / Trigger commands to the panel (Note 1) e.g. "Command":"Arm Away" |
 | visonic.alarm_sensor_bypass        |  Optional |  Bypass/Arm individual sensors (must be done when panel is disarmed). e.g.  "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
 | visonic.alarm_panel_eventlog       |  Optional |  Retrieve the panel event log and process it.  |
-| visonic.alarm_panel_command        |  Optional |  Send Arm / Disarm commands to the panel (Note 1) e.g. "Command":"ArmAway" |
 | visonic.alarm_panel_reconnect      |           |  Reconnect following a previous problem.  |
 
-Note 1: The "Command" is set to one of 'ARM_AWAY', 'ARM_AWAY_INSTANT', 'ARM_HOME', 'ARM_HOME_INSTANT', 'ArmAway', 'ArmAwayInstant', 'ArmHome', 'ArmHomeInstant', 'Arm_Away', 'Arm_Away_Instant', 'Arm_Home', 'Arm_Home_Instant', 'DISARM', 'Disarm', 'arm_away', 'arm_away_instant', 'arm_home', 'arm_home_instant', 'armaway', 'armawayinstant', 'armhome', 'armhomeinstant', 'disarm'
+Where the code is Optional in the above table it is only needed in Standard Mode. However, if it is set in any of the Emulation Modes then it is used.
 
-These are all case sensitive.
+`alarm_control_panel.alarm_arm_away`, `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm` have the same effect as `visonic.alarm_panel_command` with different service data.
 
-In the first 6 services the "code" service data is optional and is only needed in Standard Mode. However, if it is set in any of the connection modes then it is used.
-
-Just to note that:
-- `alarm_control_panel.alarm_arm_away` has the same effect as `visonic.alarm_panel_command` with different service data. This is similar for `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm`.
-- The last 4 services have a 'panel' attribute that is used for multiple panels, it defaults to panel set to 0
+###### Note 1
+These are all case sensitive. The "Command" is set to one of 'Arm Away', 'Arm Away Instant', 'Arm Home', 'Arm Home Instant', 'Disarm'. The following only work on certain Panel Models: 'Emergency', 'Fire', 'Panic', 'Mute', 'Trigger'.
 
 
 # Home Assistant Panel Events
-The Integration generates these events on the HA event bus. Events are part of HA and I generate an HA event for many things such as changes in the panel or sensor states. Panel events include the detailed panel state data.
-
-To see them in action in your own HA, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste `visonic_alarm_panel_state_update` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean. You should be able to see the events on the same webpage in the HA Frontend.
-
-All Events have a 'panel' attribute that represents the panel number, this defaults to 0.
+The Integration generates Events on the Home Assistant Event Bus. Events are part of Home Assistant and the Integration generates an Event for many things such as getting the event log from the panel, changes in the panel state or changes in sensor states.
 
 | Name                                    | Description | Event Data |
-|-----------------------------------------|-------------|----------------------|
-| visonic_alarm_panel_event_log_entry     | When the event log is being downloaded, an HA event for every panel log entry (if enabled in configuration) | see Note `1` below |
+|-----------------------------------------|-------------|------------|
+| visonic_alarm_panel_event_log_entry     | When the event log is being downloaded, an HA event for every panel log entry (if enabled in configuration) | See Note `1` below |
 | visonic_alarm_panel_event_log_complete  | When the event log from the panel has been downloaded (if enabled in configuration) | None |
-| visonic_alarm_panel_state_update        | An HA Event for various panel and sensor changes | condition (see Note `2` below) |
+| visonic_alarm_panel_state               | An HA Event for various panel changes | See Note `2` below |
+| visonic_alarm_sensor_state              | An HA Event for various sensor changes (if enabled in configuration using ```List of Sensor Changes to send an Event```) | See Note `3` below |
+| visonic_alarm_command                   | An HA Event for Home Assistant Commands sent to the Panel. If this Event indicates a problem then the Command has not been sent to the Panel | See Note `4` below |
 
+To see them in action in your own Home Assistant, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste the Event name from the table above e.g. `visonic_alarm_panel_state` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean. You should be able to see the events on the same webpage.
 
-### Panel Event Log HA Events (Note `1`)
-This describes the HA event data associated with the `visonic_alarm_panel_event_log_entry` HA event. The list of HA event data parameters for each log entry (that you can also use in the jinja2 xml settings file)
+### Panel Event Log HA Events (Note 1)
+This describes the Event data associated with the `visonic_alarm_panel_event_log_entry` Event. The list of Event data parameters for each log entry (that you can also use in the jinja2 xml settings file)
 
 | Data      |   Type   | Description  |
 |-------------|----------|-------|
+| `panel`      | Integer | The panel number (if you only have 1 panel you can ignore this) |
 | `current`   |  Integer | The current event log entry  |
 | `total`     |  Integer | The total number of event log entries |
 | `data`      |  Date    | The date of the event in the historical log |
@@ -459,166 +457,106 @@ This describes the HA event data associated with the `visonic_alarm_panel_event_
 | `event`     |  String  | The detailed Panel Event |
 
 
-### Panel and Sensor HA Events (Note `2`)
-This describes the HA event data associated with the `visonic_alarm_panel_state_update` HA event. This is quite complicated but I have tried to make it as easy to understand as possible. I suggest that you view the events live in the developer tools (Events) in combination with this description to try to understand the structure before you use it in your Automations.
-
-The data that appears in every `visonic_alarm_panel_state_update` HA Event is `condition` which is an integer in the range 0 to 14. When the `condition` is set to 11, 12, 13, or 14 then there has been a problem BEFORE the command has been sent to the panel. In other words, these are NOT panel status events, they represent feedback (usually errors) from the Integration itself.
-
-Each `condition` is an integer but it also has an `action` that is a string, this can be used in automations instead of `condition` to make it more readable
+### Panel Events (Note 2)
+This describes the Event data associated with the `visonic_alarm_panel_state` Event. The `action` data entry is a text string describing the event
 
       e.g. `action` = "connection" and `state` = "disconnected"
-           `action` = "zoneupdate" and `zone` = 3
+           `action` = "paneltamper"
 
-Most of the events do not have any other associated data (other than `condition` and `action`) but some do, the Data Set column indicates which events have additional data associated with them and which of the 3 data sets A, B or C.
+Most of the `action` entries do not have any other associated data but some do, the Data Set column indicates which events have additional data associated with them.
 
-<!---  
-******************************************** COMMENTED OUT ***************************************************
-<table style="font-size:90%;width:140%">
-  <tr>
-    <th style="width:15%">`condition`<br /> and `action`</th>
-    <th style="width:30%">Meaning</th>
-    <th style="width:44%">Command</th>
-    <th style="width:5%">Data Set</th>
-  </tr>
-  <tr>
-    <td>0 "connection"</td>
-    <td>This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section.</td>
-    <td>"state" = "disconnected" indicates a communication disconnection<br /><br />"state" = "failedattempt" indicates a failed connection attempt. <br />Note: "attempt" = attempt counter<br /><br />"state" = "connected" indicates a successful connection<br />Note: "attempt" = attempt counter</td>
-    <td></td>
-  </tr>
-  <tr><td>1 "zoneupdate"</td><td>Zone update</td><td></td><td>A</td></tr>
-  <tr><td>2 "panelupdate"</td><td>Panel update</td><td></td><td>B</td></tr>
-  <tr><td>3 "sirenactive"</td><td>Panel update AND the alarm is active</td><td></td><td>B</td></tr>
-  <tr><td>4 "panelreset"</td><td>Panel reset</td><td></td><td>B</td></tr>
-  <tr><td>5 "pinrejected"</td><td>Pin rejected</td><td></td><td></td></tr>
-  <tr><td>6 "paneltamper"</td><td>Panel Tamper alarm</td><td></td><td></td></tr>
-  <tr><td>7 "timeoutdownload"</td><td>EPROM download timeout, go to Standard Mode</td><td></td><td></td></tr>
-  <tr><td>8 "timeoutwaiting"</td><td> Watchdog timeout, staying in current mode</td><td></td><td></td></tr>
-  <tr><td>9 "timeoutactive"</td><td>Watchdog timeout, going to try to get a better mode</td><td></td><td></td></tr>
-  <tr>
-    <td>10 "nopaneldata"</td>
-    <td>Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section.</td>
-    <td>"state" = "neverconnected" indicates that no data has been received<br /><br /> "state" = "disconnected" indicates that data has stopped being received</td>
-    <td></td>
-  </tr>
-  <tr><td>11 "armdisarm"</td><td>Arm/Disarm feedback</td><td>"disarmed", "stay", "armed", "stayinstant", "armedinstant"</td><td>C</td></tr>
-  <tr><td>12 "bypass"</td><td>Bypass feedback</td><td>"bypass"</td><td>C</td></tr>
-  <tr><td>13 "eventlog"</td><td>Event Log feedback</td><td>"eventLog"</td><td>C</td></tr>
-  <tr><td>14 "x10"</td><td>X10 feedback</td><td>"x10"</td><td>C</td></tr>
-</table>
-**************************************************************************************************************
--->
-
-|`condition`<br /> and `action` | <div style="width:50px">Meaning</div> | <div style="width:470px">Command</div>| Data Set |
+|<div style="width:50px">'action'</div> | <div style="width:80px">Meaning</div> | <div style="width:420px">Command</div>| Data Set |
 |-|-|-|:-:|
-| 0 "connection" | This condition indicates the state of the physical connection and the connection through the operating system. See the startup sequence section. | `state` = "disconnected" indicates a communication disconnection<br /><br />`state` = "failedattempt" indicates a failed connection attempt. <br />Note: `attempt` = attempt counter<br /><br />`state` = "connected" indicates a successful connection<br />Note: `attempt` = attempt counter |
-| 1 "zoneupdate" | Zone update || A |
-| 2 "panelupdate" | Panel update || B |
-| 3 "sirenactive" | Panel update AND the alarm is active || B |
-| 4 "panelreset" | Panel reset || B |
-| 5 "pinrejected" | Pin rejected |
-| 6 "paneltamper" | Panel Tamper alarm |
-| 7 "timeoutdownload" | EPROM download timeout, go to Standard Mode |
-| 8 "timeoutwaiting" | Watchdog timeout, staying in current mode |
-| 9 "timeoutactive" | Watchdog timeout, going to try to get a better mode |
-| 10 "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | `state` = "neverconnected" indicates that no data has been received<br /><br /> `state` = "disconnected" indicates that data has stopped being received |
-| 11 "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | C |
-| 12 "bypass" | Bypass feedback | "bypass" | C |
-| 13 "eventlog" | Event Log feedback | "eventLog" | C |
-| 14 "x10" | X10 feedback | "x10" | C |
+| "connection" | The state of the logical and physical connection to the Panel. <br /><br />See the startup sequence section. |  `state` = "disconnected" indicates a communication disconnection<br /><br />`state` = "failedattempt" indicates a failed connection attempt. <br />Note: `attempt` = attempt counter<br /><br />`state` = "connected" indicates a successful connection<br />Note: `attempt` = attempt counter |
+| "panelupdate" | Panel update || * |
+| "sirenactive" | Panel update AND the alarm is active || * |
+| "panelreset" | Panel reset || * |
+| "pinrejected" | Pin rejected |
+| "paneltamper" | Panel Tamper alarm |
+| "timeoutdownload" | EPROM download timeout, go to Standard Mode |
+| "timeoutwaiting" | Watchdog timeout, staying in current mode |
+| "timeoutactive" | Watchdog timeout, going to try to get a better mode |
+| "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | `state` = "neverconnected" indicates that no data has been received<br /><br /> `state` = "disconnected" indicates that data has stopped being received |
 
-#### Data set A
-This represents the Zone State and is used when the event `condition` is set to 1 (and `action` is set to "zoneupdate")
-
-|  Data Item |   Description   |
-|----------|-----------------|
-| `zone`   | The Zone (integer 1 to 64) |
-| `event`  | The Event as an Integer range 0 to 20 (see below) |
-| `description` | This is a Description of the Event as a String (see below) |
-
-The `event` is an integer in the range 0 to 20 and the table below shows the `description` in English, in your integration it will appear in your chosen language (EN, NL, FR).
-
-| Event |   Description   |
-|-------|-----------------|
-| 0 | None |
-| 1 | Tamper Alarm |
-| 2 | Tamper Restore |
-| 3 | Open |
-| 4 | Closed |
-| 5 | Violated (Motion) |
-| 6 | Panic Alarm |
-| 7 | RF Jamming |
-| 8 | Tamper Open |
-| 9 | Communication Failure |
-| 10 | Line Failure |
-| 11 | Fuse |
-| 12 | Not Active |
-| 13 | Low Battery |
-| 14 | AC Failure |
-| 15 | Fire Alarm |
-| 16 | Emergency |
-| 17 | Siren Tamper |
-| 18 | Siren Tamper Restore |
-| 19 | Siren Low Battery |
-| 20 | Siren AC Fail |
-
-#### Data set B
-This represents the Panel State and is used when the event `condition` is set to 2, 3 or 4.
-
-Notes:
-* `type`, `mode`, `event` and `name` are lists (arrays) that are referenced from 0 to `count` - 1
-* `count` is usually set to 0 or 1 but it can go to a maximum of 4.
-* If `count` is 0 then the lists are empty
-* If `count` is 1 then the lists have a single entry, referenced as e.g. data['type'][0]
-* `type` and `mode` represent the same thing but as an integer and a string.
-* `event` and `name` represent the same thing but as an integer and a string.
+###### Data Set
 
 |  Name    |   Description   |
 |----------|-----------------|
+| `panel`  | An integer that represents the panel number (if you only have 1 panel you can ignore this) |
 | `zone`   | The Zone that caused this panel state change (if zero then invalid) |
 | `entity` | The Entity in this panel state. You can use this to directly get the sensor entity data in automations |
 | `tamper` | Panel Tamper (True or False) |
 | `siren`  | Is the siren sounding (True or False) |
 | `reset`  | Has the panel had a system reset (possibly by exiting installer mode on the panel) (True or False) |
 | `time`   | The creation time |
-| `count`  | How many messages in the Type, Event, Mode and Name lists |
-| `type`   | A list of integers representing an action that has taken place |
-| `mode`   | A list of the string representations of the Type list |
-| `event`  | A list of integers representing the event that has taken place |
-| `name`   | A list of string representations of the Event list |
+| `type`   | The action that has taken place |
+| `mode`   | A string representations of the `type` |
+| `event`  | The event that has taken place |
+| `name`   | A string representations of the `event` |
 
-#### Data set C
-This represents the Panel State when the event `condition` is set to 11, 12, 13 or 14. This is feedback from HA when this components Services are used, from BEFORE the command is sent to the Alarm Panel.
+Note:
+* `type` and `mode` represent the same thing but as an integer and a string.
+* `event` and `name` represent the same thing but as an integer and a string.
+
+
+### Sensor Events (Note 3)
+This describes the Event data associated with the `visonic_alarm_sensor_state` Event.
+
+|  Data Item |   Description   |
+|--------------|-----------------|
+| `panel`      | An integer that represents the panel number (if you only have 1 panel you can ignore this) |
+| `zone`       | The Zone Number of the Sensor (integer 1 to 64) |
+| `entity_id`  | The Home Assistant Entity ID of the Sensor |
+| `event`      | The Event string: "State", "Tamper", "Battery", "Bypass", "Problem", "Enrolled", "Fire", "Emergency", "Panic", "Camera" |
+
+Remember, an Event is only generated if you have included it in the Configuration setting.
+
+
+### Command State Events (Note 4)
+This describes the Event data associated with the `visonic_alarm_command` Event. This Event represents the information associated with sending a command to the panel and whether it actually gets sent or not. The `action` data entry is a text string describing the event
+
+|<div style="width:50px">'action'</div> | <div style="width:80px">Meaning</div> | <div style="width:420px">Command</div>|
+|-|-|-|
+| "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" |
+| "bypass" | Bypass feedback | "bypass" |
+| "eventlog" | Event Log feedback | "eventLog" |
+| "x10" | X10 feedback | "x10" |
+
+Data associated with this Event
 
 |    Name      |      Type     |    Description   |
 |--------------|---------------|------------------|
-| `command`    | String | One of "disarmed", "stay", "armed", "stayinstant", "armedinstant", "bypass", "eventlog" or "x10" |
+| `panel`      | Integer | The panel number (if you only have 1 panel you can ignore this) |
+| `command`    | String  | One of "Disarmed", "Stay", "Armed", "Stayinstant", "Armedinstant", "Bypass", "Eventlog" or "X10" |
 | `reason`     | Integer | Depends on which event 'Command', one of 0, 1, 2, 3, 4 or 5 (See Note 1) |
-| `panelready` | Boolean  | The Panel Ready state (True or False) |
-| `openzones`  | String List  | A list of Zones that are open (i.e. not closed) |
-| `bypass`     | String List  | A list of Zones that are bypassed |
-| `tamper`     | String List  | A list of Zones that have the 'raw' tamper set |
-| `zonetamper` | String List  | A list of Zones that have the "logical" tamper set |
+| `message`    | String  | A string representation of the Event |
+| `ready`      | Boolean | The Panel Ready state (True or False) |
+| `open`       | String List | A list of Zones that are open (i.e. not closed) |
+| `bypass`     | String List | A list of Zones that are bypassed |
+| `tamper`     | String List | A list of Zones that have the 'raw' tamper set |
+| `zonetamper` | String List | A list of Zones that have the "logical" tamper set |
 
 Note 1: Each 'Command' has the following reasons.
 
 | |  <div style="width:150px">Meaning</div> | <div style="width:370px">Command</div>| Reason |
 |-|-|-|-|
-| 11 | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" | 0,1,2,3,4 |
-| 12 | Bypass feedback | "bypass" | 0,1,2,3 |
-| 13 | Event Log feedback | "eventLog" | 0,1,2 |
-| 14 | X10 feedback | "x10" | 0,1,5 |
+| "armdisarm" | Arm/Disarm feedback | "Disarmed", "Stay", "Armed", "Stayinstant", "Armedinstant" | 0,1,2,3,4,6 |
+| "bypass" | Bypass feedback | "Bypass" | 0,1,2,3,6 |
+| "eventlog" | Event Log feedback | "EventLog" | 0,1,2 |
+| "x10" | X10 feedback | "X10" | 0,1,5 |
 
-Reasons 0 to 5 are:
+Reasons 0 to 6 are:
 
 |    Reason   |  Meaning  |
 |-------------|----------|
 | 0 | Success, Sending Command to Panel  |
-| 1 | Not sending command to panel, Request only supported when not downloading EPROM |
+| 1 | Not sending command to panel, request only supported when not downloading EPROM |
 | 2 | Not sending command to panel, not allowed without valid pin |
 | 3 | Not sending command to panel, user configuration setting prevented access |
 | 4 | Not sending command to panel, invalid state requested |
 | 5 | Not sending command to panel, general X10 Problem |
+| 6 | Not sending command to panel, disabled by panel configuration |
+
 
 
 # Home Assistant Automation Examples
@@ -780,7 +718,7 @@ Note 2:
 Set to one of "Unknown", "Disarmed", "Home Exit Delay", "Away Exit Delay", "Entry Delay", "Armed Home", "Armed Away", "User Test", "Downloading", "Programming", "Installer", "Home Bypass", "Away Bypass", "Ready", "Not Ready", "Disarmed Instant", "Home Instant Exit Delay", "Away Instant Exit Delay", "Entry Delay Instant", "Armed Home Instant", "Armed Away Instant"
 
 # Extra Hidden Functionality
-There are 2 extras that I include in the release
+There are 3 extras that I include in the release
 
 #### Using Powermaster Remote Programmer
 If you connect to your panel using USB then you can plug that USB in to your Windows PC and use the Visonic Remote Programmer software directly
@@ -913,49 +851,16 @@ Notes:
 - You may power a gadget (such as a Wemos) at your desk away from the panel and use this loopback test
 - This test validates your setup except for the RS232 settings (such as stop bits and baud rate). It is still possible that these are set incorrectly for your specific panel.
 
-In normal operation, the first command that the integration sends to the panel is EXIT.  This would exit any ongoing EPROM upload/download.
+In normal operation, the first command that the integration sends to the panel is STOP.  This would stop any ongoing EPROM upload/download.
 
-If the integration receives and detects this (as the panel never sends an EXIT command) then it enters in to LOOPBACK mode in the integration software. This suspends all other normal operation.
+If the integration receives and detects this (as the panel never sends a STOP command) then it enters in to LOOPBACK mode in the integration software. This suspends all other normal operation.
 
 Note that in LOOPBACK mode:
 - The best way to see the output is to view the log file (although you should also see it on the Home Assistant "logs" page as I log the count output as a Warning)
 - No Home Assistant Entities are created i.e. alarm entity, X10 switches or sensors.  You cannot see any entity attribute data so you need to look at the log file.
 - The integration sends an EXIT command every 5 seconds and increments a counter
-- By the time the EXIT command is received back the first time, the integration has already sent a few more commands (STOP, Start Download etc). Eventually it simply sends and receives the EXIT command and increments a counter
+- By the time the STOP command is received back the first time, the integration has already sent a few more commands (Start Download etc). Eventually it simply sends and receives the STOP command and increments a counter
 - You should see "LOOPBACK TEST SUCCESS, Counter is 1" quickly after integration start but then it takes 10 seconds to get "LOOPBACK TEST SUCCESS, Counter is 2"
-
-This is the output I get in the log file.
-
-```
-[Connection] Connected to local Protocol handler and Transport Layer
-[_clearList] Setting queue empty
-[StartDownload] Starting download mode
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[Controller] download_counter is 1
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 1
-........ connection made
-[sendPdu] Sending Command (Stop)    raw data 0d 0b f4 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0B] Stop    data is
-[sendPdu] Sending Command (Ack)    raw data 0d 02 fd 0a    waiting for message response []
-[sendPdu] Resetting expected response counter, it got to 0   Response list length before 0  after 1
-[handle_msgtype02] Ack Received  data =
-[sendPdu] Setting Download Mode to true
-[sendPdu] Sending Command (Start Download Mode)    waiting for message response ['0X3C']
-[data receiver] Warning : Construction of incoming packet unknown - Message Type 0X24
-[data receiver] Received Unknown PDU 0x24
-[sendPdu] Sending Command (Ack)    raw data 0d 02 fd 0a    waiting for message response ['0X3C']
-[handle_msgtype02] Ack Received  data =
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 2
-[_clearList] Setting queue empty
-[sendPdu] Sending Command (Exit)    raw data 0d 0f f0 0a    waiting for message response []
-[sendPdu]          Command has a wait time after transmission 1.5
-[handle_msgtype0F] LOOPBACK TEST SUCCESS, Counter is 3
-```
 
 #### You have it working using ethernet/wifi but it occasionally disconnects and doesn't reconnect
 If you have it working but it occasionally disconnects (after hours or days of working OK) with the following in the log file
@@ -1031,15 +936,9 @@ We send and receive "Protocol Data Units" (PDU) to/from the panel. For the Vison
 All data will be represented as hex (as is the data above)
 
 This is an example PDU received from the panel
-```0d a5 00 04 00 61 03 05 00 05 00 00 43 a4 0a```
+`0d a5 00 04 00 61 03 05 00 05 00 00 43 a4 0a`
 
 Most PDUs are of a fixed number of message bytes and so they are a fixed overall size. In the example, an "a5" PDU is always 15 bytes in total.
-
-There are 3 PDUs that I cannot yet interpret
-- "F1" are variable length PDUs sent only by a Powermax+ panel
-- "22" no idea what this means
-- "B0" are PDUs that are only sent by a PowerMaster series panel. They give sensor updates I think but the functionality for this is very experimental.
-
 
 # Logger settings
 
