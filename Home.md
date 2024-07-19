@@ -434,43 +434,49 @@ The Integration generates Events on the Home Assistant Event Bus. Events are par
 
 | Name                                    | Description | Event Data |
 |-----------------------------------------|-------------|------------|
-| visonic_alarm_panel_event_log_entry     | When the event log is being downloaded, an HA event for every panel log entry (if enabled in configuration) | See Note `1` below |
-| visonic_alarm_panel_event_log_complete  | When the event log from the panel has been downloaded (if enabled in configuration) | None |
-| visonic_alarm_panel_state               | An HA Event for various panel changes | See Note `2` below |
-| visonic_alarm_sensor_state              | An HA Event for various sensor changes (if enabled in configuration using ```List of Sensor Changes to send an Event```) | See Note `3` below |
-| visonic_alarm_command                   | An HA Event for Home Assistant Commands sent to the Panel. If this Event indicates a problem then the Command has not been sent to the Panel | See Note `4` below |
+| visonic_alarm_panel_event_log_entry     | When the event log is being downloaded, an HA event for every panel log entry (if enabled in configuration) | See Note `1` & `2` below |
+| visonic_alarm_panel_event_log_complete  | When the event log from the panel has been downloaded (if enabled in configuration) | See Note `1` below |
+| visonic_alarm_panel_state               | An HA Event for various panel changes | See Note `1` & `3` below |
+| visonic_alarm_sensor_state              | An HA Event for various sensor changes (if enabled in configuration using ```List of Sensor Changes to send an Event```) | See Note `1` & `4` below |
+| visonic_alarm_command                   | An HA Event for Home Assistant Commands sent to the Panel. If this Event indicates a problem then the Command has not been sent to the Panel | See Note `1` & `5` below |
 
 To see them in action in your own Home Assistant, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste the Event name from the table above e.g. `visonic_alarm_panel_state` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean. You should be able to see the events on the same webpage.
 
-### Panel Event Log HA Events (Note 1)
+### All Events (Note 1)
+All Events contain the panel number and the panel Entity_ID
+
+| Data        |  Type   | Description  |
+|-------------|---------|--------------|
+| `panel`     | Integer | The panel number<br />If you only have 1 panel you can ignore this |
+| `panel_id`  | Entity  | The panel entity_id |
+
+
+### Panel Event Log HA Events (Note 2)
 This describes the Event data associated with the `visonic_alarm_panel_event_log_entry` Event. The list of Event data parameters for each log entry (that you can also use in the jinja2 xml settings file)
 
-| Data      |   Type   | Description  |
-|-------------|----------|-------|
-| `panel`      | Integer | The panel number (if you only have 1 panel you can ignore this) |
-| `current`   |  Integer | The current event log entry  |
-| `total`     |  Integer | The total number of event log entries |
-| `data`      |  Date    | The date of the event in the historical log |
-| `time`      |  Time    | The time of the event in the historical log |
-| `partition` |  Integer | The panel partition |
-| `zone`      |  String  | The Zone of this log |
-| `event`     |  String  | The detailed Panel Event |
+| Data        |  Type   | Description  |
+|-------------|---------|--------------|
+| `current`   | Integer | The current event log entry  |
+| `total`     | Integer | The total number of event log entries |
+| `data`      | Date    | The date of the event in the historical log |
+| `time`      | Time    | The time of the event in the historical log |
+| `partition` | Integer | The panel partition |
+| `zone`      | String  | The Zone of this log |
+| `event`     | String  | The detailed Panel Event |
 
-
-### Panel Events (Note 2)
+### Panel Events (Note 3)
 This describes the Event data associated with the `visonic_alarm_panel_state` Event. The `action` data entry is a text string describing the event
 
       e.g. `action` = "connection" and `state` = "disconnected"
            `action` = "paneltamper"
 
-Most of the `action` entries do not have any other associated data but some do, the Data Set column indicates which events have additional data associated with them.
+Most of the `action` entries do not have any other associated data.
 
-|<div style="width:50px">'action'</div> | <div style="width:80px">Meaning</div> | <div style="width:420px">Command</div>| Data Set |
-|-|-|-|:-:|
+|<div style="width:50px">'action'</div> | <div style="width:80px">Meaning</div> | <div style="width:420px">Additional Data</div>|
+|-|-|-|
 | "connection" | The state of the logical and physical connection to the Panel. <br /><br />See the startup sequence section. |  `state` = "disconnected" indicates a communication disconnection<br /><br />`state` = "failedattempt" indicates a failed connection attempt. <br />Note: `attempt` = attempt counter<br /><br />`state` = "connected" indicates a successful connection<br />Note: `attempt` = attempt counter |
-| "panelupdate" | Panel update || * |
-| "sirenactive" | Panel update AND the alarm is active || * |
-| "panelreset" | Panel reset || * |
+| "panelupdate" | Panel update |  See the Data Set below |
+| "panelreset" | Panel reset |
 | "pinrejected" | Pin rejected |
 | "paneltamper" | Panel Tamper alarm |
 | "timeoutdownload" | EPROM download timeout, go to Standard Mode |
@@ -478,41 +484,45 @@ Most of the `action` entries do not have any other associated data but some do, 
 | "timeoutactive" | Watchdog timeout, going to try to get a better mode |
 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | `state` = "neverconnected" indicates that no data has been received<br /><br /> `state` = "disconnected" indicates that data has stopped being received |
 
-###### Data Set
+###### Data Set (associated with "panelupdate")
 
 |  Name    |   Description   |
 |----------|-----------------|
-| `panel`  | An integer that represents the panel number (if you only have 1 panel you can ignore this) |
-| `zone`   | The Zone that caused this panel state change (if zero then invalid) |
-| `entity` | The Entity in this panel state. You can use this to directly get the sensor entity data in automations |
+| `mode`   | Emulation Mode of the Panel Interaction |
+| `state`  | Panel State |
+| `ready`  | Panel Ready (True or False) |
+| `memory` | Alert in Memory (True or False) |
+| `bypass` | Panel Bypassed (True or False) |
+| `alarm`  | Panel Alarm |
+| `trouble`| Panel Trouble |
+| `siren`  | Siren Sounding (True or False) |
 | `tamper` | Panel Tamper (True or False) |
-| `siren`  | Is the siren sounding (True or False) |
-| `reset`  | Has the panel had a system reset (possibly by exiting installer mode on the panel) (True or False) |
-| `time`   | The creation time |
-| `type`   | The action that has taken place |
-| `mode`   | A string representations of the `type` |
-| `event`  | The event that has taken place |
-| `name`   | A string representations of the `event` |
+| `event`  | A specific  that has taken place |
 
-Note:
-* `type` and `mode` represent the same thing but as an integer and a string.
-* `event` and `name` represent the same thing but as an integer and a string.
+Note that if `event` is:
+- "None" then no specific event/action has taken place
+- not "None" then a specific event/action has taken place, as indicated by the value
 
+In either case, any of the other items may also have changed.
 
-### Sensor Events (Note 3)
+### Sensor Events (Note 4)
 This describes the Event data associated with the `visonic_alarm_sensor_state` Event.
 
 |  Data Item |   Description   |
 |--------------|-----------------|
-| `panel`      | An integer that represents the panel number (if you only have 1 panel you can ignore this) |
 | `zone`       | The Zone Number of the Sensor (integer 1 to 64) |
 | `entity_id`  | The Home Assistant Entity ID of the Sensor |
 | `event`      | The Event string: "State", "Tamper", "Battery", "Bypass", "Problem", "Enrolled", "Fire", "Emergency", "Panic", "Camera" |
 
 Remember, an Event is only generated if you have included it in the Configuration setting.
 
+The "State" Event includes when a:
+- Motion/camera PIR are Triggered
+- Magnet/Wired Sensor is Opened or closed
+- When other sensors are Triggered
 
-### Command State Events (Note 4)
+
+### Command State Events (Note 5)
 This describes the Event data associated with the `visonic_alarm_command` Event. This Event represents the information associated with sending a command to the panel and whether it actually gets sent or not. The `action` data entry is a text string describing the event
 
 |<div style="width:50px">'action'</div> | <div style="width:80px">Meaning</div> | <div style="width:420px">Command</div>|
@@ -526,7 +536,6 @@ Data associated with this Event
 
 |    Name      |      Type     |    Description   |
 |--------------|---------------|------------------|
-| `panel`      | Integer | The panel number (if you only have 1 panel you can ignore this) |
 | `command`    | String  | One of "Disarmed", "Stay", "Armed", "Stayinstant", "Armedinstant", "Bypass", "Eventlog" or "X10" |
 | `reason`     | Integer | Depends on which event 'Command', one of 0, 1, 2, 3, 4 or 5 (See Note 1) |
 | `message`    | String  | A string representation of the Event |
