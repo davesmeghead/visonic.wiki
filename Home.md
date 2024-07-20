@@ -432,24 +432,24 @@ These are all case sensitive. The "Command" is set to one of 'Arm Away', 'Arm Aw
 # Home Assistant Panel Events
 The Integration generates Events on the Home Assistant Event Bus. Events are part of Home Assistant and the Integration generates an Event for many things such as getting the event log from the panel, changes in the panel state or changes in sensor states.
 
-| Name                                    | Description | Event Data |
-|-----------------------------------------|-------------|------------|
-| visonic_alarm_panel_event_log_entry     | When the event log is being downloaded, an HA event for every panel log entry (if enabled in configuration) | See Note `1` & `2` below |
-| visonic_alarm_panel_event_log_complete  | When the event log from the panel has been downloaded (if enabled in configuration) | See Note `1` below |
-| visonic_alarm_panel_state               | An HA Event for various panel changes | See Note `1` & `3` below |
-| visonic_alarm_sensor_state              | An HA Event for various sensor changes (if enabled in configuration using ```List of Sensor Changes to send an Event```) | See Note `1` & `4` below |
-| visonic_alarm_command                   | An HA Event for Home Assistant Commands sent to the Panel. If this Event indicates a problem then the Command has not been sent to the Panel | See Note `1` & `5` below |
+All Home Assistant Events from the Visonic Integration include the following data items
+
+| Data        |  Type      | Description  |
+|-------------|------------|--------------|
+| `panel`     | Integer    | The panel number.  If you only have 1 panel you can ignore this |
+| `panel_id`  | Entity ID  | The panel entity_id   e.g. alarm_control_panel.visonic_alarm |
+
+The Home Assistant Events created by this Integration are as follows
+
+| Name                                    | Description | <div style="width:60px"> Data Items</div> |
+|-----------------------------------------|-------------|--------------|
+| visonic_alarm_panel_event_log_entry     | A single Event log entry has being downloaded, an HA event for every panel log entry (if enabled in configuration) | Note `2` |
+| visonic_alarm_panel_event_log_complete  | Event log from the panel has been downloaded (if enabled in configuration)<br /> `total` is the total number of events reported by the panel<br />`available` is the number of events available in the output files |  |
+| visonic_alarm_panel_state               | An HA Event for various panel changes | Note `3` |
+| visonic_alarm_sensor_state              | An HA Event for various sensor changes (if enabled in configuration using ```List of Sensor Changes to send an Event```) | Note `4` |
+| visonic_alarm_command_to_panel          | An HA Event for Home Assistant Commands sent to the Panel. If this Event indicates a problem then the Command has not been sent to the Panel | Note `5` |
 
 To see them in action in your own Home Assistant, go to “Developer Tools”, “Events” and in the bottom where it says “Listen to events” paste the Event name from the table above e.g. `visonic_alarm_panel_state` and click “start listening”. Then do things with your alarm panel such as trigger sensors, arm and disarm, you should see what I mean. You should be able to see the events on the same webpage.
-
-### All Events (Note 1)
-All Events contain the panel number and the panel Entity_ID
-
-| Data        |  Type   | Description  |
-|-------------|---------|--------------|
-| `panel`     | Integer | The panel number<br />If you only have 1 panel you can ignore this |
-| `panel_id`  | Entity  | The panel entity_id |
-
 
 ### Panel Event Log HA Events (Note 2)
 This describes the Event data associated with the `visonic_alarm_panel_event_log_entry` Event. The list of Event data parameters for each log entry (that you can also use in the jinja2 xml settings file)
@@ -475,35 +475,15 @@ Most of the `action` entries do not have any other associated data.
 |<div style="width:50px">'action'</div> | <div style="width:80px">Meaning</div> | <div style="width:420px">Additional Data</div>|
 |-|-|-|
 | "connection" | The state of the logical and physical connection to the Panel. <br /><br />See the startup sequence section. |  `state` = "disconnected" indicates a communication disconnection<br /><br />`state` = "failedattempt" indicates a failed connection attempt. <br />Note: `attempt` = attempt counter<br /><br />`state` = "connected" indicates a successful connection<br />Note: `attempt` = attempt counter |
-| "panelupdate" | Panel update |  See the Data Set below |
+| "panelupdate" | Panel update |  `name` provides the device or location<br /> `event` provides the activity details |
 | "panelreset" | Panel reset |
 | "pinrejected" | Pin rejected |
-| "paneltamper" | Panel Tamper alarm |
 | "timeoutdownload" | EPROM download timeout, go to Standard Mode |
 | "timeoutwaiting" | Watchdog timeout, staying in current mode |
 | "timeoutactive" | Watchdog timeout, going to try to get a better mode |
 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | `state` = "neverconnected" indicates that no data has been received<br /><br /> `state` = "disconnected" indicates that data has stopped being received |
 
-###### Data Set (associated with "panelupdate")
-
-|  Name    |   Description   |
-|----------|-----------------|
-| `mode`   | Emulation Mode of the Panel Interaction |
-| `state`  | Panel State |
-| `ready`  | Panel Ready (True or False) |
-| `memory` | Alert in Memory (True or False) |
-| `bypass` | Panel Bypassed (True or False) |
-| `alarm`  | Panel Alarm |
-| `trouble`| Panel Trouble |
-| `siren`  | Siren Sounding (True or False) |
-| `tamper` | Panel Tamper (True or False) |
-| `event`  | A specific  that has taken place |
-
-Note that if `event` is:
-- "None" then no specific event/action has taken place
-- not "None" then a specific event/action has taken place, as indicated by the value
-
-In either case, any of the other items may also have changed.
+Remember, these are to be used in addition to the Alarm Panel Entity state and attributes.
 
 ### Sensor Events (Note 4)
 This describes the Event data associated with the `visonic_alarm_sensor_state` Event.
@@ -512,23 +492,17 @@ This describes the Event data associated with the `visonic_alarm_sensor_state` E
 |--------------|-----------------|
 | `zone`       | The Zone Number of the Sensor (integer 1 to 64) |
 | `entity_id`  | The Home Assistant Entity ID of the Sensor |
-| `event`      | The Event string: "State", "Tamper", "Battery", "Bypass", "Problem", "Enrolled", "Fire", "Emergency", "Panic", "Camera" |
+| `event`      | The Event string: "Problem", "Fire", "Emergency", "Panic" |
 
-Remember, an Event is only generated if you have included it in the Configuration setting.
-
-The "State" Event includes when a:
-- Motion/camera PIR are Triggered
-- Magnet/Wired Sensor is Opened or closed
-- When other sensors are Triggered
-
+Remember, an Event is only generated if you have included it in the Configuration setting. Also, these are to be used in addition to the Sensor Entity state and attributes.
 
 ### Command State Events (Note 5)
 This describes the Event data associated with the `visonic_alarm_command` Event. This Event represents the information associated with sending a command to the panel and whether it actually gets sent or not. The `action` data entry is a text string describing the event
 
 |<div style="width:50px">'action'</div> | <div style="width:80px">Meaning</div> | <div style="width:420px">Command</div>|
 |-|-|-|
-| "armdisarm" | Arm/Disarm feedback | "disarmed", "stay", "armed", "stayinstant", "armedinstant" |
-| "bypass" | Bypass feedback | "bypass" |
+| "armdisarm" | Arm/Disarm feedback | "Disarm", "Arm_Home", "Arm_Away", "Arm_Home_Instant", "Arm_Away_Instant" |
+| "bypass" | Bypass feedback | "Bypass", "Re-Arm" |
 | "eventlog" | Event Log feedback | "eventLog" |
 | "x10" | X10 feedback | "x10" |
 
@@ -536,7 +510,7 @@ Data associated with this Event
 
 |    Name      |      Type     |    Description   |
 |--------------|---------------|------------------|
-| `command`    | String  | One of "Disarmed", "Stay", "Armed", "Stayinstant", "Armedinstant", "Bypass", "Eventlog" or "X10" |
+| `command`    | String  | `action` = "armdisarm" `:` "Disarm", "Arm_Home", "Arm_Away", "Arm_Home_Instant", "Arm_Away_Instant"<br />`action` = "bypass" `:` "Bypass", "Re-Arm"<br />`action` = "eventlog" `:` "Eventlog"<br />`action` = "x10" `:` "X10" |
 | `reason`     | Integer | Depends on which event 'Command', one of 0, 1, 2, 3, 4 or 5 (See Note 1) |
 | `message`    | String  | A string representation of the Event |
 | `ready`      | Boolean | The Panel Ready state (True or False) |
@@ -547,12 +521,12 @@ Data associated with this Event
 
 Note 1: Each 'Command' has the following reasons.
 
-| |  <div style="width:150px">Meaning</div> | <div style="width:370px">Command</div>| Reason |
-|-|-|-|-|
-| "armdisarm" | Arm/Disarm feedback | "Disarmed", "Stay", "Armed", "Stayinstant", "Armedinstant" | 0,1,2,3,4,6 |
-| "bypass" | Bypass feedback | "Bypass" | 0,1,2,3,6 |
-| "eventlog" | Event Log feedback | "EventLog" | 0,1,2 |
-| "x10" | X10 feedback | "X10" | 0,1,5 |
+| |  <div style="width:150px">Meaning</div> | reason |
+|-|-|-|
+| "armdisarm" | Arm/Disarm feedback |  0,1,2,3,4,6 |
+| "bypass" | Bypass feedback |  0,1,2,3,6 |
+| "eventlog" | Event Log feedback |  0,1,2 |
+| "x10" | X10 feedback | 0,1,5 |
 
 Reasons 0 to 6 are:
 
