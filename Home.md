@@ -3,8 +3,6 @@
 [buymeacoffee]: https://www.buymeacoffee.com/davesmeghead
 [buymeacoffee-shield]: https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png
 
-# This Wiki Represents the Status and Settings for the Dev Release.  
-### The Master Release Documentation is no longer supported (until the Dev becomes the Master !!)
 
 # Visonic Alarm Panel for Home Assistant
 
