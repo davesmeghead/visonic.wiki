@@ -569,54 +569,41 @@ This section shows the attributes that are created for the `alarm_control_panel.
 
 Most of the attributes are created directly from the downloaded EPROM data that you can use in Automations etc. For attributes that start with a lower case letter, these are built-in HA attributes.
 
-The following attributes are created from the data that is obtained from the panel using the various message data
+The following attributes are created from the data that is obtained from the panel using the various message data, these are in addition to the attributes that Home Assistant creates.
 
-|    Name      |   Type   |   Description   |
-|--------------|----------|-----------------|
-| 'Panel Status Code'     | Integer | This is an integer representation of the main panel state. See Note 1 |
-| 'Exception Count'       | Integer | Counts how many comms disconnections there has been |
+|           Name          |   Type   |   Description   |
+|-------------------------|----------|-----------------|
+| 'mode'                  | String  | The Panel Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Stopped" |
+| 'state'                 | String  | The Panel State. Set to one of "Triggered", "Disarmed", "Arming Home", "Armed Home", "Arming Away", "Armed Away", "Special", "Downloading" and "Entry Delay" |
+| 'ready'                 | Boolean | Is the Panel Ready, set to true or false |
+| 'tamper'                | Boolean | Is the Panel in the Tamper state, set to true or false |
+| 'memory'                | Boolean | Is there a Panel Alert In Memory, set to true or false |
+| 'siren'                 | Boolean | Is the Panel Siren Active, set to true or false |
+| 'bypass'                | Boolean | Is the Panel Bypass set, set to true or false |
+| 'alarm'                 | String | The Panel Alarm Status, set to "None", "Intruder", "Tamper", "Panic", "Fire", "Emergency", "Gas", "Flood" |
+| 'trouble'               | String | The Panel Trouble Status, set to "None", "Communication", "General", "Battery", "Power", "Jamming", "Telephone" |
+| 'panel'                 | Integer | This is the panel number as set when the panel was created on the Integrations page |
+| 'Protocol Version'      | String | The low level protocol version number |
+| 'Panel Model'           | String | The model type of the alarm panel (or "Unknown") |
+| 'Power Master'          | String | Whether connected to a PowerMaster Panel, set to 'yes' or 'no' |
+| 'Watchdog Timeout (Total)'| Integer | Counts how many watchdog timeouts there has been in total (interruptions but not disconnected) |
+| 'Watchdog Timeout (Past 24 Hours)' | Integer | Counts how many watchdog timeouts there has been in the past 24 hours (interruptions but not disconnected) |
 | 'Download Timeout'      | Integer | Counts how many failed attempts to download the panel EPROM data |
 | 'Download Retries'      | Integer | Counts how many EPROM data blocks failed to upload and were re-attempted (max 30 and then stop) |
-| 'Watchdog Timeout'      | Integer | Counts how many watchdog timeouts there has been (interruptions but not disconnected) |
-| 'Panel'                 | Integer | This is the panel number as set when the panel was created on the Integrations page |
-| 'Panel Mode'            | String | Set to one of "Unknown", "Problem", "Starting", "Download", "Standard", "Standard Plus", "Powerlink" |
-| 'Model'                 | String | The model type of the alarm panel (or "Unknown") |
-| 'Panel Name'            | String | The alarm panel name, type number and model number |
-| 'Door Zones'            | List of Strings | A list of the Magnetic sensor names |
-| 'Motion Zones'          | List of Strings | A list of the Motion sensor names |
-| 'Smoke Zones'           | List of Strings | A list of the Smoke sensor names |
+| 'Panel Problem Count'   | Integer | Counts how many times the Integration has had a Problem that it may have been able to recover from |
+| 'Last Panel Problem Time'    | Time | The time of the last problem |
+| 'Client Version'        | String | Set to the current Integration version |
+| 'Exception Count'       | Integer | Counts how many comms disconnections there has been |
+
+In addition, if `Show EEPROM Data` is selected in the Configuration then a selection of Panel settings are also added when in Powerlink Emulation Mode, with the following:
+
+|           Name          |   Type   |   Description   |
+|-------------------------|----------|-----------------|
+| 'Door Zones'            | List of Strings | A list of the Magnetic/Wired sensor names |
+| 'Motion Zones'          | List of Strings | A list of the Motion/Camera sensor names |
+| 'Smoke Zones'           | List of Strings | A list of the Smoke/Gas sensor names |
 | 'Other Zones'           | List of Strings | A list of the Other sensor names |
 | 'Devices'               | List of Strings | A list of the X10 switch names |
-| 'Power Master'          | String | The Integration is connected to a PowerMaster series Panel, set to 'yes' or 'no' |
-| 'Panel Status'          | String | See Note 2 |
-| 'Plugin Version'        | String | Set to the current plugin version |
-| 'Panel Ready'           | String | Is the Panel Ready, set to 'yes' or 'no' |
-| 'Panel Alert In Memory' | String | Is there an alert in panel memory, set to 'yes' or 'no' |
-| 'Panel Trouble'         | String | Is the Panel in the Trouble state, set to 'yes' or 'no' |
-| 'Panel Bypass'          | String | Is the Panel Bypass set, set to 'yes' or 'no' |
-| 'Panel Armed'           | String | Is the Panel armed, set to 'yes' or 'no' |
-| 'Panel Status Changed'  | String | Has the panel state changed, set to 'yes' or 'no' |
-| 'Panel Alarm Event'     | String | Has there been a Panel Alarm event, set to 'yes' or 'no' |
-| 'Panel Siren Active'    | String | Is the Panel Siren Active, set to 'yes' or 'no' |
-| 'Panel Last Event'      | String | Shows the last Panel Event, set to a mode string, a forward slash and then the zone string |
-| 'Panel Alarm Status'    | String | The Panel Alarm Status, set to "None", "Intruder", "Tamper", "Panic", "Fire", "Emergency", "Gas", "Flood" |
-| 'Panel Trouble Status'  | String | The Panel Trouble Status, set to "None", "Communication", "General", "Battery", "Power", "Jamming", "Telephone" |
-| 'Panel Last Event Data' | Structure | This is a data dictionary that contains a lot of information representing the state of the Panel |
-
-
-Note 1
-
-- -1 = Panel State Undefined (during Startup)
-- 0 = Disarmed
-- 1 = Arming Home   
-- 2 = Arming Away
-- 3 = Entry Delay
-- 4 = Armed Home
-- 5 = Armed Away
-- 6 = Special ("User Test", "Downloading", "Programming", "Installer")
-
-Note 2:
-Set to one of "Unknown", "Disarmed", "Home Exit Delay", "Away Exit Delay", "Entry Delay", "Armed Home", "Armed Away", "User Test", "Downloading", "Programming", "Installer", "Home Bypass", "Away Bypass", "Ready", "Not Ready", "Disarmed Instant", "Home Instant Exit Delay", "Away Instant Exit Delay", "Entry Delay Instant", "Armed Home Instant", "Armed Away Instant"
 
 # Extra Hidden Functionality
 There are 3 extras that I include in the release
@@ -670,7 +657,7 @@ I've also used ttyUSB1 andCOM1 as examples, please use the correct port for your
 
 It will perform as it does in HA but from the command line.
 
-Note that the other settings from the configuration can be changed by editing either test file and changing the settings in "myconfig", these are the default values. With complete_example you can also change the settings from within aconsole, remember that some settings need you to disconnect and then connect to the panel. Type "v" for the variables list and to make a change type the number, an equals sign and then the new setting.
+Note that the other settings from the configuration can be changed by editing either test file and changing the settings in "myconfig", these are the default values. With complete_example you can also change the settings from within aconsole, remember that some settings need you to disconnect and then connect to the panel. Type `v` for the variables list and to make a change type the number, an equals sign and then the new setting.
 
 There is a console based test script.
 
@@ -680,8 +667,13 @@ python3 complete_example.py -usb /dev/ttyUSB1                 <-- On Linux
 python3 complete_example.py -usb COM1                         <-- On Windows
 ```
 
-Hint: click in the bottom box of the aconsole and type "c" and then enter to connect, you'll see what I mean.  Type "h" enter for help.
+Hint: click in the bottom box of the aconsole and type `c` and then `enter` to connect, you'll see what I mean.  Type `h` then `enter` for help.
 
+With `complete_example.py` there are additional command line Options
+```
+python3 complete_example.py -address A.B.C.D -port YourPort -panel 1 -connect standard -logfile out.txt -print debug
+```
+Where - connect can be dataonly, standard or powerlink
 
 # Troubleshooting
 
