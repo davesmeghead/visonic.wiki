@@ -411,15 +411,15 @@ The Integration responds to some of the built in HA Alarm Panel Services. The fi
 
 | Name                               |   Code    |             Description            |
 |------------------------------------|-----------|--------------------------|
-| alarm_control_panel.alarm_arm_away |  Optional |  Arm the panel away e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_control_panel.alarm_arm_home |  Optional |  Arm the panel home e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
-| alarm_control_panel.alarm_disarm   |  Optional |  Disarm the panel   e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
-| visonic.alarm_panel_command        |  Optional |  Send Arm / Disarm / Trigger commands to the panel (Note 1) e.g. "Command":"Arm Away" |
-| visonic.alarm_sensor_bypass        |  Optional |  Bypass/Arm individual sensors (must be done when panel is disarmed). e.g.  "entity_id":"binary_sensor.visonic_z01", "bypass":"True" |
-| visonic.alarm_panel_eventlog       |  Optional |  Retrieve the panel event log and process it.  |
-| visonic.alarm_panel_reconnect      |           |  Reconnect following a previous problem.  |
+| alarm_control_panel.alarm_arm_away |  Optional |  Arm the panel away<br />Parameters:<br />The panel entity_id e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_arm_home |  Optional |  Arm the panel home<br />Parameters:<br />The panel entity_id e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| alarm_control_panel.alarm_disarm   |  Optional |  Disarm the panel<br />Parameters:<br />The panel entity_id e.g. "entity_id":"alarm_control_panel.visonic_alarm" |
+| visonic.alarm_panel_command        |  Optional |  Send Arm / Disarm / Trigger commands to the panel.<br />Parameters:<br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"<br />A Command to send to the panel (Note 1) e.g. "Command":"Arm Away" |
+| visonic.alarm_sensor_bypass        |  Optional |  Bypass/Arm individual sensors (must be done when panel is disarmed).<br />Parameters:<br />The Sensor Entity e.g.  "entity_id":"binary_sensor.visonic_z01"<br />Whether to Bypass or Re-Arm the Sensor e.g. "bypass":"True" |
+| visonic.alarm_panel_eventlog       |  Optional |  Retrieve the panel event log and process it.<br />Parameters:<br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
+| visonic.alarm_panel_reconnect      |           |  Reconnect following a previous problem.<br />Parameters:<br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
 
-Where the code is Optional in the above table it is only needed in Standard Mode. However, if it is set in any of the Emulation Modes then it is used.
+Where the code is Optional in the above table it is only needed in Standard Mode. However, if it is set as a parameter in any of the Emulation Modes then it is used. e.g. "code":"1234"
 
 `alarm_control_panel.alarm_arm_away`, `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm` have the same effect as `visonic.alarm_panel_command` with different service data.
 
