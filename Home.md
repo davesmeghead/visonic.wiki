@@ -573,15 +573,17 @@ The following attributes are created from the data that is obtained from the pan
 
 |           Name          |   Type   |   Description   |
 |-------------------------|----------|-----------------|
-| 'mode'                  | String  | The Panel Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Stopped" |
+| 'mode'                  | String  | The Panel Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Powerlink (Bridged)", "Stopped" |
 | 'state'                 | String  | The Panel State. Set to one of "Triggered", "Disarmed", "Arming Home", "Armed Home", "Arming Away", "Armed Away", "Special", "Downloading" and "Entry Delay" |
 | 'ready'                 | Boolean | Is the Panel Ready, set to true or false |
 | 'tamper'                | Boolean | Is the Panel in the Tamper state, set to true or false |
 | 'memory'                | Boolean | Is there a Panel Alert In Memory, set to true or false |
-| 'siren'                 | Boolean | Is the Panel Siren Active, set to true or false |
 | 'bypass'                | Boolean | Is the Panel Bypass set, set to true or false |
-| 'alarm'                 | String | The Panel Alarm Status, set to "None", "Intruder", "Tamper", "Panic", "Fire", "Emergency", "Gas", "Flood" |
-| 'trouble'               | String | The Panel Trouble Status, set to "None", "Communication", "General", "Battery", "Power", "Jamming", "Telephone" |
+| 'alarm'                 | String  | The Panel Alarm Status, set to "None", "Intruder", "Tamper", "Panic", "Fire", "Emergency", "Gas", "Flood" |
+| 'trouble'               | String  | The Panel Trouble Status, set to "None", "Communication", "General", "Battery", "Power", "Jamming", "Telephone" |
+| 'lasteventname'         | String  | The name of the last event (zone, fob etc), initialised to "Startup" |
+| 'lasteventaction'       | String  | The action of the last event, initialised to "Startup" |
+| 'lasteventtime'         | String  | This is the date and time of the 'lasteventname' and 'lasteventaction' attribute above |
 | 'panel'                 | Integer | This is the panel number as set when the panel was created on the Integrations page |
 | 'Protocol Version'      | String | The low level protocol version number |
 | 'Panel Model'           | String | The model type of the alarm panel (or "Unknown") |
