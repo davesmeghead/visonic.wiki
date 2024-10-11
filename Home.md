@@ -595,7 +595,7 @@ The following attributes are created from the data that is obtained from the pan
 | 'Panel Problem Count'   | Integer | Counts how many times the Integration has had a Problem that it may have been able to recover from |
 | 'Last Panel Problem Time'    | Time | The time of the last problem |
 | 'Client Version'        | String | Set to the current Integration version |
-| 'Exception Count'       | Integer | Counts how many comms disconnections there has been |
+| 'Disconnection Count'   | Integer | Counts how many comms disconnections there has been |
 
 In addition, if `Show EEPROM Data` is selected in the Configuration then a selection of Panel settings are also added when in Powerlink Emulation Mode, with the following:
 
