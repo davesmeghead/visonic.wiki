@@ -98,7 +98,7 @@ This Integration currently connects to each panel and it creates an:
 - HA Service to retrieve the event log and save to an xml and/or a csv file
 - 3 HA Events for several triggers from the sensors and the panel to use in your Automations.
 
-## What is currently in Development
+## What is Currently in Development
 - Partitions, for PowerMax Panels it currently assumes a single partition for each Alarm Panel. There is a development release for the use of Partitions for PowerMaster Panels
 - Being able to view still images from Camera PIRs
 
@@ -176,7 +176,6 @@ You can edit some of the settings for the Integration by selecting the "Configur
 Settings that are only used as part of Creation are:
 - Configure the Connection Settings (Ethernet/USB)
 - Set the Panel Number (see Multiple Visonic Alarm Panels below)
-- Set the Language of Panel Derived Data
 - Set the Exclude Sensor list (do not create Sensors in HA for these)
 - Set the Exclude X10 list (do not create Switches in HA for these)
 - Set the Download Code for the EPROM
@@ -185,7 +184,7 @@ Settings that are only used as part of Creation are:
 
 When you subsequently select "Configure" you can edit and change all other settings (but not the above list).
 
-Note that the EPROM download code can usually be left empty, the Integration then uses the default value of 5650 and/or AAAA as the panel code. On many panels you can set the download code using the panel menus, for example on a PowerMax Pro Part panel the menus are ```INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE```.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this Integration.
+Note that the EPROM download code can usually be left empty, the Integration then uses the default value of 5650 and/or AAAA as the panel download code. On many panels you can set the download code using the panel menus, for example on a PowerMax Pro Part panel the menus are ```INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE```.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this Integration.
 
 
 ### Multiple Visonic Alarm Panels
@@ -201,14 +200,14 @@ All panels use a common set of Events within Home Assistant. All Events include 
 
 
 ### Achieving PowerLink Mode by Manually Enrolling
-For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you have requested the integration is to remain in Minimal or Standard Mode then it should achieve Powerlink Mode.
+For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you have requested that the integration is to remain in Minimal or Standard Mode then it should achieve Powerlink Mode.
 
 For users that have a Powermax+ or a Powermax Pro panel then you will need to manually enroll the panel to achieve Powerlink Mode:
 - Start the integration in Home Assistant
 - Watch the panel (or the panel status in HA) and you should see it downloading the EPROM from the panel, this normally takes a minute or two.
 - Once it has completed downloading the EPROM from the panel, enter installer mode on the panel then ```INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL```
 - This tells the panel to send an enrollment message to the integration which then tries to enroll with the panel.  If successful, after a few more minutes you should see the Mode in HA go to Powerlink.
-- You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm" (for panel 0).  Look for the attribute "Panel Mode:".
+- You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm" (for panel 0).  Look for the attribute "mode:".
 - You should only need to do this once. The first time after you install the hardware you need to do this on your panel (and occasionally after that when you restart Home Assistant and it stops working)
 
 ### Configuration Settings
@@ -224,7 +223,6 @@ Also please remember:
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
 |-|----------------------------|  :---:  |-------------|----------------|
 |*| Panel | 0 | This Integration supports multiple panels | 0, 1, 2 etc |
-|*| Language                   | EN      | Set the Language. EN for English, NL for Dutch or FR for French. | EN, NL or FR |
 |*| Exclude Sensor List | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
 |*| Exclude X10 List | | A comma separated list of X10 devices to exclude e.g to exclude devices X02 and X03 then use 2,3. For PGM use 0 in the list. | 0,1,2 ... ,15 |
 |*| Emulation Mode | Powerlink | Request the Mode to connect to the Panel. `Note 1` | Powerlink, Standard or Minimal |
@@ -240,6 +238,8 @@ Also please remember:
 | | Delay Between Attempts | 90 | This is the period, in seconds, between connection retries. This is only used when "Attempts to Try to Connect" is 2 or more.  | 5 to 1000 |
 | | Arm Without User Code | No | If the Panel is Disarmed, then Arm without the Usercode/keypad. `Note 7` | No / Yes |
 | | Force use of a Keypad | No | Display the numeric keypad to force the user to enter the correct code. `Note 7` | No / Yes |
+| | Arm Home Enabled | Yes | If set to Yes then HA supports the Arm Home selection | No / Yes |
+| | Arm Night Enabled | Yes | If set to Yes then HA supports the Arm Night selection (this implements Arm Home Instant) | No / Yes |
 | | Arm Away Instant | No | If set to Yes then arm away instant is used instead of a normal arm away. `Note 5` | No / Yes |
 | | Arm Home Instant | No | If set to Yes then arm home instant is used instead of a normal arm home. `Note 5` | No / Yes |
 | | Allow Remote Panel Arm | No | Determines whether the panel can be Armed from within HA. | No / Yes |
@@ -560,6 +560,32 @@ Reasons 0 to 6 are:
     to: disarmed
   action:
   - service: script.alarm_disarmed
+
+- alias: Alarm Siren Triggered Action
+  initial_state: true  
+  triggers:
+    - trigger: state
+      entity_id:
+        - siren.visonic_s01
+      to: "on"
+      from: "off"
+  actions:
+    - data:
+        title: >-
+          {% set fn = trigger.to_state.attributes.friendly_name|string %}
+          {{ fn }} Panel Siren is Sounding
+        message: >-
+          {% set fn = trigger.to_state.attributes.friendly_name|string %}
+          The {{ fn }} Panel Siren is Sounding
+          {% set etys = trigger.to_state.attributes.trigger|string %}  
+          {% set alrm = trigger.to_state.attributes.alarm|string %}  
+          {% if etys == "" %}
+              Alarm siren due to {{ alrm }}  
+          {% else %}
+              {% set ety = 'binary_sensor.{}'.format(etys) | string %}
+              The Sensor that triggered the Siren is the {{ state_attr(ety, 'friendly_name') }}
+          {% endif %}
+      action: notify.persistent_notification
 ```
 
 Of course you'll have to write your own scripts!
