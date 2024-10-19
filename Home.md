@@ -98,8 +98,9 @@ This Integration currently connects to each panel and it creates an:
 - HA Service to retrieve the event log and save to an xml and/or a csv file
 - 3 HA Events for several triggers from the sensors and the panel to use in your Automations.
 
-## What it doesn't do in Home Assistant
-- Partitions, it currently assumes a single partition for each Alarm Panel.
+## What is currently in Development
+- Partitions, for PowerMax Panels it currently assumes a single partition for each Alarm Panel. There is a development release for the use of Partitions for PowerMaster Panels
+- Being able to view still images from Camera PIRs
 
 # Installing the Software in to HA
 This section tells you how to install the software part of the Integration in to Home Assistant.
