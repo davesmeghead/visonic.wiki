@@ -69,8 +69,8 @@ These are the supported Visonic Panel Types (including specific model informatio
 | Powermaster 30         | This will work and will auto enroll. Note 2 |
 | Powermaster 33         | This will work and will auto enroll. Note 2 |
 | Powermaster 33         | This will work and will auto enroll. Note 2 |
-| Powermaster 360        | This only works in Standard Plus Mode (see later) with this Integration. Notes 2 & 3. |
-| Powermaster 360R       | This only works in Standard Plus Mode (see later) with this Integration. Notes 2 & 3. |
+| Powermaster 360        | This only works in Standard Plus Emulation Mode (see later) with this Integration. Notes 2 & 3. |
+| Powermaster 360R       | This only works in Standard Plus Emulation Mode (see later) with this Integration. Notes 2 & 3. |
 
 Note 1, Powermax+ and Powermax Pro users will need to manually enroll at the right point in time (usually within a few minutes of starting this integration). I believe that you do this by ```INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL```. Most users with these 2 panel types only need to do this once, however a few users have found that they need to do this every time they restart the integration.
 
@@ -199,7 +199,7 @@ Panel and Entity Numbering:
 All panels use a common set of Events within Home Assistant. All Events include a "panel" attribute that is an Integer.  This panel attribute is what you have set when you created the Panel.
 
 
-### Achieving PowerLink Mode by Manually Enrolling
+### Achieving PowerLink Emulation Mode by Manually Enrolling
 For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you have requested that the integration is to remain in Minimal or Standard Mode then it should achieve Powerlink Mode.
 
 For users that have a Powermax+ or a Powermax Pro panel then you will need to manually enroll the panel to achieve Powerlink Mode:
@@ -207,7 +207,7 @@ For users that have a Powermax+ or a Powermax Pro panel then you will need to ma
 - Watch the panel (or the panel status in HA) and you should see it downloading the EPROM from the panel, this normally takes a minute or two.
 - Once it has completed downloading the EPROM from the panel, enter installer mode on the panel then ```INSTALLER MODE → 7. ENROLL PWRLNK → 01: INSTALL```
 - This tells the panel to send an enrollment message to the integration which then tries to enroll with the panel.  If successful, after a few more minutes you should see the Mode in HA go to Powerlink.
-- You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm" (for panel 0).  Look for the attribute "mode:".
+- You can see the panel status by going in to "Developer Tools" and searching for the entity "alarm_control_panel.visonic_alarm" (for panel 0).  Look for the attribute "emulationmode:".
 - You should only need to do this once. The first time after you install the hardware you need to do this on your panel (and occasionally after that when you restart Home Assistant and it stops working)
 
 ### Configuration Settings
@@ -282,7 +282,7 @@ Arming Instant has an exit delay as normal but does not have an entry delay. Onc
 This creates an xml file from an xml jinja2 template defined in a file called 'visonic_template.xml'. There is an example 'visonic_template.xml' file with this Custom Integration BUT it will not find that file (Home Assistant discourage user defined file settings in the custom components directories) so please copy it to one of the valid directories and alter if you wish to. The Integration uses the following directory locations to find the file, in order: ./templates, ./xml, ./www, '.'   (where '.' is your configuration directory). The dictionary variables ```entries```  ```total``` and ```available``` are passed in to the jinja2 xml file for processing. Take a look at the example file and you should see what I mean.
 
 ###### Note 7
-This note defines the combinations of the 2 parameters: ```Force use of a Keypad```, ```Arm Without User Code``` and the setting of the Usercode in the Alarm Panel Entity itself.  In addition, the effect of these parameters is also influenced by the Panel Mode (Standard, Standard Plus or Powerlink) and the current Panel State (Disarmed or Armed). Also remember that Minimal Mode does not allow any of these settings.
+This note defines the combinations of the 2 parameters: ```Force use of a Keypad```, ```Arm Without User Code``` and the setting of the Usercode in the Alarm Panel Entity itself.  In addition, the effect of these parameters is also influenced by the Panel Emulation Mode (Standard, Standard Plus or Powerlink) and the current Panel State (Disarmed or Armed). Also remember that Minimal Mode does not allow any of these settings.
 
 With reference to the 2 tables below, the first 4 columns constitute the input parameters to determine whether to show the keypad in the HA Frontend and what code to send to the panel.
 
@@ -291,13 +291,13 @@ The 3 output columns indicate:
 - Code sent to Panel : This indicates the actual 4 digit code that is sent to the Alarm Panel. "User code 1" is the first user code in your panel as obtained from the panels EPROM.
 - Extras : Where the Extra column has an A, some panels will arm with any 4 digit user code, including 0000.
 
-The function of ```Arm Without User Code``` has a slightly different meaning depending on the Panel Mode (Standard, Standard Plus or Powerlink).
+The function of ```Arm Without User Code``` has a slightly different meaning depending on the Panel Emulation Mode (Standard, Standard Plus or Powerlink).
 
 In the "Panel State", remember that it is the current panel state i.e. Disarmed means what you see to arm the panel.
 
 *For Standard Mode*
 
-Note that when ```Arm Without User Code``` is used in Standard Mode, it is only used when the panel is Disarmed (in order to arm the Panel).
+Note that when ```Arm Without User Code``` is used in Standard Emulation Mode, it is only used when the panel is Disarmed (in order to arm the Panel).
 
 | Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Usercode Set in Panel Entity</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
 |  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
@@ -324,7 +324,7 @@ Note that when ```Arm Without User Code``` is used in Standard Mode, it is only 
 
 
 ### The Download Code setting
-To connect in Standard Plus and Powerlink Mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe).
+To connect in Standard Plus and Powerlink Emulation Mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe).
 
 The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try overriding the download code to something other than 5650 or AAAA.
 
@@ -333,7 +333,7 @@ Some Panel Models allow you to set the download code using the panels menu. For 
 ### The Start Up Sequence of the Integration
 The Integration attempts to connect to the Panel using the configured mechanism (Ethernet, USB or RS232).
 
-##### The Achieved Panel Mode
+##### The Achieved Panel Emulation Mode
 
 - At Integration start, the `Emulation Mode` user setting is examined.
     - If set to Standard Mode it goes directly to Standard Mode and stays there.
@@ -404,7 +404,7 @@ You can change this in your customize configuration file `customize.yaml` like t
 
 You will find the various settings for device_class [here](https://www.home-assistant.io/integrations/binary_sensor/)
 
-For Standard Mode the Integration does not get any information from the panel so you can use this method to set the device class in Home Assistant.
+For Standard Emulation Mode the Integration does not get any information from the panel so you can use this method to set the device class in Home Assistant.
 
 # Home Assistant Panel Services
 The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are the Home Assistant built in services, the other 4 are specific to the Integration.
@@ -475,7 +475,7 @@ Most of the `action` entries do not have any other associated data.
 | "panelupdate" | Panel update |  `name` provides the device or location<br /> `event` provides the activity details |
 | "panelreset" | Panel reset |
 | "pinrejected" | Pin rejected |
-| "timeoutdownload" | EPROM download timeout, go to Standard Mode |
+| "timeoutdownload" | EPROM download timeout, go to Standard Emulation Mode |
 | "timeoutwaiting" | Watchdog timeout, staying in current mode |
 | "timeoutactive" | Watchdog timeout, going to try to get a better mode |
 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | `state` = "neverconnected" indicates that no data has been received<br /><br /> `state` = "disconnected" indicates that data has stopped being received |
@@ -585,9 +585,9 @@ Most of the attributes are created directly from the downloaded EPROM data that 
 
 The following attributes are created from the data that is obtained from the panel using the various message data, these are in addition to the attributes that Home Assistant creates.
 
-|           Name          |   Type   |   Description   |
-|-------------------------|----------|-----------------|
-| 'mode'                  | String  | The Panel Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Powerlink (Bridged)", "Stopped" |
+|           Name          |  Type   |   Description   |
+|-------------------------|---------|-----------------|
+| 'emulationmode'         | String  | The Panel Emulation Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Powerlink (Bridged)", "Stopped" |
 | 'state'                 | String  | The Panel State. Set to one of "Triggered", "Disarmed", "Arming Home", "Armed Home", "Arming Away", "Armed Away", "Special", "Downloading" and "Entry Delay" |
 | 'ready'                 | Boolean | Is the Panel Ready, set to true or false |
 | 'tamper'                | Boolean | Is the Panel in the Tamper state, set to true or false |
@@ -599,9 +599,9 @@ The following attributes are created from the data that is obtained from the pan
 | 'lasteventaction'       | String  | The action of the last event, initialised to "Startup" |
 | 'lasteventtime'         | String  | This is the date and time of the 'lasteventname' and 'lasteventaction' attribute above |
 | 'panel'                 | Integer | This is the panel number as set when the panel was created on the Integrations page |
-| 'Protocol Version'      | String | The low level protocol version number |
-| 'Panel Model'           | String | The model type of the alarm panel (or "Unknown") |
-| 'Power Master'          | String | Whether connected to a PowerMaster Panel, set to 'yes' or 'no' |
+| 'Protocol Version'      | String  | The low level protocol version number |
+| 'Panel Model'           | String  | The model type of the alarm panel (or "Unknown") |
+| 'Power Master'          | String  | Whether connected to a PowerMaster Panel, set to 'yes' or 'no' |
 | 'Watchdog Timeout (Total)'| Integer | Counts how many watchdog timeouts there has been in total (interruptions but not disconnected) |
 | 'Watchdog Timeout (Past 24 Hours)' | Integer | Counts how many watchdog timeouts there has been in the past 24 hours (interruptions but not disconnected) |
 | 'Download Timeout'      | Integer | Counts how many failed attempts to download the panel EPROM data |
@@ -785,7 +785,7 @@ If the connection between Home Assistant and the panel is lost, this will make m
 Note also that restarting the integration in any way has the same error in the log file, are you calling the Home Assistant restart service?
 
 #### When the siren is triggered, nothing shows in Home Assistant
-First of all, you must have Home Assistant connected to your Alarm Panel in Powerlink Mode for this to work. Everything else should be working, except that when the siren is triggered, nothing shows up in Home Assistant.
+First of all, you must have Home Assistant connected to your Alarm Panel in Powerlink Emulation Mode for this to work. Everything else should be working, except that when the siren is triggered, nothing shows up in Home Assistant.
 The Alarm Panel can be configured to provide a delay before reporting an alarm to the monitoring station (not applicable to alarms from FIRE, 24H SILENT, EMERGENCY, GAS FLOOD and TEMPERATURE zones). During this delay period, the external siren will not sound and the alarm is not reported. If the user disarms the system within the delay time, the alarm is aborted (and is not sent to Home Assistant). In this case, Home Assistant acts like a monitoring station as it is connected and mimics a Powerlink device.
 
 In the ```alarm_control_panel.visonic_alarm``` Entity attributes in Home Assistant, find "Abort Time".  This should be set to None.
