@@ -15,7 +15,7 @@ Visonic produce the PowerMax and PowerMaster Alarm Panel series. This Home Assis
 There are 2 ways to use this Integration:
 
 1. Install a small piece of low-cost hardware in to your panel. You can then use RS232, USB or Ethernet to make the physical connection between Home Assistant and your panel.
-2. Use the Visonic Powerlink Hardware module together with a "bridge" piece of software located [here](https://github.com/msp1974/visonic_proxy) on Github. If you wish to use this then please investigate and set up that software bridge first. This Integration then connects to the bridge using Ethernet in the normal way (IP address and port) and so is not documented here any further.
+2. Use the Visonic Powerlink Hardware module together with a "bridge" piece of software located [here](https://github.com/msp1974/visonic_proxy) on Github, Mark and I worked on this to ensure they integrate together. If you wish to use this then please investigate and set up that software bridge first, for any issues or help then post on Mark's Github Issues page. This Integration then connects to the bridge using Ethernet in the normal way (IP address and port) and so is not documented here any further.
 </div>
 
 # Contents
@@ -464,7 +464,7 @@ You will find the various settings for device_class [here](https://www.home-assi
 For Standard Emulation Mode the Integration does not get any information from the panel so you can use this method to set the device class in Home Assistant.
 
 # Home Assistant Panel Services
-The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are the Home Assistant built in services, the other 4 are specific to the Integration.
+The Integration responds to some of the built in HA Alarm Panel Services. The first 3 are the Home Assistant built in services, the other 6 are specific to the Integration.
 
 | Name                               |   Code    |             Description            |
 |------------------------------------|-----------|--------------------------|
