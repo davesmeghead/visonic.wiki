@@ -94,26 +94,34 @@ This Integration currently connects to each panel and it creates an:
 - HA Binary Sensor Entity for each alarm sensor, where a sensor supports Temperature / Humidity then attributes are created
 - HA Select Entity for each alarm sensor to provide Bypass/Armed selection
 - HA Switch Entity for each X10 device
+- HA Switch Entity for the PGM, if supported by the panel
 - HA Siren Entity, a single entity is created, the Integration does not get individual / multiple siren data from your panel
 - Alarm Panel integration Entity in your panel so you can:
   - Look at and use the internal state values
   - Arm and Disarm the alarm
+  - Trigger Emergency, Fire and Panic Alarms (PowerMaster Panels only)
+  - Trigger an Intruder Alarm (PowerMaster Panels only)
 - If you have a PowerMaster Panel with multiple Partitions, then an Alarm Panel integration Entity for each Partition
 - A set of HA Actions to
   - Send Commands to the Panel.
     - For all supported Panels the command is a simple Arm/Disarm,
-    - For PowerMaster Panels you can also trigger Fire, Emergency and Panic Alarms
+    - For PowerMaster Panels you can also trigger Intruder, Fire, Emergency and Panic Alarms
   - Bypass/Arm individual sensors
-  - Retrieve the event log and save to an xml and/or a csv file
+  - Retrieve the panels event log and save it to an xml and/or a csv file
   - Control X10 Switches
+  - Control the PGM Switch
   - Perform / initiate a reconnection of the communication path to the Panel
-  - Retrieve all sensor status
+  - Retrieve all sensor and switch status
 - 3 HA Events for several triggers from the sensors and the panel to use in your Automations.
 </div>
 
 ## What is Currently in Development
-- PowerMax Panels: Partitions for PowerMax Panels, it currently assumes a single partition for each Alarm Panel.
-- PowerMaster Panels: Being able to view still images from Camera PIRs
+- PowerMax Panels
+  - Partitions for PowerMax Panels, it currently assumes a single partition for each Alarm Panel.
+  - Getting Siren State
+- PowerMaster Panels
+  - Being able to view still images from Camera PIRs
+  - Getting Siren State
 
 # Installing the Software in to HA
 This section tells you how to install the software part of the Integration in to Home Assistant.
@@ -174,7 +182,7 @@ When Powerlink Mode is requested then the Integration:
 Currently, the integration tries to get to Powerlink Mode as follows:
 
 - For Powermax+ and Powermax Pro users the panel asks the integration to manually enrol. See further down on this page.
-- For all other (supported) panel types, the integration makes 4 attempts over 9 minutes (3 minute gap) to auto-enrol powerlink with the panel.
+- For all other (supported) panel types, the integration makes continual attempts to auto-enrol powerlink with the panel.
 - Remember that Powerlink Mode is not possible with 360 and 360R Panels. However, if Powerlink Mode is requested then Standard Plus may still be achieved.
 </div>
 
@@ -185,7 +193,7 @@ Also, a note on what is meant by "detailed sensor and panel data":
 - For PowerMaster Panels, this is a series of special messages that the Integration asks the panel to send (much faster than getting EPROM). If this fails then the Integration tries to get the EPROM data as above.
 </div>
 
-##### Why would I want to use Minimal or Standard Mode?
+#### Why would I want to use Minimal or Standard Mode?
 <div style="line-height:20px">
 It all comes down to trust and security versus flexibility.  Do you trust your home network and the HA connection to it?
 
@@ -201,7 +209,7 @@ You configure this integration from the Integrations page within Home Assistant.
 
 You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#configuration-settings).
 
-You can delete the integration from within HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend (lots of "Entity Not Found"). You can also Reload the integration, this is a combination of delete and create, it stops and restarts the integration with the same settings.
+You can delete the integration from within HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend (lots of "Entity Not Found"). Note that you can also Reload the integration from the Integrations Dashboard and it reloads the integration with the same settings.
 
 You can edit some of the settings for the Integration by selecting the "Configure" in the Home Assistant Integration Page. Some of the settings are only used at Creation and you cannot subsequently edit those.
 
@@ -265,10 +273,10 @@ The complete list of configuration settings are defined below with their default
 
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
 |-|----------------------------|  :---:  |-------------|----------------|
-|*| Panel | 0 | This Integration supports multiple panels | 0, 1, 2 etc |
+|*| Panel | 0 | The Panel Number. This Integration supports multiple panels | 0, 1, 2 etc |
 |*| Sensor List to Exclude | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
 |*| X10 Devices to Exclude | | A comma separated list of X10 devices to exclude e.g to exclude devices X02 and X03 then use 2,3. For PGM use 0 in the list. | 0,1,2 ... ,15 |
-|*| Emulation Mode | Powerlink | Request the Mode to connect to the Panel. `Note 1` | Powerlink, Standard or Minimal |
+|*| Emulation Mode | Powerlink | Request the Emulation Mode to connect to the Panel. `Note 1` | Powerlink, Standard or Minimal |
 |*| EPROM Download Code |    | This is the 4 digit code used to download the EPROM and to Enrol for Powerlink. Leave this setting empty to see if the internal default codes work (internal codes are 5650 and AAAA) unless you have set the Download Code in the Panel Settings. | 4 digits |
 | | Show EPROM Data | No | Whether to add the Panel details as Attributes of the Alarm Panel Entity in Home Assistant. | No / Yes |
 | | Motion/Camera Off delay time | 120 | The delay time to keep the Motion/Camera zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
@@ -296,7 +304,7 @@ The complete list of configuration settings are defined below with their default
 | | Panel Log Max Entries | 10000 | Retrieve at most this number of log entries. For example, set this to 1 to get the most recent, etc... | Integer |
 
 ###### Note 1
-The use of the requested Mode depends on how secure you make your system and how much you trust it.
+The use of the requested Emulation Mode depends on how secure you make your system and how much you trust it.
 
 ###### Note 2
 The complete list of reasons that the siren may be sounding are ```"Intruder", "Tamper", "Fire", "Emergency", "Gas", "Flood", "X10", "Panic"```. However, the Panel does not provide a direct indication that the external siren is sounding. Powerlink and Standard Plus Mode provide a more reliable and timely indication than Standard Mode but all methods need a combination of values from the panel. I’ve found that in Standard mode, the Panel is lazy in passing across these values.
@@ -382,7 +390,7 @@ Some Panel Models allow you to set the download code using the panels menu. For 
 ### The Start Up Sequence of the Integration
 The Integration attempts to connect to the Panel using the configured mechanism (Ethernet, USB or RS232).
 
-##### The Achieved Panel Emulation Mode
+#### The Achieved Panel Emulation Mode
 
 - At Integration start, the `Emulation Mode` user setting is examined.
   - If set to Standard Mode it goes directly to Standard Mode and stays there.
@@ -409,7 +417,7 @@ The Integration attempts to connect to the Panel using the configured mechanism 
     - I usually get Powerlink Mode within 2 minutes of starting HA
     - On my panel it sometimes fails to enrol the first time and it works the next time around, so about 5 minutes after starting HA
 
-##### The Connection State and Disconnection Handling
+#### The Connection State and Disconnection Handling
 
 This section describes the sequence of connecting to the panel and what happens when problems occur.
 
@@ -421,7 +429,7 @@ The most common cause of disconnections is when this occurs in the log file:
 
 In this case it is usually when the external physical connection is terminated (i.e. disconnected altogether such as a wifi router reboot).  If you see this in the log file then I can't help you as it is something going wrong in your setup.
 
-##### Connection Progress and Connection Attempt Indications
+#### Connection Progress and Connection Attempt Indications
 
 Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the Home Assistant Event, defined in the Panel and Sensor HA Events Section, to explain the difference between `action` = "connection" and `action` = "nopaneldata":
 - `action` = "connection" is to do with the <u>physical and logical connection</u> between the system on which you run Home Assistant and the Alarm Panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the `state` is:
@@ -476,14 +484,14 @@ The Integration responds to some of the built in HA Alarm Panel Services. The fi
 | visonic.alarm_panel_eventlog       |  Optional |  Retrieve the panel event log and process it.<br /><b>Parameters:</b><br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
 | visonic.alarm_panel_reconnect      |           |  Reconnect the communication path to the panel.<br />If not already disconnected then disconnect, and then connect. <br />This does not Reload the Integration within Home Assistant and the current HA state is maintained.<br /><b>Parameters:</b><br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
 | visonic.alarm_panel_zoneinfo       |           |  Retrieve all zone data from the Panel / Integration.<br />This includes the list of current sensors and whether each sensor is open, bypassed or has battery low.<br />This also includes a list of current X10 devices<br />Please use the validity attribute to only use the data when validity is True<br /><b>Parameters:</b><br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
-| visonic.alarm_panel_x10            |           |  Command an X10 Switch on or off.<br /><b>Parameters:</b><br />The switch entity_id   e.g. "entity_id":"switch.visonic_x02"  |
+| visonic.alarm_panel_x10            |           |  Command an X10 Switch on or off (including the PGM).<br /><b>Parameters:</b><br />The switch entity_id   e.g. "entity_id":"switch.visonic_x02"  |
 
 Where the code is Optional in the above table it is only needed in Standard Mode. However, if it is set as a parameter in any of the Emulation Modes then it is used. e.g. "code":"1234"
 
 `alarm_control_panel.alarm_arm_away`, `alarm_control_panel.alarm_arm_home` and `alarm_control_panel.alarm_disarm` have the same effect as `visonic.alarm_panel_command` with different service data.
 
-###### Note 1
-These are all case sensitive. The "Command" is set to one of 'Arm Away', 'Arm Away Instant', 'Arm Home', 'Arm Home Instant', 'Disarm'. The following only work on certain Panel Models: 'Emergency', 'Fire', 'Panic', 'Mute', 'Trigger'.
+#### Note 1
+These are all case sensitive. The "Command" is set to one of 'Arm Away', 'Arm Away Instant', 'Arm Away Bypass', 'Arm Home', 'Arm Home Instant', 'Arm Home Bypass', 'Disarm'. The following only work on certain Panel Models: 'Emergency', 'Fire', 'Panic', 'Mute', 'Trigger'.
 
 
 # Home Assistant Panel Events
@@ -910,24 +918,13 @@ Most PDUs are of a fixed number of message bytes and so they are a fixed overall
 
 # Logger settings
 
-If there are problems then set your ```logger:``` to output debug data to the log file for the visonic integration. The Home Assistant log file is called ```home-assistant.log``` and is located in your configuration directory. You'll have to upload your log file to pastebin, dropbox (or another) and put a link in your post so I can get it. Also, give me a bit of a description as to what you have tried and what goes wrong, what do you see in the frontend.
-Please post for help on the HA forum and not as an issue on Github, unless it is a properly confirmed issue.
+If there are problems then set your ```logger:``` to output debug data to the log file for the visonic integration. The Home Assistant log file is called ```home-assistant.log``` and is located in your configuration directory. For general things please post for help on the HA forum. If you post the log file in the forum then you'll have to upload your log file to pastebin, dropbox (or another) and put a link in your post so I can get it. If you've created an Issue on Github then you can post the file directly in to the Issue. Also remember to give me a bit of a description as to what you have tried and what goes wrong, what do you see in the frontend.
 
-In your configuration.yaml file do it exactly like this so I only get logged data from my Integration. You may have to comment out your existing ```logger:``` entry and replace it with this temporarily.
+In your configuration.yaml file, do it exactly like this so I only get logged data from my Integration. You may have to comment out your existing ```logger:``` entry and replace it with this temporarily. I leave the default to `error` as there may be other integration errors that affect this integration.
 
 ```
 logger:
   default: error
   logs:
     custom_components.visonic: debug
-    pyvisonic: debug
-    custom_components.visonic.pyvisonic: debug
-    custom_components.visonic.alarm_control_panel: debug
-    custom_components.visonic.binary_sensor: debug
-    custom_components.visonic.switch: debug
-    custom_components.visonic.client: debug
-    custom_components.visonic.config_flow: debug
-    custom_components.visonic.create_schema: debug
-    custom_components.visonic.select: debug
-    custom_components.visonic.__init__: debug
 ```
