@@ -648,6 +648,8 @@ Of course you'll have to write your own scripts!
 # Attributes of the Alarm Panel Entity
 This section shows the attributes that are created for the `alarm_control_panel` Entity.  If there is more than 1 partition then some of these appear in the main Entity e.g. `emulationmode`, the remainder are specific to a partition and so appear in each partition Entity e.g. `ready`.  The following attributes are created from the data that is obtained from the panel using the various message data, these are in addition to the attributes that Home Assistant creates e.g. `supported_features`.
 
+Note: Those that start with a lower case letter are subject to language translation, the rest are not.
+
 |           Name          |  Type   |   Description   |
 |-------------------------|---------|-----------------|
 | 'state'                 | String  | The Panel State. Set to one of "Triggered", "Disarmed", "Arming Home", "Armed Home", "Arming Away", "Armed Away", "Special", "Downloading" and "Entry Delay" |
