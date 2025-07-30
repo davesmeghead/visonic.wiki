@@ -89,19 +89,19 @@ I take no responsibility for the security of your system, it is all your respons
 Multiple visonic alarm panels are supported and are integrated in to the same Home Assistant.
 
 <div style="line-height:20px">
-This Integration currently connects to each panel and it creates an:
+This Integration currently connects to each panel and it creates:
 
-- HA Binary Sensor Entity for each alarm sensor, where a sensor supports Temperature / Humidity then attributes are created
-- HA Select Entity for each alarm sensor to provide Bypass/Armed selection
-- HA Switch Entity for each X10 device
-- HA Switch Entity for the PGM, if supported by the panel
-- HA Siren Entity, a single entity is created, the Integration does not get individual / multiple siren data from your panel
-- Alarm Panel integration Entity in your panel so you can:
+- A HA Binary Sensor Entity for each alarm sensor, where a sensor supports Temperature / Humidity then attributes are created
+- A HA Select Entity for each alarm sensor to provide Bypass/Armed selection
+- A HA Switch Entity for each X10 device
+- A HA Switch Entity for the PGM, if supported by the panel
+- A HA Siren Entity, a single entity is created, the Integration does not get individual / multiple siren data from your panel
+- An Alarm Panel Entity that represents your panel:
   - Look at and use the internal state values
-  - Arm and Disarm the alarm
+  - Arm and Disarm the alarm. For PowerMaster panels with more than 1 partiton, this Entity represents the whole panel to Arm/Disarm all partitions
   - Trigger Emergency, Fire and Panic Alarms (PowerMaster Panels only)
   - Trigger an Intruder Alarm (PowerMaster Panels only)
-- If you have a PowerMaster Panel with multiple Partitions, then an Alarm Panel integration Entity for each Partition
+- If you have a PowerMaster Panel with multiple Partitions, then an Alarm Panel Entity for each Partition
 - A set of HA Actions to
   - Send Commands to the Panel.
     - For all supported Panels the command is a simple Arm/Disarm,
@@ -403,15 +403,15 @@ The Integration attempts to connect to the Panel using the configured mechanism 
         - The Download step itself takes between 10 to 50 seconds, depending on the Panel Type
     - When EPROM Download succeeds is goes to Standard Plus Mode.
         - I get Standard Plus Mode within a minute or so of starting HA.
-        - I expect that most people will be happy to get it to Standard Plus mode.
     - If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enrol (in your control panel menu). Your Panel then asks the Integration to Enrol which it should do
   - For PowerMaster Panels:
-    - It tries to retrieve a set of messages from the panel for the sensor and panel settings
-        - If this fails then it retries once
-        - If it then fails (could be part way through) then it tries to get the EPROM as per the PowerMax sequence above.
-    - When sensor and panel settings succeeds is goes to Standard Plus Mode.
+    - It tries to Download the EPROM data from the panel.
+        - If this fails immediately then it keeps retrying every 4 minutes.
+        - If it fails part way through then it tries to retrieve a set of panel data messages from the panel for the sensor and panel settings that are missing (as maybe part of the EPROM was downloaded but not all). If this also fails then it goes to Standard Mode and stays there.
+        - The Download step itself takes between 10 to 50 seconds, depending on the Panel Type
+    - When sensor and panel settings succeeds it goes to Standard Plus Mode.
         - I get Standard Plus Mode within about 15 seconds of starting HA.
-- Once in Standard Plus Mode, the Integration then starts trying to Auto Enrol with the Alarm Panel as a Powerlink device,
+- Once in Standard Plus Mode, the Integration then starts trying to Auto Enrol (except for PowerMax+ or a PowerMax Pro) with the Alarm Panel as a Powerlink device,
     - Trying every 4 minutes.
     - It can't try too often as the panel just blocks the communication, thinking that it's an attack I think, so 4 minutes seems OK
     - I usually get Powerlink Mode within 2 minutes of starting HA
@@ -646,11 +646,7 @@ Of course you'll have to write your own scripts!
 
 
 # Attributes of the Alarm Panel Entity
-This section shows the attributes that are created for the `alarm_control_panel` Entity.  If there is more than a single partition, then some of these appear in the main Entity e.g. `emulationmode`, the remainder are specific to a partition and so appear in each partition Entity e.g. `ready`.
-
-Most of the attributes are created directly from the downloaded EPROM data that you can use in Automations etc. For attributes that start with a lower case letter, these are built-in HA attributes.
-
-The following attributes are created from the data that is obtained from the panel using the various message data, these are in addition to the attributes that Home Assistant creates.
+This section shows the attributes that are created for the `alarm_control_panel` Entity.  If there is more than 1 partition then some of these appear in the main Entity e.g. `emulationmode`, the remainder are specific to a partition and so appear in each partition Entity e.g. `ready`.  The following attributes are created from the data that is obtained from the panel using the various message data, these are in addition to the attributes that Home Assistant creates e.g. `supported_features`.
 
 |           Name          |  Type   |   Description   |
 |-------------------------|---------|-----------------|
