@@ -656,7 +656,7 @@ This section shows the attributes that are created for the `alarm_control_panel`
 | 'trouble'               | String  | The Panel Trouble Status, set to "None", "Communication", "General", "Battery", "Power", "Jamming", "Telephone" |
 | 'bypass'                | Boolean | Is the Panel Bypass set, set to true or false |
 | 'tamper'                | Boolean | Is the Panel in the Tamper state, set to true or false |
-| 'battery'               | Boolean | Is the Battery in the Panel Low, set to true or false |
+| 'battery_level'         | Integer | Is the Battery in the Panel Low, set to 0 or 100 percent |
 | 'alarm'                 | String  | The Panel Alarm Status, set to "None", "Intruder", "Tamper", "Panic", "Fire", "Emergency", "Gas", "Flood" |
 | 'Protocol Version'      | String  | The low level protocol version number |
 | 'emulationmode'         | String  | The Panel Emulation Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Powerlink (Bridged)", "Stopped" |
