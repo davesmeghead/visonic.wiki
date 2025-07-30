@@ -646,7 +646,7 @@ Of course you'll have to write your own scripts!
 
 
 # Attributes of the Alarm Panel Entity
-This section shows the attributes that are created for the `alarm_control_panel.visonic_alarm` Entity.
+This section shows the attributes that are created for the `alarm_control_panel` Entity.  If there is more than a single partition, then some of these appear in the main Entity e.g. `emulationmode`, the remainder are specific to a partition and so appear in each partition Entity e.g. `ready`.
 
 Most of the attributes are created directly from the downloaded EPROM data that you can use in Automations etc. For attributes that start with a lower case letter, these are built-in HA attributes.
 
@@ -654,29 +654,28 @@ The following attributes are created from the data that is obtained from the pan
 
 |           Name          |  Type   |   Description   |
 |-------------------------|---------|-----------------|
-| 'emulationmode'         | String  | The Panel Emulation Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Powerlink (Bridged)", "Stopped" |
 | 'state'                 | String  | The Panel State. Set to one of "Triggered", "Disarmed", "Arming Home", "Armed Home", "Arming Away", "Armed Away", "Special", "Downloading" and "Entry Delay" |
 | 'ready'                 | Boolean | Is the Panel Ready, set to true or false |
-| 'tamper'                | Boolean | Is the Panel in the Tamper state, set to true or false |
 | 'memory'                | Boolean | Is there a Panel Alert In Memory, set to true or false |
-| 'bypass'                | Boolean | Is the Panel Bypass set, set to true or false |
-| 'alarm'                 | String  | The Panel Alarm Status, set to "None", "Intruder", "Tamper", "Panic", "Fire", "Emergency", "Gas", "Flood" |
 | 'trouble'               | String  | The Panel Trouble Status, set to "None", "Communication", "General", "Battery", "Power", "Jamming", "Telephone" |
-| 'lasteventname'         | String  | The name of the last event (zone, fob etc), initialised to "Startup" |
-| 'lasteventaction'       | String  | The action of the last event, initialised to "Startup" |
-| 'lasteventtime'         | String  | This is the date and time of the 'lasteventname' and 'lasteventaction' attribute above |
-| 'panel'                 | Integer | This is the panel number as set when the panel was created on the Integrations page |
+| 'bypass'                | Boolean | Is the Panel Bypass set, set to true or false |
+| 'tamper'                | Boolean | Is the Panel in the Tamper state, set to true or false |
+| 'battery'               | Boolean | Is the Battery in the Panel Low, set to true or false |
+| 'alarm'                 | String  | The Panel Alarm Status, set to "None", "Intruder", "Tamper", "Panic", "Fire", "Emergency", "Gas", "Flood" |
 | 'Protocol Version'      | String  | The low level protocol version number |
+| 'emulationmode'         | String  | The Panel Emulation Mode. Set to one of "Unknown", "Problem", "Starting", "Download", "Minimal Only", "Standard", "Standard Plus", "Powerlink", "Powerlink (Bridged)", "Stopped" |
 | 'Panel Model'           | String  | The model type of the alarm panel (or "Unknown") |
 | 'Power Master'          | String  | Whether connected to a PowerMaster Panel, set to 'yes' or 'no' |
 | 'Watchdog Timeout (Total)'| Integer | Counts how many watchdog timeouts there has been in total (interruptions but not disconnected) |
 | 'Watchdog Timeout (Past 24 Hours)' | Integer | Counts how many watchdog timeouts there has been in the past 24 hours (interruptions but not disconnected) |
 | 'Download Timeout'      | Integer | Counts how many failed attempts to download the panel EPROM data |
 | 'Download Retries'      | Integer | Counts how many EPROM data blocks failed to upload and were re-attempted (max 30 and then stop) |
-| 'Panel Problem Count'   | Integer | Counts how many times the Integration has had a Problem that it may have been able to recover from |
-| 'Last Panel Problem Time'    | Time | The time of the last problem |
+| 'lasteventname'         | String  | The name of the last event (zone, fob etc), initialised to "Startup" |
+| 'lasteventaction'       | String  | The action of the last event, initialised to "Startup" |
+| 'lasteventtime'         | String  | This is the date and time of the 'lasteventname' and 'lasteventaction' attribute above |
 | 'Client Version'        | String | Set to the current Integration version |
 | 'Disconnection Count'   | Integer | Counts how many comms disconnections there has been |
+| 'panel'                 | Integer | This is the panel number as set when the panel was created on the Integrations page |
 
 In addition, if `Show EPROM Data` is selected in the Configuration then a selection of Panel settings are also added when in Powerlink Emulation Mode, with the following:
 
