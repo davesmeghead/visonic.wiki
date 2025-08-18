@@ -26,10 +26,10 @@ There are 2 ways to use this Integration:
 - [Hardware Setup](https://github.com/davesmeghead/visonic/wiki/Hardware-Setup)
 - [Installing the Integration in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
 - [The Visonic Integration](https://github.com/davesmeghead/visonic/wiki#the-visonic-integration)
-  - [The Different Connection Modes](https://github.com/davesmeghead/visonic/wiki#the-different-connection-modes)
+  - [The Different Emulation Modes](https://github.com/davesmeghead/visonic/wiki#the-different-emulation-modes)
   - [Integration Creation, Modification and Deletion](https://github.com/davesmeghead/visonic/wiki#integration-creation-modification-and-deletion-from-within-home-assistant)
   - [Multiple Visonic Alarm Panels](https://github.com/davesmeghead/visonic/wiki#multiple-visonic-alarm-panels)
-  - [Achieving PowerLink Mode](https://github.com/davesmeghead/visonic/wiki#achieving-powerLink-mode)
+  - [Achieving PowerLink Mode](https://github.com/davesmeghead/visonic/wiki#achieving-powerlink-mode)
   - [Configuration Settings](https://github.com/davesmeghead/visonic/wiki#configuration-settings)
   - [The Download Code setting](https://github.com/davesmeghead/visonic/wiki#the-download-code-setting)
   - [The Start Up Sequence of the Integration](https://github.com/davesmeghead/visonic/wiki#the-start-up-sequence-of-the-integration)
@@ -423,11 +423,11 @@ This section describes the sequence of connecting to the panel and what happens 
 
 The Integration always tries to connect when it is first started (or reloaded from within Home Assistant).  The number of times the integration will attempt a connection / reconnection and the time interval between attempts is set in the configuration for this integration. Note that the configured number of attempts can be set to 0 in which case the connection will be attempted once on initial startup but never again, even after a disconnection.
 
-The most common cause of disconnections is when this occurs in the log file:
+The most common cause of disconnections is when this occurs in the Home Assistant log file:
 
 `ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.`
 
-In this case it is usually when the external physical connection is terminated (i.e. disconnected altogether such as a wifi router reboot).  If you see this in the log file then I can't help you as it is something going wrong in your setup.
+In this case it is usually when the external physical connection is terminated (i.e. disconnected altogether such as a wifi router reboot).  If you see this in the Home Assistant log file then I can't help you as it is something going wrong in your setup.
 
 #### Connection Progress and Connection Attempt Indications
 
@@ -520,11 +520,10 @@ This describes the Event data associated with the `visonic_alarm_panel_event_log
 
 | Data        |  Type   | Description  |
 |-------------|---------|--------------|
-| `current`   | Integer | The current event log entry  |
+| `current`   | Integer | The current event number in the log entry  |
 | `total`     | Integer | The total number of event log entries |
-| `data`      | Date    | The date of the event in the historical log |
-| `time`      | Time    | The time of the event in the historical log |
-| `partition` | Integer | The panel partition |
+| `date`      | Date    | The date and time of the event |
+| `partition` | Integer | The panel partition of the event (if no partitons then always 0) |
 | `zone`      | String  | The Zone of this log |
 | `event`     | String  | The detailed Panel Event |
 
