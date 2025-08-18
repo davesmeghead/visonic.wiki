@@ -29,7 +29,7 @@ There are 2 ways to use this Integration:
   - [The Different Emulation Modes](https://github.com/davesmeghead/visonic/wiki#the-different-emulation-modes)
   - [Integration Creation, Modification and Deletion](https://github.com/davesmeghead/visonic/wiki#integration-creation-modification-and-deletion-from-within-home-assistant)
   - [Multiple Visonic Alarm Panels](https://github.com/davesmeghead/visonic/wiki#multiple-visonic-alarm-panels)
-  - [Achieving PowerLink Mode](https://github.com/davesmeghead/visonic/wiki#achieving-powerlink-mode)
+  - [Achieving PowerLink Mode by Manually Enrolling (early PowerMax models)](https://github.com/davesmeghead/visonic/wiki#achieving-powerlink-emulation-mode-by-manually-enrolling)
   - [Configuration Settings](https://github.com/davesmeghead/visonic/wiki#configuration-settings)
   - [The Download Code setting](https://github.com/davesmeghead/visonic/wiki#the-download-code-setting)
   - [The Start Up Sequence of the Integration](https://github.com/davesmeghead/visonic/wiki#the-start-up-sequence-of-the-integration)
