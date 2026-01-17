@@ -187,10 +187,7 @@ Currently, the integration tries to get to Powerlink Mode as follows:
 </div>
 
 <div style="line-height:20px">
-Also, a note on what is meant by "detailed sensor and panel data":
-
-- For PowerMax Panels this is the EPROM data from the panel. The Integration requests the panel to send specific memory areas of the EPROM data.
-- For PowerMaster Panels, this is a series of special messages that the Integration asks the panel to send (much faster than getting EPROM). If this fails then the Integration tries to get the EPROM data as above.
+Also, a note on what is meant by "detailed sensor and panel data". For all Panels this is the EPROM data from the panel. The Integration requests the panel to send specific memory areas of the EPROM data.
 </div>
 
 #### Why would I want to use Minimal or Standard Mode?
@@ -217,12 +214,15 @@ You can edit some of the settings for the Integration by selecting the "Configur
 Settings that are only used as part of Creation are:
 
 - Configure the Connection Settings (Ethernet/USB)
+  - For PowerMaster 10 and 30 Panels, if using Ethernet with my ESPHome yaml configuration, set the Select Entity to automatically change the baud rate (see note below)
 - Set the Panel Number (see Multiple Visonic Alarm Panels below)
 - Set the Exclude Sensor list (do not create Sensors in HA for these)
 - Set the Exclude X10 list (do not create Switches in HA for these)
 - Set the Download Code for the EPROM (could be left empty to use default values)
 - Set the Panel Emulation Mode (Minimal, Standard or Powerlink Emulation Mode)
 </div>
+
+Note: For PowerMaster 10 and 30 Panels only ... and if you are using Ethernet with ESPHome ... and you have used my yaml ESPHome configuration to create a select entity that changes the baud rate, then this Integration will use it to connect to the panel. Please set the select entity in the configuration when you create the hub. This cannot be edited / changed after creation.  Note that PowerMax panels always use 9800 baud.
 
 When you subsequently select "Configure" you can edit and change all other settings (but not the above list).
 
@@ -277,6 +277,7 @@ The complete list of configuration settings are defined below with their default
 |*| Sensor List to Exclude | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
 |*| X10 Devices to Exclude | | A comma separated list of X10 devices to exclude e.g to exclude devices X02 and X03 then use 2,3. For PGM use 0 in the list. | 0,1,2 ... ,15 |
 |*| Emulation Mode | Powerlink | Request the Emulation Mode to connect to the Panel. `Note 1` | Powerlink, Standard or Minimal |
+|*| ESPHome Select Entity |   | The ESPHome Select Entity to change baud rate (PowerMaster 10 and 30 Panels) |  |
 |*| EPROM Download Code |    | This is the 4 digit code used to download the EPROM and to Enrol for Powerlink. Leave this setting empty to see if the internal default codes work (internal codes are 5650 and AAAA) unless you have set the Download Code in the Panel Settings. | 4 digits |
 | | Show EPROM Data | No | Whether to add the Panel details as Attributes of the Alarm Panel Entity in Home Assistant. | No / Yes |
 | | Motion/Camera Off delay time | 120 | The delay time to keep the Motion/Camera zone trigger True after it is triggered. There will not be another trigger for that sensor within this time period. | Integer Seconds |
@@ -325,6 +326,7 @@ The complete list of reasons to create a Notification in the Home Assistant Fron
 </div>
 
 The default settings are: Connection Problems and Siren Sounding
+This is to save you from creating automations to do it as I find it very useful.
 
 ###### Note 4
 Be careful with the filename path, especially putting a leading "/". By default, if you do not specify a path, the file is created in your configuration directory.
@@ -427,7 +429,7 @@ The most common cause of disconnections is when this occurs in the Home Assistan
 
 `ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.`
 
-In this case it is usually when the external physical connection is terminated (i.e. disconnected altogether such as a wifi router reboot).  If you see this in the Home Assistant log file then I can't help you as it is something going wrong in your setup.
+In this case it is usually when the external physical connection is terminated (i.e. fully disconnected such as a wifi router reboot).  If you see this in the Home Assistant log file then I can't help you as it is something going wrong in your setup.
 
 #### Connection Progress and Connection Attempt Indications
 
@@ -914,7 +916,12 @@ Most PDUs are of a fixed number of message bytes and so they are a fixed overall
 
 # Logger settings
 
-If there are problems then set your ```logger:``` to output debug data to the log file for the visonic integration. The Home Assistant log file is called ```home-assistant.log``` and is located in your configuration directory. For general things please post for help on the HA forum. If you post the log file in the forum then you'll have to upload your log file to pastebin, dropbox (or another) and put a link in your post so I can get it. If you've created an Issue on Github then you can post the file directly in to the Issue. Also remember to give me a bit of a description as to what you have tried and what goes wrong, what do you see in the frontend.
+If there are problems then I'll need a log file with debug data from this Integration to help you resolve it, the Integration is quite complex and so simply saying "it's not working" is no good to me. Also, for most issues, the diagnostics file is not detailed enough.
+
+If you are using Home Assistant Core then by default the logs are only sent to the Systemd Journal (and not to a file in your /config directory). To change this please see here:
+https://www.home-assistant.io/common-tasks/os/#enable-duplicate-log-file
+
+In your configuration.yaml then set your ```logger:``` to output debug data to the log file for the visonic integration. The Home Assistant log file is called ```home-assistant.log``` and is located in your configuration directory (/config). Please create an Issue on Github and then post the zipped file directly in to the Issue, you can drag and drop the file. Also remember to give me a bit of a description as to what you have tried and what goes wrong, what do you see in the frontend.
 
 In your configuration.yaml file, do it exactly like this so I only get logged data from my Integration. You may have to comment out your existing ```logger:``` entry and replace it with this temporarily. I leave the default to `error` as there may be other integration errors that affect this integration.
 
