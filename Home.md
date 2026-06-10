@@ -374,12 +374,11 @@ Note that when ```Arm Without User Code``` is used in Standard Emulation Mode, i
 
 | Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Usercode Set in Panel Entity</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
 |  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
+|    Any    |  -    |  -   |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
 |    Any    |  -    |  No   |  No   |  No   | User code 1 |
-|    Any    |  -    |  No   |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
-|  Armed    |  -    |  Yes  |  -    |  Yes  | Keypad      |   A   |
-|  Disarmed |  No   |  Yes  |  -    |  Yes  | Keypad      |   A   |
+|  Armed |  -   |  Yes  |  No    |  Yes  | Keypad      |   A   |
+|  Disarmed |  No   |  Yes  |  No    |  Yes  | Keypad      |   A   |
 |  Disarmed |  Yes  |  Yes  |  No   |  No   | User code 1 |
-|  Disarmed |  Yes  |  Yes  |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
 
 
 ### The Download Code setting
