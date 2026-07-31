@@ -542,12 +542,21 @@ Most of the `action` entries do not have any other associated data.
 | "panelupdate" | Panel update |  `name` provides the device or location<br /> `event` provides the activity details |
 | "panelreset" | Panel reset |
 | "pinrejected" | Pin rejected |
+| "imageupdate" | Image Transfer Status (PowerMaster PIR/Camera sensors) | `finished` True/False<br />`state` "aborted", "failed", "degraded", "delayed", "success" (see image state below)<br />`zone` the zone/sensor<br />`message` detailed information about the state |
 | "timeoutdownload" | EPROM download timeout, go to Standard Emulation Mode |
 | "timeoutwaiting" | Watchdog timeout, staying in current mode |
 | "timeoutactive" | Watchdog timeout, going to try to get a better mode |
 | "nopaneldata" | Data not received from the Panel. This condition indicates that a connection to the panel has been established but no data has or is being received from the Panel. See the startup sequence section. | `state` = "neverconnected" indicates that no data has been received<br /><br /> `state` = "disconnected" indicates that data has stopped being received |
 
 Remember, these are to be used in addition to the Alarm Panel Entity state and attributes.
+
+##### Image State
+
+- "aborted" the panel mode has changed and image collation cannot continue e.g. from Powerlink to Starting, Stopped etc
+- "failed" the transfer has failed and no image/audio is available
+- "degraded" the transfer has partially failed in some way and the image/audio is degraded in some way
+- "delayed" the transfer of a single image has failed and the integration is retrying to get it again
+- "success" the transfer of image/audio has been fully completed and there is no degredation
 
 ### Command State Events (Note 3)
 This describes the Event data associated with the `visonic_alarm_command_to_panel` Event. This Event represents the information associated with sending a command to the panel and whether it actually gets sent or not. The `action` data entry is a text string describing the event
