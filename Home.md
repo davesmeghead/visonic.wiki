@@ -37,14 +37,15 @@ Just a note on Direct Connections. If you plan to use an ESP32 device (wired or 
 - [Supported Panel Functionality](https://github.com/davesmeghead/visonic/wiki#supported-panel-functionality)
 - [Hardware Setup](https://github.com/davesmeghead/visonic/wiki/Hardware-Setup)
 - [Installing the Integration in to Home Assistant](https://github.com/davesmeghead/visonic/wiki#installing-the-software-in-to-ha)
-- [The Visonic Integration](https://github.com/davesmeghead/visonic/wiki#the-visonic-integration)
+- [Cloud Connection - The Visonic Integration](https://github.com/davesmeghead/visonic/wiki#cloud-connection---the-visonic-integration)
+- [Direct Connection - The Visonic Integration](https://github.com/davesmeghead/visonic/wiki#direct-connection---the-visonic-integration)
   - [The Different Emulation Modes](https://github.com/davesmeghead/visonic/wiki#the-different-emulation-modes)
-  - [Integration Creation, Modification and Deletion](https://github.com/davesmeghead/visonic/wiki#integration-creation-modification-and-deletion-from-within-home-assistant)
-  - [Multiple Visonic Alarm Panels](https://github.com/davesmeghead/visonic/wiki#multiple-visonic-alarm-panels)
   - [Achieving PowerLink Mode by Manually Enrolling (early PowerMax models)](https://github.com/davesmeghead/visonic/wiki#achieving-powerlink-emulation-mode-by-manually-enrolling)
-  - [Configuration Settings](https://github.com/davesmeghead/visonic/wiki#configuration-settings)
-  - [The Download Code setting](https://github.com/davesmeghead/visonic/wiki#the-download-code-setting)
   - [The Start Up Sequence of the Integration](https://github.com/davesmeghead/visonic/wiki#the-start-up-sequence-of-the-integration)
+  - [The Download Code setting](https://github.com/davesmeghead/visonic/wiki#the-download-code-setting)
+- [Integration Creation, Modification and Deletion](https://github.com/davesmeghead/visonic/wiki#integration-creation-modification-and-deletion-from-within-home-assistant)
+  - [Multiple Visonic Alarm Panels](https://github.com/davesmeghead/visonic/wiki#multiple-visonic-alarm-panels)
+  - [Configuration Settings](https://github.com/davesmeghead/visonic/wiki#configuration-settings)
 - [Home Assistant device_class](https://github.com/davesmeghead/visonic/wiki#home-assistant-device_class)
 - [Home Assistant Panel Services](https://github.com/davesmeghead/visonic/wiki#home-assistant-panel-services)
 - [Home Assistant Panel Events](https://github.com/davesmeghead/visonic/wiki#home-assistant-panel-events)
@@ -294,6 +295,78 @@ For users that have a Powermax+ or a Powermax Pro panel then you will need to ma
 - You should only need to do this once. The first time after you install the hardware you need to do this on your panel (and occasionally after that when you restart Home Assistant and it stops working)
 </div>
 
+### The Start Up Sequence of the Integration
+The Integration attempts to connect to the Panel using the configured mechanism (Ethernet, USB or RS232).
+
+#### The Achieved Panel Emulation Mode
+
+- At Integration start, the `Emulation Mode` user setting is examined.
+  - If set to Standard Mode it goes directly to Standard Mode and stays there.
+  - If set to Minimal Mode it goes directly to Minimal Mode and stays there.
+- If `Emulation Mode` is set to Powerlink Mode then,
+  - For PowerMax Panels:
+    - It tries to Download the EPROM data from the panel.
+        - If this fails immediately then it keeps retrying every 4 minutes.
+        - If it fails part way through the download there is something more seriously wrong and it goes to Standard Mode and stays there.
+        - The Download step itself takes between 10 to 50 seconds, depending on the Panel Type
+    - When EPROM Download succeeds is goes to Standard Plus Mode.
+        - I get Standard Plus Mode within a minute or so of starting HA.
+    - If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enrol (in your control panel menu). Your Panel then asks the Integration to Enrol which it should do
+  - For PowerMaster Panels:
+    - It tries to Download the EPROM data from the panel.
+        - If this fails immediately then it keeps retrying every 4 minutes.
+        - If it fails part way through then it tries to retrieve a set of panel data messages from the panel for the sensor and panel settings that are missing (as maybe part of the EPROM was downloaded but not all). If this also fails then it goes to Standard Mode and stays there.
+        - The Download step itself takes between 10 to 50 seconds, depending on the Panel Type
+    - When sensor and panel settings succeeds it goes to Standard Plus Mode.
+        - I get Standard Plus Mode within about 15 seconds of starting HA.
+- Once in Standard Plus Mode, the Integration then starts trying to Auto Enrol (except for PowerMax+ or a PowerMax Pro) with the Alarm Panel as a Powerlink device,
+    - Trying every 4 minutes.
+    - It can't try too often as the panel just blocks the communication, thinking that it's an attack I think, so 4 minutes seems OK
+    - I usually get Powerlink Mode within 2 minutes of starting HA
+    - On my panel it sometimes fails to enrol the first time and it works the next time around, so about 5 minutes after starting HA
+
+#### The Connection State and Disconnection Handling
+
+This section describes the sequence of connecting to the panel and what happens when problems occur.
+
+The Integration always tries to connect when it is first started (or reloaded from within Home Assistant).  The number of times the integration will attempt a connection / reconnection and the time interval between attempts is set in the configuration for this integration. Note that the configured number of attempts can be set to 0 in which case the connection will be attempted once on initial startup but never again, even after a disconnection.
+
+The most common cause of disconnections is when this occurs in the Home Assistant log file:
+
+`ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.`
+
+In this case it is usually when the external physical connection is terminated (i.e. fully disconnected such as a wifi router reboot).  If you see this in the Home Assistant log file then I can't help you as it is something going wrong in your setup.
+
+#### Connection Progress and Connection Attempt Indications
+
+Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the Home Assistant Event, defined in the Panel and Sensor HA Events Section, to explain the difference between `action` = "connection" and `action` = "nopaneldata":
+- `action` = "connection" is to do with the <u>physical and logical connection</u> between the system on which you run Home Assistant and the Alarm Panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the `state` is:
+  * "disconnected" when a break in the connection has occurred, `reason` is set to:
+    * "crcerror" when there have been too many crc errors in the received data
+    * "samepacketerror" when the panel sends too many of the same packet in the same sequence
+    * "termination" when the external physical connection is terminated
+  * "connected" when everything is OK and
+  * "failedattempt" when an attempt has been made to connect but that failed (with an attempt counter). The number of attempts can be set in the configuration settings for this integration.
+- `action` = "nopaneldata" is to do with the <u>receipt of data</u> from the panel.  Once `action` = "connection" is "connected" the integration will interact with the panel. The `state` is
+  * "neverconnected" when, following a successful connection (`action` = "connection"), no data has been received at all for over 30 seconds, and
+  * "disconnected" when data has been received previously but not for the past 4 minutes (and `action` = "connection", state is "connected" as the Operating System believes that there is still a valid connection to the panel).
+
+So the sequence is, after starting HA with a successful connection i.e. `action` = "connection" and `state`="connected":
+- If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (`action` = "nopaneldata", `state`="neverconnected").
+- If the panel and integration initially communicate and some time later (minutes, hours, days, weeks), after the integration has not received data for 4 minutes then it stops and sends the HA event (`action` = "nopaneldata", `state`="disconnected").
+    * For some messages to the panel (that explicitly expect a reply from the panel), within that 4 minutes it does try other things like re-sending the message. It also sends a 'restore' message to the panel to trigger it to send back its status. So there are mechanisms within that 4 minutes to try to get the panel to respond.
+    * But after 4 minutes if all of these have not worked then it sends the HA Event and it is up to you to create an HA Automation to decide what to do, which could be to send you an email or to restart the integration.
+- For `action` = "nopaneldata", the integration does not restart itself (it will stop in a dormant state and not reconnect) as:
+   * Some users were having issues where it restarts a lot and they wanted to decide what to do
+   * The physical connection between HA and the panel looks OK, so the Integration assumes that it's a panel problem
+
+### The Download Code setting
+To connect in Standard Plus and Powerlink Emulation Mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe).
+
+The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try overriding the download code to something other than 5650 or AAAA.
+
+Some Panel Models allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting the default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
+
 
 # Integration Creation, Modification and Deletion from within Home Assistant
 
@@ -498,78 +571,6 @@ Note that when ```Arm Without User Code``` is used in Standard Emulation Mode, i
 |  Disarmed |  No   |  Yes  |  No    |  Yes  | Keypad                        |   A   |
 |  Disarmed |  Yes  |  Yes  |  No   |  No   | User code 1 |
 
-
-### The Download Code setting
-To connect in Standard Plus and Powerlink Emulation Mode, the Integration uses a special Download Code to download the EPROM data from the panel (this is not the Master Installer Code). The Download Code defaults to "5650" (for those with ASCII knowledge this is hex for the characters VP for Visonic Panel I believe).
-
-The default Download Code seems to vary across the different panel models and seem to have 1 of 2 download codes if you haven't changed them. The 2 possible default download codes seem to be "5650" or "AAAA". So if you don't get to Standard Plus or Powerlink modes then try overriding the download code to something other than 5650 or AAAA.
-
-Some Panel Models allow you to set the download code using the panels menu. For example, on a UK Powermax Pro using the menus: `5.Define Communication=>C.S. Reporting=>PSTN Up/Down`, in this menu there is a `Master Download Code` setting and an `Installer Download Code` setting the default to AAAA and 0000 respectively. You could change the `Master Download Code` within your alarm panel and then set it in the settings for this Integration. Do not set the download code to 0000 in your panel settings as I believe that this disables EPROM download from your panel (or perhaps it will then only use the installer code which you don't want to do).
-
-### The Start Up Sequence of the Integration
-The Integration attempts to connect to the Panel using the configured mechanism (Ethernet, USB or RS232).
-
-#### The Achieved Panel Emulation Mode
-
-- At Integration start, the `Emulation Mode` user setting is examined.
-  - If set to Standard Mode it goes directly to Standard Mode and stays there.
-  - If set to Minimal Mode it goes directly to Minimal Mode and stays there.
-- If `Emulation Mode` is set to Powerlink Mode then,
-  - For PowerMax Panels:
-    - It tries to Download the EPROM data from the panel.
-        - If this fails immediately then it keeps retrying every 4 minutes.
-        - If it fails part way through the download there is something more seriously wrong and it goes to Standard Mode and stays there.
-        - The Download step itself takes between 10 to 50 seconds, depending on the Panel Type
-    - When EPROM Download succeeds is goes to Standard Plus Mode.
-        - I get Standard Plus Mode within a minute or so of starting HA.
-    - If you have a PowerMax+ or a PowerMax Pro then you need to Manually Enrol (in your control panel menu). Your Panel then asks the Integration to Enrol which it should do
-  - For PowerMaster Panels:
-    - It tries to Download the EPROM data from the panel.
-        - If this fails immediately then it keeps retrying every 4 minutes.
-        - If it fails part way through then it tries to retrieve a set of panel data messages from the panel for the sensor and panel settings that are missing (as maybe part of the EPROM was downloaded but not all). If this also fails then it goes to Standard Mode and stays there.
-        - The Download step itself takes between 10 to 50 seconds, depending on the Panel Type
-    - When sensor and panel settings succeeds it goes to Standard Plus Mode.
-        - I get Standard Plus Mode within about 15 seconds of starting HA.
-- Once in Standard Plus Mode, the Integration then starts trying to Auto Enrol (except for PowerMax+ or a PowerMax Pro) with the Alarm Panel as a Powerlink device,
-    - Trying every 4 minutes.
-    - It can't try too often as the panel just blocks the communication, thinking that it's an attack I think, so 4 minutes seems OK
-    - I usually get Powerlink Mode within 2 minutes of starting HA
-    - On my panel it sometimes fails to enrol the first time and it works the next time around, so about 5 minutes after starting HA
-
-#### The Connection State and Disconnection Handling
-
-This section describes the sequence of connecting to the panel and what happens when problems occur.
-
-The Integration always tries to connect when it is first started (or reloaded from within Home Assistant).  The number of times the integration will attempt a connection / reconnection and the time interval between attempts is set in the configuration for this integration. Note that the configured number of attempts can be set to 0 in which case the connection will be attempted once on initial startup but never again, even after a disconnection.
-
-The most common cause of disconnections is when this occurs in the Home Assistant log file:
-
-`ERROR Connection Lost : disconnected because the Ethernet/USB connection was externally terminated.`
-
-In this case it is usually when the external physical connection is terminated (i.e. fully disconnected such as a wifi router reboot).  If you see this in the Home Assistant log file then I can't help you as it is something going wrong in your setup.
-
-#### Connection Progress and Connection Attempt Indications
-
-Home Assistant Events are used to inform on progress, see the Panel and Sensor HA Events Section for more details but they are used as follows. For the Home Assistant Event, defined in the Panel and Sensor HA Events Section, to explain the difference between `action` = "connection" and `action` = "nopaneldata":
-- `action` = "connection" is to do with the <u>physical and logical connection</u> between the system on which you run Home Assistant and the Alarm Panel i.e. is there a connected Ethernet / USB / RS232 connection established? The integration tries to keep a permanent connection between the integration and the panel. So the `state` is:
-  * "disconnected" when a break in the connection has occurred, `reason` is set to:
-    * "crcerror" when there have been too many crc errors in the received data
-    * "samepacketerror" when the panel sends too many of the same packet in the same sequence
-    * "termination" when the external physical connection is terminated
-  * "connected" when everything is OK and
-  * "failedattempt" when an attempt has been made to connect but that failed (with an attempt counter). The number of attempts can be set in the configuration settings for this integration.
-- `action` = "nopaneldata" is to do with the <u>receipt of data</u> from the panel.  Once `action` = "connection" is "connected" the integration will interact with the panel. The `state` is
-  * "neverconnected" when, following a successful connection (`action` = "connection"), no data has been received at all for over 30 seconds, and
-  * "disconnected" when data has been received previously but not for the past 4 minutes (and `action` = "connection", state is "connected" as the Operating System believes that there is still a valid connection to the panel).
-
-So the sequence is, after starting HA with a successful connection i.e. `action` = "connection" and `state`="connected":
-- If the integration receives no data from the panel (after sending data to the panel to prompt the panel to respond) then after 30 seconds the integration stops and sends the HA event (`action` = "nopaneldata", `state`="neverconnected").
-- If the panel and integration initially communicate and some time later (minutes, hours, days, weeks), after the integration has not received data for 4 minutes then it stops and sends the HA event (`action` = "nopaneldata", `state`="disconnected").
-    * For some messages to the panel (that explicitly expect a reply from the panel), within that 4 minutes it does try other things like re-sending the message. It also sends a 'restore' message to the panel to trigger it to send back its status. So there are mechanisms within that 4 minutes to try to get the panel to respond.
-    * But after 4 minutes if all of these have not worked then it sends the HA Event and it is up to you to create an HA Automation to decide what to do, which could be to send you an email or to restart the integration.
-- For `action` = "nopaneldata", the integration does not restart itself (it will stop in a dormant state and not reconnect) as:
-   * Some users were having issues where it restarts a lot and they wanted to decide what to do
-   * The physical connection between HA and the panel looks OK, so the Integration assumes that it's a panel problem
 
 # Home Assistant device_class
 In Standard Plus & Powerlink Modes the Integration tries to set the device class correctly by default.
