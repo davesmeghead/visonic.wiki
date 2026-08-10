@@ -9,13 +9,25 @@
 A Custom Integration for Home Assistant, installed using HACS.
 
 # Introduction
-Visonic produce the PowerMax and PowerMaster Alarm Panel series. This Home Assistant Integration allows you to control the Alarm Panel (Arm/Disarm), allows you to use the Visonic sensors and events (movement, door contact, bypass etc) and to control the X10 devices from within Home Assistant.
+Visonic produce the PowerMax and PowerMaster Alarm Panel series. This Home Assistant Integration allows you to interact with and control the Alarm Panel.
+
+As many ADT alarm panels are rebranded visonic, then they may also work using the Cloud connection.
 
 <div style="line-height:20px">
-There are 2 ways to use this Integration:
+There are 2 main ways to use this Integration:
 
-1. Install a small piece of low-cost hardware in to your panel. You can then use RS232, USB or Ethernet to make the physical connection between Home Assistant and your panel.
-2. Use the Visonic Powerlink Hardware module together with a "proxy" piece of software located [here](https://github.com/msp1974/visonic_proxy) on Github, Mark and I worked on this to ensure the integration and the proxy work together. If you wish to use this method then please investigate and set up that software proxy first, for any issues or help then post on Mark's Github Issues page. This Integration then connects to the proxy using Ethernet in the normal way (IP address and port) and so is not documented here any further.
+1. Using a Cloud connection to a Visonic Cloud Server e.g. tyco
+   - This uses the Powerlink 3.1 Hardware Module
+   - You will need a login and password to the cloud server
+   - Making sure that the Visonic Go app works is a good starting point
+2. Using a Direct connection to a local end point, there are 4 options, in order of complexity (easiest first):
+   - Direct Serial (RS232/USB): A cable to connect directly to the panel connector. I've used a USB to serial TTL cable
+   - ESPHome Serial: Set up an ESPHome device (e.g. ESP32) and the ESPHome Integration in Home Assistant. Configure a `serial_proxy` interface in the device
+   - Direct Ethernet: Connect to a TCP Server device, using IP address and port number on your local network. You can then use Wired/Wifi to make the logical connection between Home Assistant and your panel.
+   - Proxy Ethernet: Use the Visonic Powerlink 3.1 Hardware module together with a "proxy" piece of software located [here](https://github.com/msp1974/visonic_proxy) on Github, Mark and I worked on this to ensure the integration and the proxy work together. If you wish to use this method then please investigate and set up that software proxy first, for any issues or help then post on Mark's Github Issues page. This Integration then connects to the proxy using Direct Ethernet in the normal way (IP address and port) and so is not documented here any further.
+
+Just a note on Direct Connections. If you plan to use an ESP32 device (wired or wifi ethernet) then please use `serial_proxy`. Do not create a TCP server (with an optional select to change baud) as this is way more complicated.
+
 </div>
 
 # Contents
@@ -59,6 +71,12 @@ This last image shows a card in Home Assistant with a set of entities that have 
 # Supported Visonic Panels
 These are the supported Visonic Panel Types (including specific model information).
 
+### Cloud Connection
+For a cloud (external) connection, this integration has only been tested with a Powerlink 3.1 Hardware Module and PowerMaster 10 and 30 Panels using the tyco cloud server. PowerMaster 33, 360 and 360R panels should also work but have not been tested. This integration works in combination with the Visonic Go phone app and you can use both.
+
+### Direct Connection
+For a direct (local) connection:
+
 |  <div style="width:160px">Panel Model</div> | Comment |
 |------------------------|---------|
 | Powermax               | *This Alarm Panel does not work with this Integration.* After extensive work, this Panel is not able to be used as it does not support the Powerlink protocol that this integration relies on. |
@@ -71,7 +89,6 @@ These are the supported Visonic Panel Types (including specific model informatio
 | Powermaster 10         | This will work and will auto enrol. Note 2 |
 | Powermaster 30         | This will work and will auto enrol. Note 2 |
 | Powermaster 33         | This will work and will auto enrol. Note 2 |
-| Powermaster 33         | This will work and will auto enrol. Note 2 |
 | Powermaster 360        | This only works in Standard Plus Emulation Mode (see later) with this Integration. Notes 2 & 3. |
 | Powermaster 360R       | This only works in Standard Plus Emulation Mode (see later) with this Integration. Notes 2 & 3. |
 
@@ -83,44 +100,103 @@ This seems to be as follows in the panels menu and needs to be done for each PIR
 Note 3, Visonic Powermaster 360 and Visonic Powermaster 360R Alarm Panels have the PowerLink hardware built in to the Panel itself. As such, the best ```Emulation Mode``` that can be achieved to interact with Home Assistant is Standard Plus Mode (see later). However, there are limitations in capability: The only way to connect to the Panel is by using a USB cable to a PC (and maybe a Raspberry Pi). Also, Sensor trigger events from the Panel seem to take a long time.
 
 # One more thing before you go any further ...  Security
-I take no responsibility for the security of your system, it is all your responsibility. The message data between this Integration and your panel is not encrypted or obfuscated in any way. When you Download the EPROM, Arm, Disarm and request the panel log file then the Panel User and Download Codes are embedded in the message data to/from your panel.
+I take no responsibility for the security of your system, it is all your responsibility. In particular, for Direct connections the message data between this Integration and your panel is not encrypted or obfuscated in any way. When you Download the EPROM, Arm, Disarm and request the panel log file then the Panel User and Download Codes are embedded in the message data to/from your panel.
 
 # Supported Panel Functionality
-Multiple visonic alarm panels are supported and are integrated in to the same Home Assistant.
+Multiple visonic alarm panels are supported and are integrated in to the same Home Assistant. Each panel creates a HA Hub within the Integration. You can also have a mix of Cloud and Direct Panels.
 
+### Cloud Connection
 <div style="line-height:20px">
-This Integration currently connects to each panel and it creates:
+The Integration Cloud connection is limited in its capabilities:
 
-- A HA Binary Sensor Entity for each alarm sensor, where a sensor supports Temperature / Humidity then attributes are created
-- A HA Select Entity for each alarm sensor to provide Bypass/Armed selection
-- A HA Switch Entity for each X10 device
-- A HA Switch Entity for the PGM, if supported by the panel
-- A HA Siren Entity, a single entity is created, the Integration does not get individual / multiple siren data from your panel
-- An Alarm Panel Entity that represents your panel:
-  - Look at and use the internal state values
-  - Arm and Disarm the alarm. For PowerMaster panels with more than 1 partiton, this Entity represents the whole panel to Arm/Disarm all partitions
-  - Trigger Emergency, Fire and Panic Alarms (PowerMaster Panels only)
-  - Trigger an Intruder Alarm (PowerMaster Panels only)
-- If you have a PowerMaster Panel with multiple Partitions, then an Alarm Panel Entity for each Partition
+- Alarm Panel entities are created so you can Arm/Disarm your panel
+- Sensor Entities are created, however:
+  - PIR/motion detections do not come through to Home Assistant
+  - As it is a polled system (you set the poll time in the configuration) the sensor updates are slower
+- Devices (e.g. Keyfob) and Switches, including the PGM, are not currently included
+- It does not support PowerMax panels, only PowerMaster that you have already got working with a Visonic Server and the Visonic Go phone app.
+- The configuration settings should be obvious i.e. server login and password. If you only have a single panel then you can miss out the 6 alphanumeric panel ident and it will use the first panel it finds from the cloud server (this is usually found on the back of the panel).
+
+### Direct Connection
+The Integration Direct connection creates the full set of devices and entities as defined below
+
+### What is created in Home Assistant
+<div style="line-height:20px">
+The Integration overall creates:
+
 - A set of HA Actions to
   - Send Commands to the Panel.
     - For all supported Panels the command is a simple Arm/Disarm,
     - For PowerMaster Panels you can also trigger Intruder, Fire, Emergency and Panic Alarms
   - Bypass/Arm individual sensors
   - Retrieve the panels event log and save it to an xml and/or a csv file
-  - Control X10 Switches
-  - Control the PGM Switch
+  - Control Switches (including the PGM Switch)
   - Perform / initiate a reconnection of the communication path to the Panel
+  - Retrieve the Video/Images from Camera alarm sensors, video and audio is created as a media source
   - Retrieve all sensor and switch status
-- 3 HA Events for several triggers from the sensors and the panel to use in your Automations.
-</div>
+- 3 HA Events for several triggers from the sensors and the panel to use in your Automations
+  - Each HA Event has a `panel` indication to define which panel/Hub it is associated with
+
+<div style="line-height:20px">
+Just a quick Home Assistant refresher for you on terminology:
+
+- An __Integration__ may have 1 or more Hubs
+- A __Hub__ is a container for 1 or more Devices
+- A __Device__ is a physical thing e.g. A SD-304C PG2 Visonic Shock Sensor
+- An __Entity__ represents one aspect of a Device e.g. Motion, Tamper, Battery Level etc
+
+This Integration currently creates a Hub for each Panel. The Hub holds all HA Devices.
+
+Each Visonic Sensor, Switch and Device (e.g. keyfob) is represented in Home Assistant as a __Device__.
+The Panel is also represented by a single __Device__. Currently this includes a single Siren Entity though this may change in future.
+
+<div style="line-height:20px">
+The Integration connects to each panel creating a Hub, and creates:
+
+- A HA Sensor Device for each alarm sensor, consisting of a number of Entities dependent on the visonic sensor type and model
+- An Alarm Panel Device that represents your panel
+- A HA Device for each visonic device such as Keyfobs etc
+- A HA Switch Device for each alarm switch device (including PGM)
+
+There is a Home Assistant Device for each visonic: Sensor, KeyFob, KeyPad, Switch and Panel (I have included the Siren Entity in with the Panel Device).
+
+### Visonic Sensors
+
+- All have Trouble and Tamper Entities
+- All have a Select Entity to set the Armed Mode (Armed / Bypass). The entity name has "_arm_mode" added.
+- All except Wired Contact Sensors have a Battery Entity
+- All sensors that are single function have an Entity called "Zone"
+  - "state" --> Magnet/Contact Sensors have a State Entity i.e. Open/Closed
+  - "trigger/event" --> PIR/Camera/Motion/Gas Sensors have a Motion, Gas etc Entity
+- There is only 1 visonic sensor I know of that is multifunction, it has both a trigger and a state, a SD-304C PG2 Visonic Shock Sensor.
+  - A "Zone" Entity is created for the Shock "trigger" part of the sensor and a "Contact" Entity is created for the "state" magnet/contact part of the sensor.
+- Please remember that for contact sensors I do not know where you have put them, Doors, Windows, Garage Doors etc so you have to change this manually
+
+### Visonic Alarm Panel
+- Tamper, Battery and Trouble Entities
+- A Main Panel Entity
+- Partition Entities, 1 per partition if they are configured in the panel
+- A Siren Entity is also associated with this Device rather than separate/standalone.
+  - This may change in future but the entity name should remain the same (unless I find a way to determine multiple sirens!)
+- Look at and use the internal state values
+- Arm and Disarm the alarm. For PowerMaster panels with more than 1 partiton, this Entity represents the whole panel to Arm/Disarm all partitions
+- Trigger Emergency, Fire and Panic Alarms (PowerMaster Panels only)
+- Trigger an Intruder Alarm (PowerMaster Panels only)
+
+### Visonic KeyFob, KeyPad
+- A single Battery Entity
+
+### Visonic Switch
+- A single Switch Entity
+- As far as I can tell, all panels support a PGM switch. All the panels that I have create a PGM switch. For example, on a PowerMaster 30 buttons 3, 6 and 9 control the PGM.
+- A __Cloud__ connection does not create any switch devices
 
 ## What is Currently in Development
 - PowerMax Panels
   - Partitions for PowerMax Panels, it currently assumes a single partition for each Alarm Panel.
   - Getting Siren State
 - PowerMaster Panels
-  - Being able to view still images from Camera PIRs
+  - For a Cloud connection, being able to view video/images from Camera PIRs (this is working for Direct connections)
   - Getting Siren State
 
 # Installing the Software in to HA
@@ -136,8 +212,11 @@ There are 2 ways to do this
 
 With both of these ways of installation, please restart Home Assistant in order to include the integration in the integrations page.
 
-# The Visonic Integration
-This section looks at how you set up the integration within HA. By now you should have the hardware setup and the software for this integration installed. You also need to know which `Emulation Mode` you want to request: Minimal, Standard or Powerlink. Let's look at these as follows .....
+# Cloud Connection - The Visonic Integration
+This section looks at how you set up a Cloud connection for the integration within HA. After you have installed the Software then you can go ahead and create a Hub. Skip the next section on Direct.
+
+# Direct Connection - The Visonic Integration
+This section looks at how you set up a Direct connection for the integration within HA. By now you should have the hardware setup and the software for this integration installed. You also need to know which `Emulation Mode` you want to request: Minimal, Standard or Powerlink. Let's look at these as follows .....
 
 ### The Different Emulation Modes
 There are different Emulation Modes used to connect to the Panel and each gives it's own advantages and disadvantages. One persons advantage is another persons disadvantage so there are configuration settings to support this.  Also, the highest level of interaction is with Powerlink Emulation Mode but that cannot always be achieved, read on to see why.
@@ -200,51 +279,6 @@ It all comes down to trust and security versus flexibility.  Do you trust your h
 - For those that have full trust, request Powerlink Mode, get the emulation connection to at least Standard Plus (but hopefully Powerlink) and enable remote arm and disarm through this Integration (no need to set your User Code in the Alarm Panel Entity within Home Assistant and no keypad needed).
 </div>
 
-### Integration Creation, Modification and Deletion from within Home Assistant
-
-You configure this integration from the Integrations page within Home Assistant. Note that the configuration.yaml file set up is no longer supported for this Integration.
-
-You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#configuration-settings).
-
-You can delete the integration from within HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend (lots of "Entity Not Found"). Note that you can also Reload the integration from the Integrations Dashboard and it reloads the integration with the same settings.
-
-You can edit some of the settings for the Integration by selecting the "Configure" in the Home Assistant Integration Page. Some of the settings are only used at Creation and you cannot subsequently edit those.
-
-<div style="line-height:20px">
-Settings that are only used as part of Creation are:
-
-- Configure the Connection Settings (Ethernet/USB)
-  - For PowerMaster 10 and 30 Panels, if using Ethernet with my ESPHome yaml configuration, set the Select Entity to automatically change the baud rate (see note below)
-- Set the Panel Number (see Multiple Visonic Alarm Panels below)
-- Set the Exclude Sensor list (do not create Sensors in HA for these)
-- Set the Exclude X10 list (do not create Switches in HA for these)
-- Set the Download Code for the EPROM (could be left empty to use default values)
-- Set the Panel Emulation Mode (Minimal, Standard or Powerlink Emulation Mode)
-</div>
-
-Note: For PowerMaster 10 and 30 Panels only ... and if you are using Ethernet with ESPHome ... and you have used my yaml ESPHome configuration to create a select entity that changes the baud rate, then this Integration will use it to connect to the panel. Please set the select entity in the configuration when you create the hub. This cannot be edited / changed after creation.  Note that PowerMax panels always use 9800 baud.
-
-When you subsequently select "Configure" you can edit and change all other settings (but not the above list).
-
-Note that the EPROM download code can usually be left empty, the Integration then uses the default value of 5650 and/or AAAA as the panel download code. On many panels you can set the download code using the panel menus, for example on a PowerMax Pro Part panel the menus are ```INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE```.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this Integration.
-
-
-### Multiple Visonic Alarm Panels
-The Integration supports multiple Alarm Panels, simply configure each panel from the Integration page within Home Assistant.
-
-In the configuration, when you first set up each Panel Integration, you set the Panel Number. The Panel Number must be unique (across all panels) otherwise Home Assistant gets confused and starts naming Entities incorrectly.  Because of this, during the start-up of Home Assistant or after you set-up a new Panel, if the Integration detects a Panel Number that has already been used it will not set up the Panel (and fail to set up the Integration). If this occurs then you may need to delete the Integration (just for that Panel) and set up the Panel again.
-
-<div style="line-height:20px">
-Panel and Entity Numbering:
-
-- Panel 0 creates Entities without a "px" in their names where x is the panel number, for example "binary_sensor.visonic_z01"
-- Other Panels include the panel number in the Entity names e.g. Panel 2 would create Entities with "p2" i.e. "binary_sensor.visonic_p2_z01"
-</div>
-
-If you only have 1 panel then leave the panel number set to 0.
-
-All panels use a common set of Events within Home Assistant. All Events include a "panel" attribute that is an Integer.  This panel attribute is what you have set when you created the Panel.
-
 
 ### Achieving PowerLink Emulation Mode by Manually Enrolling
 For users that do not have a Powermax+ or a Powermax Pro panel, then you should be able to install the integration and it should automatically connect and start.  Unless you have requested that the integration is to remain in Minimal or Standard Mode then it should achieve Powerlink Mode.
@@ -260,6 +294,56 @@ For users that have a Powermax+ or a Powermax Pro panel then you will need to ma
 - You should only need to do this once. The first time after you install the hardware you need to do this on your panel (and occasionally after that when you restart Home Assistant and it stops working)
 </div>
 
+
+# Integration Creation, Modification and Deletion from within Home Assistant
+
+You configure this integration from the Integrations page within Home Assistant. Note that the configuration.yaml file set up is no longer supported for this Integration.
+
+You do this by navigating to the integrations page, selecting the "+ Add Integration" at the bottom right and then finding "Visonic Intruder Alarm". You then go through the menus to set the settings as per the descriptions in the [table below](https://github.com/davesmeghead/visonic/wiki#configuration-settings).
+
+You can delete the integration from within HA.  Note that deleting the integration stops everything working and terminates the connection with the panel but it does not remove all the frontend (lots of "Entity Not Found"). 
+
+Reload: you can Reload the integration from the Integrations Dashboard and it reloads the integration with the same settings.
+
+Configure: You can edit some of the settings for the Integration by selecting the "Configure" in the Home Assistant Integration Page without restarting the integration hub.
+
+Reconfigure: Some of the settings are only used at creation. You can select "Reconfigure" to change these but it will restart the integration hub.
+
+<div style="line-height:20px">
+Settings that are only used as part of Creation/Reconfigure are:
+
+- Configure the Connection Settings
+  - For Direct Connection to PowerMaster 10 and 30 Panels, if using Ethernet with my ESPHome yaml configuration, set the Select Entity to automatically change the baud rate (see note below)
+  - For Cloud Connection set the server address, login name and password
+- Set the Panel Number (see Multiple Visonic Alarm Panels below)
+- Set the Exclude Sensor list (do not create Sensors in HA for these)
+- Set the Exclude X10 list (do not create Switches in HA for these)
+- For Direct Connection: Set the Download Code for the EPROM (could be left empty to use default values)
+- For Direct Connection: Set the Panel Emulation Mode (Minimal, Standard or Powerlink Emulation Mode)
+</div>
+
+When you subsequently select "Configure" you can edit and change all other settings (but not the above list).
+
+Note that for a Direct Connection the EPROM download code can usually be left empty, the Integration then uses the default value of 5650 and/or AAAA as the panel download code. On many panels you can set the download code using the panel menus, for example on a PowerMax Pro Part panel the menus are ```INSTALLER MODE → 5. DEFINE COMM → 27: MAST. DL CODE```.  The download code is not the same as the installer code, please do not use your installer code for anything to do with this Integration.
+
+
+### Multiple Visonic Alarm Panels
+The Integration supports multiple Alarm Panels (combination of Cloud and Direct), simply configure each panel from the Integration page within Home Assistant.
+
+In the configuration, when you first set up each Panel Integration, you set the Panel Number. The Panel Number must be unique (across all panels) otherwise Home Assistant gets confused and starts naming Entities incorrectly.  Because of this, during the start-up of Home Assistant or after you set-up a new Panel, if the Integration detects a Panel Number that has already been used it will not set up the Panel (and fail to set up the Integration). If this occurs then you may need to delete the Integration (just for that Panel) and set up the Panel again.
+
+<div style="line-height:20px">
+Panel and Entity Numbering:
+
+- Panel 0 creates Entities without a "px" in their names, where x is the panel number, for example "binary_sensor.visonic_z01_zone"
+- Other Panels include the panel number in the Entity names e.g. Panel 2 would create Entities with "p2" i.e. "binary_sensor.visonic_p2_z01_zone"
+</div>
+
+If you only have 1 panel then leave the panel number set to 0.
+
+All panels use a common set of Events within Home Assistant. All Events include a `panel` attribute that is an Integer.  This panel attribute is what you have set when you created the Panel.
+
+
 ### Configuration Settings
 <div style="line-height:20px">
 The complete list of configuration settings are defined below with their default value together with the full list of values. Within the Integration:
@@ -271,12 +355,40 @@ The complete list of configuration settings are defined below with their default
 5. Only 1 Home Assistant Notification will be generated at a time, you must "Dismiss" it before you may get future notifications.
 </div>
 
+You are first presented with the Connection type selection page:
+- Ethernet, Server or Serial
+- Unique Panel number
+
+Depending on your connection type selection, then you are asked for the connection parameters
+
+Cloud configuration creation settings:
+- Server URL e.g. visonic.tycomonitor.com
+- Login email and password (what you use to login to the Cloud Server / Visonic Go app)
+- Panel user code
+- Panel Serial ID - If you only have 1 panel registered then you can leave this empty (the integration will use the first panel in the list of retrieved panels)
+- Period of time between polling, minimum 15 seconds is suggested as this is used to poll the cloud server
+- Sensors and switches to exclude, note that switches are currently not supported so leave the Switch list empty
+
+Direct configuration creation settings:
+- Connection settings (Ethernet / Serial)
+  - For Serial, if you're setting up `serial_proxy` then the ESPHome serial device should be listed here
+- Emulation Mode
+- Sensors and switches to exclude
+
+The various settings are as follows:
+
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
 |-|----------------------------|  :---:  |-------------|----------------|
 |*| Panel | 0 | The Panel Number. This Integration supports multiple panels | 0, 1, 2 etc |
 |*| Sensor List to Exclude | | A comma separated list of Zone Sensors to exclude e.g to exclude zones Z02 and Z03 then use 2,3 | 1,2 ... ,64 |
 |*| X10 Devices to Exclude | | A comma separated list of X10 devices to exclude e.g to exclude devices X02 and X03 then use 2,3. For PGM use 0 in the list. | 0,1,2 ... ,15 |
 |*| Emulation Mode | Powerlink | Request the Emulation Mode to connect to the Panel. `Note 1` | Powerlink, Standard or Minimal |
+|*| Server URL | visonic.tycomonitor.com | Set the URL of the Visonic Server |
+|*| Login Name |  | Your login name to the Visonic Server |
+|*| Login Password |  | Your login password to the Visonic Server |
+|*| Panel Usercode |  | Your user code | 4 digits |
+|*| Panel Serial ID |  | The Serial ID of the panel (leave blank if you only have 1 panel) | 6 character alphanumeric string |
+|*| Polling Period | 20 | The period of time between polling the cloud server (seconds) | Positive Integer |
 |*| ESPHome Select Entity |   | The ESPHome Select Entity to change baud rate (PowerMaster 10 and 30 Panels) |  |
 |*| EPROM Download Code |    | This is the 4 digit code used to download the EPROM and to Enrol for Powerlink. Leave this setting empty to see if the internal default codes work (internal codes are 5650 and AAAA) unless you have set the Download Code in the Panel Settings. | 4 digits |
 | | Show EPROM Data | No | Whether to add the Panel details as Attributes of the Alarm Panel Entity in Home Assistant. | No / Yes |
@@ -373,11 +485,11 @@ Note that when ```Arm Without User Code``` is used in Standard Emulation Mode, i
 *For Standard Plus and Powerlink Modes*
 
 | Panel State | <div style="width:90px">Arm Without User Code</div> | <div style="width:90px">Force use of a Keypad</div> | <div style="width:90px">Usercode Set in Panel Entity</div> | <div style="width:90px">Is Keypad Shown</div> | Code sent to Panel | Extra |
-|  :---:    | :---: | :---: | :---: | :---: |  :-----:    | :---: |
+|  :---:    | :---: | :---: | :---: | :---: |  :-----:                       | :---: |
 |    Any    |  -    |  -   |  Yes  |  No   | Usercode Set in Panel Entity    |   A   |
 |    Any    |  -    |  No   |  No   |  No   | User code 1 |
-|  Armed |  -   |  Yes  |  No    |  Yes  | Keypad      |   A   |
-|  Disarmed |  No   |  Yes  |  No    |  Yes  | Keypad      |   A   |
+|  Armed     |  -   |  Yes  |  No    |  Yes  | Keypad                        |   A   |
+|  Disarmed |  No   |  Yes  |  No    |  Yes  | Keypad                        |   A   |
 |  Disarmed |  Yes  |  Yes  |  No   |  No   | User code 1 |
 
 
@@ -485,7 +597,9 @@ The Integration responds to some of the built in HA Alarm Panel Services. The fi
 | visonic.alarm_panel_eventlog       |  Optional |  Retrieve the panel event log and process it.<br /><b>Parameters:</b><br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
 | visonic.alarm_panel_reconnect      |           |  Reconnect the communication path to the panel.<br />If not already disconnected then disconnect, and then connect. <br />This does not Reload the Integration within Home Assistant and the current HA state is maintained.<br /><b>Parameters:</b><br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
 | visonic.alarm_panel_zoneinfo       |           |  Retrieve all zone data from the Panel / Integration.<br />This includes the list of current sensors and whether each sensor is open, bypassed or has battery low.<br />This also includes a list of current X10 devices<br />Please use the validity attribute to only use the data when validity is True<br /><b>Parameters:</b><br />The panel entity_id   e.g. "entity_id":"alarm_control_panel.visonic_alarm"  |
-| visonic.alarm_panel_x10            |           |  Command an X10 Switch on or off (including the PGM).<br /><b>Parameters:</b><br />The switch entity_id   e.g. "entity_id":"switch.visonic_x02"  |
+| visonic.alarm_panel_switch         |           |  Command a Switch on or off (including the PGM).<br /><b>Parameters:</b><br />The switch entity_id   e.g. "entity_id":"switch.visonic_x02"  |
+| visonic.alarm_sensor_image         |           |  Request the panel send the image/video/audio for the camera device  |
+
 
 Where the code is Optional in the above table it is only needed in Standard Mode. However, if it is set as a parameter in any of the Emulation Modes then it is used. e.g. "code":"1234"
 
@@ -864,6 +978,8 @@ The Alarm Panel can be configured to provide a delay before reporting an alarm t
 In the ```alarm_control_panel.visonic_alarm``` Entity attributes in Home Assistant, find "Abort Time".  This should be set to None.
 
 On a PowerMaster the menu is: "10:ABORT TIME" under Operating Mode in the Installer Options, change it to 00 seconds.
+
+Lastly, did you include the trigger condition in the HA Config to show the siren as triggered?
 
 #### Tamper setting for the Zones
 I’ve done some experimenting and I think there are 3 tamper values. The first is the Main Panel Tamper, this is an attribute of `alarm_control_panel.visonic_alarm` called Tamper (the panel sends this through in the panel settings PDU A7).
