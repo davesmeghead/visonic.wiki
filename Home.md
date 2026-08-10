@@ -140,8 +140,8 @@ The Integration overall creates:
 <div style="line-height:20px">
 Just a quick Home Assistant refresher for you on terminology:
 
-- An __Integration__ may have 1 or more Hubs
-- A __Hub__ is a container for 1 or more Devices
+- An __Integration__ may have 1 or more Hubs. Each integration is responsible for a specific domain within Home Assistant e.g. visonic.
+- A __Hub__ labels any integration that "provides a gateway to multiple other devices" i.e. I classify this integration type as __Hub__ as it connects to a physical bridge (the alarm panel) that controls multiple separate pieces of equipment (sensors, switches, devices etc). The Hub is a container for the Devices.
 - A __Device__ is a physical thing e.g. A SD-304C PG2 Visonic Shock Sensor
 - An __Entity__ represents one aspect of a Device e.g. Motion, Tamper, Battery Level etc
 
@@ -345,6 +345,33 @@ All panels use a common set of Events within Home Assistant. All Events include 
 
 
 ### Configuration Settings
+
+<div style="line-height:20px">
+You are first presented with the Connection type selection page:
+
+- Ethernet, Server or Serial
+- Unique Panel number
+
+Depending on your connection type selection, then you are asked for the connection parameters
+
+<div style="line-height:20px">
+Cloud configuration creation settings:
+
+- Server URL e.g. visonic.tycomonitor.com
+- Login email and password (what you use to login to the Cloud Server / Visonic Go app)
+- Panel user code
+- Panel Serial ID - If you only have 1 panel registered then you can leave this empty (the integration will use the first panel in the list of retrieved panels)
+- Period of time between polling, minimum 15 seconds is suggested as this is used to poll the cloud server
+- Sensors and switches to exclude, note that switches are currently not supported so leave the Switch list empty
+
+<div style="line-height:20px">
+Direct configuration creation settings:
+
+- Connection settings (Ethernet / Serial)
+  - For Serial, if you're setting up `serial_proxy` then the ESPHome serial device should be listed here
+- Emulation Mode
+- Sensors and switches to exclude
+
 <div style="line-height:20px">
 The complete list of configuration settings are defined below with their default value together with the full list of values. Within the Integration:
 
@@ -355,27 +382,6 @@ The complete list of configuration settings are defined below with their default
 5. Only 1 Home Assistant Notification will be generated at a time, you must "Dismiss" it before you may get future notifications.
 </div>
 
-You are first presented with the Connection type selection page:
-- Ethernet, Server or Serial
-- Unique Panel number
-
-Depending on your connection type selection, then you are asked for the connection parameters
-
-Cloud configuration creation settings:
-- Server URL e.g. visonic.tycomonitor.com
-- Login email and password (what you use to login to the Cloud Server / Visonic Go app)
-- Panel user code
-- Panel Serial ID - If you only have 1 panel registered then you can leave this empty (the integration will use the first panel in the list of retrieved panels)
-- Period of time between polling, minimum 15 seconds is suggested as this is used to poll the cloud server
-- Sensors and switches to exclude, note that switches are currently not supported so leave the Switch list empty
-
-Direct configuration creation settings:
-- Connection settings (Ethernet / Serial)
-  - For Serial, if you're setting up `serial_proxy` then the ESPHome serial device should be listed here
-- Emulation Mode
-- Sensors and switches to exclude
-
-The various settings are as follows:
 
 |C| <div style="width:190px">Configuration Name</div>  | Default | Description | List of values |
 |-|----------------------------|  :---:  |-------------|----------------|
